@@ -20,14 +20,24 @@ static class Program
     [STAThread] static int Main(string[] args)
     {
         bool smoke=args.Contains("--smoke");
+        bool previewOnly=args.Contains("--preview");
         if(smoke)Folder=Path.Combine(Path.GetTempPath(),"TienLinh-"+Guid.NewGuid());
-        using var mutex=new Mutex(true,smoke?Guid.NewGuid().ToString():@"Local\TienLinhAI.Desktop",out bool first);
+        using var mutex=new Mutex(true,smoke||previewOnly?Guid.NewGuid().ToString():@"Local\TienLinhAI.Desktop",out bool first);
         if(!first)return 0;
         try{
             Directory.CreateDirectory(Folder);
             Native.SetProcessDpiAwarenessContext(-4);
             var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
             app.DispatcherUnhandledException+=(_,e)=>{Log(e.Exception);e.Handled=true;app.Shutdown(1);};
+#if NET10_0_OR_GREATER
+            if(smoke&&previewOnly)Assets.IsolatePreviewTest();
+            app.Startup+=(_,_)=>Assets.Shared.Start();
+            if(previewOnly){
+                var preview=new AnimationPreview();
+                if(smoke)preview.Loaded+=async (_,_)=>await preview.VerifyAsync();
+                return app.Run(preview);
+            }
+#endif
             using var services=new ServiceCollection().AddSingleton(_=>new Store(Path.Combine(Folder,"pet.db")))
                 .AddSingleton<Pet>().BuildServiceProvider();
             var pet=services.GetRequiredService<Pet>();
@@ -51,7 +61,7 @@ public partial class Pet:Window
     internal bool Testing {get;set;}
     readonly Store db;
     readonly Progress p;
-    readonly Fairy fairy=new();
+    readonly ICharacterRenderer fairy=new CharacterRenderer();
     readonly DispatcherTimer timer=new();
     readonly Forms.NotifyIcon tray=new();
     readonly Random rng=new();
@@ -71,8 +81,8 @@ public partial class Pet:Window
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
         AllowsTransparency=true;Background=Brushes.Transparent;ShowInTaskbar=false;ShowActivated=false;
         Topmost=p.Top;Opacity=Math.Clamp(p.Alpha,.25,1);
-        Content=fairy;Height=Math.Clamp(p.Size,120,340);Width=Height*180/210;
-        fairy.Equip(p);
+        Content=fairy.View;Height=Math.Clamp(p.Size,120,340);Width=Height*180/210;
+        fairy.Equip(p.Dress,p.Sword);
         var area=Forms.Screen.PrimaryScreen!.WorkingArea;
         x=p.X??area.Right-300;y=p.Y??area.Bottom-320;
         Left=x;Top=y;
@@ -88,19 +98,19 @@ public partial class Pet:Window
             Place();Select(Pose.Idle,3);
             timer.Tick+=Tick;timer.Interval=TimeSpan.FromMilliseconds(33);timer.Start();
         };
-        fairy.MouseLeftButtonDown+=(_,e)=>{
+        fairy.View.MouseLeftButtonDown+=(_,e)=>{
             if(e.ClickCount==2){Profile();return;}
             drag=true;Select(Pose.Dragged,10);
             var a=Forms.Cursor.Position;startX=a.X-x;originY=a.Y-y;
-            fairy.CaptureMouse();
+            fairy.View.CaptureMouse();
         };
-        fairy.MouseMove+=(_,_)=>{
+        fairy.View.MouseMove+=(_,_)=>{
             if(!drag)return;
             var a=Forms.Cursor.Position;x=a.X-startX;y=a.Y-originY;Place();
         };
-        fairy.MouseLeftButtonUp+=(_,_)=>fairy.ReleaseMouseCapture();
-        fairy.LostMouseCapture+=(_,_)=>{drag=false;Select(Pose.Happy,2);Save();};
-        fairy.MouseRightButtonUp+=(_,_)=>tray.ContextMenuStrip!.Show(Forms.Cursor.Position);
+        fairy.View.MouseLeftButtonUp+=(_,_)=>fairy.View.ReleaseMouseCapture();
+        fairy.View.LostMouseCapture+=(_,_)=>{drag=false;Select(Pose.Happy,2);Save();};
+        fairy.View.MouseRightButtonUp+=(_,_)=>tray.ContextMenuStrip!.Show(Forms.Cursor.Position);
         Closed+=(_,_)=>{
             timer.Stop();SystemEvents.SessionSwitch-=Session;SystemEvents.PowerModeChanged-=Power;
             if(power!=0)Native.UnregisterPowerSettingNotification(power);
@@ -191,6 +201,12 @@ public partial class Pet:Window
         }
         var dt=Math.Clamp((now-frame)/1000d,0,.1);frame=now;
         bool rest=!IsVisible||dark||locked||asleep;
+        #if NET10_0_OR_GREATER
+        if(Assets.Shared.Pack is {} pack && !rest){
+            var clip=pack.Resolve(pose,p.Dress,p.Sword);
+            timer.Interval=TimeSpan.FromMilliseconds(Math.Min(duration>0||drag?30:75,1000/clip.Fps));
+        }else
+#endif
         timer.Interval=TimeSpan.FromMilliseconds(rest?500:duration>0||drag||pose is Pose.Magic or Pose.Breakthrough or Pose.Landing or Pose.Happy?30:75);
         if(rest)return;
         if(!paused&&!drag){
@@ -243,7 +259,4 @@ public partial class Pet:Window
         Save();
     }
 }
-
-
-
 

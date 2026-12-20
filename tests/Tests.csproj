@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<ItemGroup>
+<PropertyGroup><UseWPF>true</UseWPF></PropertyGroup><ItemGroup>
+<ProjectReference Include="../src/Desktop/Desktop.csproj"/>
 <ProjectReference Include="../src/Core/Core.csproj"/>
 <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1"/>
 <PackageReference Include="xunit" Version="2.9.3"/>
 <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5"/>
 </ItemGroup></Project>
+

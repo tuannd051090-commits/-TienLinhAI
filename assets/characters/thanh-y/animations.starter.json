@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "animations": {
+    "Idle": {
+      "fps": 1,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 1,
+      "frames": [
+        {
+          "file": "sprites/idle_000.png",
+          "width": 720,
+          "height": 840,
+          "anchor": [
+            360,
+            736
+          ],
+          "x": 0,
+          "y": 0
+        }
+      ]
+    }
+  }
+}

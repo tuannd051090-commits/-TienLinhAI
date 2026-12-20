@@ -42,9 +42,10 @@ public partial class Pet
             throw new InvalidOperationException("Reward");
         panel!.Close();
         p.Dress=p.Sword=1;
-        fairy.Equip(p);
+        fairy.Equip(p.Dress,p.Sword);
         Save();
         if(db.Load().Dress!=1)throw new InvalidOperationException("Wardrobe");
         await Task.Delay(1800);
     }
 }
+

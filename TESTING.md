@@ -13,3 +13,8 @@ Release .NET SDK 10.0.405 đạt, 0 cảnh báo, 0 lỗi. xUnit đạt 4/4. Bả
 Release 0 lỗi, 0 cảnh báo. 9/9 xUnit đạt, gồm 5 kiểm tra mới cho mép cửa sổ, tọa độ âm và quỹ đạo. Bản Framework dựng 23 PNG sau khi chạy 76 khung mỗi tư thế. Một số tư thế dùng chung chuyển động.
 Bản tự chứa --smoke thoát 0. Đã đọc 58 icon, đậu thành công, bám theo cửa sổ WPF thử dịch 64 × 38 pixel, đi dọc mép và nhả khi cửa sổ đóng. Đã kiểm tra ẩn/hiện. Kiểm tra đột phá đưa bản ghi tạm tới 450 ms trước mốc 8 giờ rồi để đồng hồ chạy tiếp, xác minh lịch sử và trang bị trong SQLite. Không phải phép đo liên tục 8 giờ.
 Chưa kiểm thử dài hạn, thay đổi DPI giữa nhiều màn hình, di chuyển icon thật, khóa Windows, tắt màn hình hoặc ngủ đông trên máy thực.
+
+## ThanhY-Assets
+Build Release .NET 10 đạt 0 lỗi, 0 cảnh báo. xUnit 19/19 đạt. Test-Json xác thực ba mẫu starter, example, full. Mẫu full mô tả 95 frame, chưa có ảnh sản xuất.
+
+Chạy TienLinhAI.exe --preview --smoke để tạo PNG kỹ thuật ở TEMP, nạp hai JSON mẫu starter và example, đổi trạng thái Walk và Happy, thử JSON lỗi, gỡ manifest và xác nhận dự phòng. Cần các tệp mẫu trong thư mục tài nguyên. Kết quả thực tế mã 0. Chạy --smoke cho Desktop Pet cũng đạt mã 0, 59 icon, đậu icon, bám cửa sổ, ẩn hiện, đột phá giả lập và SQLite. Chưa đo RAM khi nạp 23 sheet thật.

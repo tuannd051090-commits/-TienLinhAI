@@ -1,3 +1,4 @@
+using System.IO;
 using TienLinh;
 using Xunit;
 public class Checks
@@ -55,3 +56,4 @@ public class Checks
         }finally{File.Delete(file);}
     }
 }
+

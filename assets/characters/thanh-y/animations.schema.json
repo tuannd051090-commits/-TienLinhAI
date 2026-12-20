@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tiểu Thanh Y • Animation Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "animations"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "animations": {
+      "type": "object",
+      "required": [
+        "Idle"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(Idle|Blink|Walk|Run|Jump|Fall|Landing|Fly|Sit|Climb|Meditation|Sleep|Magic|Happy|Angry|Sad|Thinking|Talking|Dragged|Working|Celebration|Error|Breakthrough)(@[0-3]-[0-3])?$": {
+          "$ref": "#/$defs/clip"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "clip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fps",
+        "loop",
+        "facing",
+        "frameCount"
+      ],
+      "properties": {
+        "fps": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "facing": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "frameCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "sheet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "width",
+            "height",
+            "anchor",
+            "columns"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^(sprites|sheets|atlases)/[a-z0-9][a-z0-9_-]{0,79}\\.png$"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 840
+            },
+            "anchor": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 840
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 240
+            }
+          }
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 240,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "width",
+              "height",
+              "anchor",
+              "x",
+              "y"
+            ],
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^(sprites|sheets|atlases)/[a-z0-9][a-z0-9_-]{0,79}\\.png$"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 720
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 840
+              },
+              "anchor": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 840
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4095
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4095
+              }
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "frames"
+          ]
+        },
+        {
+          "required": [
+            "sheet"
+          ]
+        }
+      ]
+    }
+  }
+}

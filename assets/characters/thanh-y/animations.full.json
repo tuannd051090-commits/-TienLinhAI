@@ -1,0 +1,373 @@
+{
+  "version": 1,
+  "animations": {
+    "Idle": {
+      "fps": 5,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/idle.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Blink": {
+      "fps": 12,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 2,
+      "sheet": {
+        "file": "sheets/blink.png",
+        "columns": 2,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Walk": {
+      "fps": 10,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/walk.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Run": {
+      "fps": 14,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/run.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Jump": {
+      "fps": 9,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/jump.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Fall": {
+      "fps": 6,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 2,
+      "sheet": {
+        "file": "sheets/fall.png",
+        "columns": 2,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Landing": {
+      "fps": 8,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 3,
+      "sheet": {
+        "file": "sheets/landing.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Fly": {
+      "fps": 10,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/fly.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Sit": {
+      "fps": 6,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/sit.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Climb": {
+      "fps": 8,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/climb.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Meditation": {
+      "fps": 5,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/meditation.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Sleep": {
+      "fps": 4,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/sleep.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Magic": {
+      "fps": 10,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/magic.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Happy": {
+      "fps": 8,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/happy.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Angry": {
+      "fps": 6,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 3,
+      "sheet": {
+        "file": "sheets/angry.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Sad": {
+      "fps": 5,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 3,
+      "sheet": {
+        "file": "sheets/sad.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Thinking": {
+      "fps": 5,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 3,
+      "sheet": {
+        "file": "sheets/thinking.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Talking": {
+      "fps": 8,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 3,
+      "sheet": {
+        "file": "sheets/talking.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Dragged": {
+      "fps": 6,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 3,
+      "sheet": {
+        "file": "sheets/dragged.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Working": {
+      "fps": 7,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/working.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Celebration": {
+      "fps": 8,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/celebration.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Error": {
+      "fps": 6,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 3,
+      "sheet": {
+        "file": "sheets/error.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Breakthrough": {
+      "fps": 2,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 10,
+      "sheet": {
+        "file": "sheets/breakthrough.png",
+        "columns": 5,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    }
+  }
+}

@@ -28,7 +28,7 @@ static class CheckRunner{
             File.Delete(file);
             Console.WriteLine("PASS: 15 realms, visibility, suspend gap, breakthrough, SQLite restart");
             var f=new Fairy();
-            f.Equip(p);f.Measure(new Size(360,420));f.Arrange(new Rect(0,0,360,420));
+            f.Equip(p.Dress,p.Sword);f.Measure(new Size(360,420));f.Arrange(new Rect(0,0,360,420));
             var output=Directory.CreateDirectory("dist/render-"+Guid.NewGuid()).FullName;
             foreach(Pose pose in Enum.GetValues(typeof(Pose))){
                 for(int frame=0;frame<=75;frame++)f.Draw(pose,3*(int)pose+frame/30d,false,false);
@@ -45,5 +45,6 @@ static class CheckRunner{
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }
 }
+
 
 

@@ -5,7 +5,7 @@ using System.Windows.Shapes;
 using System.Text.Json;
 
 namespace TienLinh;
-public enum Pose { Idle,Blink,Walk,Run,Jump,Fall,Landing,Fly,Sit,Climb,Meditation,Sleep,Magic,Happy,Angry,Sad,Thinking,Talking,Dragged,Working,Celebration,Error,Breakthrough }
+
 public class Design {public string name {get;set;}=""; public string[] colors {get;set;}=[]; public string[] costumes {get;set;}=[]; public string[] artifacts {get;set;}=[];}
 public partial class Fairy : UserControl
 {
@@ -15,10 +15,11 @@ public partial class Fairy : UserControl
         InitializeComponent();
         Effects();
     }
-    public void Equip(Progress p)
+    public void Equip(int dress,int sword)
     {
-        blade=p.Sword;Embroidery.Visibility=p.Dress==0?Visibility.Hidden:Visibility.Visible;
-        foreach(var pair in new[]{("Silk",p.Dress),("Blade",p.Sword)})
+        blade=sword;Embroidery.Visibility=dress==0?Visibility.Hidden:Visibility.Visible;
+        foreach(var pair in new[]{("Silk",dress),("Blade",sword)})
             Resources[pair.Item1]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(Design.colors[pair.Item2]));
     }
 }
+

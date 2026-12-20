@@ -10,3 +10,6 @@
 - Bám theo cửa sổ, tuần tra mép, rơi khi mất chỗ bám. Theo dõi icon theo tên và khoảng cách, thêm lệnh ghé con trỏ.
 - Hồ sơ có ảnh đại diện, xem trang bị, làm mới lựa chọn và lịch sử khi lên cảnh giới.
 - Đầu ra dist/ThanhY-02/TienLinhAI.exe. Không thay đổi schema hoặc đường dẫn dữ liệu của bản Portable trước.
+
+## ThanhY-Assets
+Tách bộ dựng hình khỏi Progress. Thêm nạp PNG, lưới, atlas, biến thể trang bị, tự tải lại, công cụ xem trước độc lập và ASSET_SPEC.md. Giữ nguyên hình cũ khi chưa có gói ngoài.

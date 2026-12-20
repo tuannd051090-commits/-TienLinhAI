@@ -39,8 +39,8 @@ public partial class Pet
             Background=new SolidColorBrush(Color.FromRgb(249,246,255)),DataContext=model,Content=new ScrollViewer{Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
         panel.Closed+=(_,_)=>{panel=null;reloadRewards=null;shownRealm=-1;};
         void Title(string text)=>stack.Children.Add(new TextBlock{Text=text,FontSize=19,FontWeight=FontWeights.SemiBold,Foreground=Brushes.Indigo,Margin=new Thickness(0,12,0,9)});
-        var preview=new Fairy{Height=126};
-        preview.Equip(p);preview.Draw(Pose.Fly,1.15,false,false);
+        var preview=new CharacterRenderer{Height=126};
+        preview.Equip(p.Dress,p.Sword);preview.Draw(Pose.Fly,1.15,false,false);
         stack.Children.Add(preview);
         Title("Tiểu Thanh Y   ✧   Nhật ký tu luyện");
         var status=new TextBlock{FontSize=15,LineHeight=23,TextWrapping=TextWrapping.Wrap};
@@ -51,7 +51,7 @@ public partial class Pet
         var choices=new StackPanel();stack.Children.Add(choices);
         void Choice(string[] items,int selected,Action<int> set){
             var box=new ComboBox{ItemsSource=items.Take(Stage.At(p.Total).Index+1).ToArray(),SelectedIndex=selected,Padding=new Thickness(7),Margin=new Thickness(0,0,0,6)};
-            box.SelectionChanged+=(_,_)=>{if(box.SelectedIndex<0)return;set(box.SelectedIndex);fairy.Equip(p);preview.Equip(p);Save();};
+            box.SelectionChanged+=(_,_)=>{if(box.SelectedIndex<0)return;set(box.SelectedIndex);fairy.Equip(p.Dress,p.Sword);preview.Equip(p.Dress,p.Sword);Save();};
             choices.Children.Add(box);
         }
         var history=new TextBlock();
@@ -87,6 +87,10 @@ public partial class Pet
             item.Click+=(_,_)=>{run(item.Checked);Save();};menu.Items.Add(item);
         }
         Add("Tiểu Thanh Y  •  Hồ sơ và cài đặt",Profile);
+#if NET10_0_OR_GREATER
+        Add("Xem trước hoạt ảnh",()=>new AnimationPreview().Show());
+        Add("Tải lại tài nguyên",()=>_=Assets.Shared.Reload());
+#endif
         Toggle("Ẩn nhân vật",false,b=>{hidden=b;if(b)Hide();else if(!full)Show();ResetClock();});
         Toggle("Tạm dừng di chuyển",false,b=>paused=b);
         Toggle("Yên tĩnh",p.Quiet,b=>{p.Quiet=b;Select(Pose.Idle,1);});
@@ -102,6 +106,7 @@ public partial class Pet
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
     }
 }
+
 
 
 

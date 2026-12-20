@@ -1,0 +1,59 @@
+#if NET10_0_OR_GREATER
+using System.IO;
+using System.Windows.Threading;
+namespace TienLinh;
+
+public sealed class Assets
+{
+    public static Assets Shared {get;private set;}=new(Locate());
+    internal static void IsolatePreviewTest()=>Shared=new(Path.Combine(Program.Folder,"fixture"));
+    public string Root{get;}
+    public SpritePack? Pack{get;private set;}
+    public string Status{get;private set;}="Đang kiểm tra tài nguyên…";
+    public event Action? Changed;
+    readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromSeconds(1)};
+    bool busy;
+    string? previous;
+    internal static string Locate(){
+        const string path="assets/characters/thanh-y";
+        string local=Path.Combine(AppContext.BaseDirectory,path);
+        if(Directory.Exists(local))return local;
+        for(var dir=new DirectoryInfo(AppContext.BaseDirectory);dir!=null;dir=dir.Parent)
+            if(File.Exists(Path.Combine(dir.FullName,"TienLinhAI.sln")))return Path.Combine(dir.FullName,path);
+        return local;
+    }
+    public Assets(string root){Root=root;timer.Tick+=async (_,_)=>await Reload(false);}
+    public void Start(){timer.Start();_=Reload();}
+    string Fingerprint(){
+        var manifest=new FileInfo(Path.Combine(Root,"animations.json"));
+        if(!manifest.Exists)return "";
+        var files=new List<FileInfo>{manifest};
+        foreach(string dir in new[]{"sprites","sheets","atlases"}){
+            var folder=new DirectoryInfo(Path.Combine(Root,dir));
+            if(folder.Exists&&!folder.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                files.AddRange(folder.EnumerateFiles("*.png"));
+        }
+        return string.Join("|",files.OrderBy(f=>f.FullName).Select(f=>$"{f.FullName}:{f.Length}:{f.LastWriteTimeUtc.Ticks}"));
+    }
+    public async Task Reload(bool force=true){
+        if(busy)return;
+        busy=true;
+        try{
+            string snapshot=await Task.Run(Fingerprint);
+            if(!force&&snapshot==previous)return;
+            previous=snapshot;
+            if(snapshot==""){
+                Pack=null;Status="Chưa có animations.json • Dùng nhân vật tích hợp";
+            }else{
+                var candidate=await Task.Run(()=>SpritePack.Load(Root));
+                if(snapshot!=await Task.Run(Fingerprint)){previous=null;return;}
+                Pack=candidate;Status=$"Đã nạp {Pack.Count} hoạt ảnh";
+            }
+        }catch(Exception e){
+            Status=(Pack==null?"Dùng nhân vật tích hợp":"Giữ bộ ảnh hợp lệ trước đó")+" • "+e.Message;
+        }finally{busy=false;}
+        Changed?.Invoke();
+    }
+}
+#endif
+
