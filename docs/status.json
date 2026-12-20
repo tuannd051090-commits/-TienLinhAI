@@ -1,7 +1,7 @@
 {
-  "101": "TESTING | Fairy.xaml | Release đạt | 23 ảnh WPF | 9fb7265 | Vector mới, chưa có concept gốc",
+  "101": "TESTING | ASSET_SPEC.md, assets/characters/thanh-y | Release đạt | 3 mẫu qua schema | e9305cb | Chờ ảnh sản xuất từ ChatGPT",
   "102": "TESTING | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | DPI hỗn hợp, xuyên chuột cần thử",
-  "103": "IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | 9fb7265 | Chưa có sprite sheet",
+  "103": "TESTING | CharacterRenderer.cs, Assets.cs, Sprites.cs, AnimationPreview.cs | Release đạt | 19 xUnit và 2 smoke đạt | e9305cb | Chưa thử 23 sheet sản xuất",
   "104": "TESTING | Native.cs | Release đạt | Đọc 58 icon | a53569f | Chưa thử nhiều desktop ảo",
   "105": "IN_PROGRESS | Interaction.cs, Route.cs | Release đạt | 5 ca xUnit và cửa sổ thật | a53569f | Chưa thử icon bị đổi tên và leo nhiều DPI",
   "106": "IN_PROGRESS | Program.cs, Interaction.cs | Release đạt | Đậu icon và đi trên mép | a53569f | Ghé chuột theo mẫu, chưa tùy chỉnh tính cách",

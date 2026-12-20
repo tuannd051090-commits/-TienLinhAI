@@ -65,7 +65,7 @@ Solution build thành công, cấu trúc mã nguồn rõ ràng, có Git và hệ
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-002 | TESTING | Fairy.xaml | Release đạt | 23 ảnh WPF | 9fb7265 | Vector mới, chưa có concept gốc
+P0 | TASK-002 | TESTING | ASSET_SPEC.md, assets/characters/thanh-y | Release đạt | 3 mẫu qua schema | e9305cb | Chờ ảnh sản xuất từ ChatGPT
 
 Sử dụng ảnh concept Chibi đã được cung cấp.
 
@@ -86,15 +86,15 @@ Yêu cầu:
 Công việc:
 
 - [x] Tạo Character Manifest.
-- [ ] Tạo cấu trúc quản lý Sprite.
-- [ ] Tạo cấu trúc quản lý Animation.
+- [x] Tạo cấu trúc quản lý Sprite.
+- [x] Tạo cấu trúc quản lý Animation.
 - [x] Tạo hệ thống layer trang phục.
 - [x] Tạo hệ thống layer tóc.
 - [x] Tạo hệ thống layer pháp bảo.
 - [x] Tạo hệ thống biểu cảm.
 - [ ] Tạo điểm neo cho tay, chân và linh kiếm.
 - [x] Tạo tài nguyên placeholder có thể thay thế.
-- [ ] Chuẩn hóa định dạng tài nguyên nhân vật.
+- [x] Chuẩn hóa định dạng tài nguyên nhân vật.
 
 Không sử dụng ảnh tĩnh di chuyển qua lại làm sản phẩm hoàn chỉnh.
 
@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử 
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | 9fb7265 | Chưa có sprite sheet
+P0 | TASK-102 | TESTING | CharacterRenderer.cs, Assets.cs, Sprites.cs, AnimationPreview.cs | Release đạt | 19 xUnit và 2 smoke đạt | e9305cb | Chưa thử 23 sheet sản xuất
 
 Triển khai các trạng thái:
 
@@ -158,8 +158,8 @@ Triển khai các trạng thái:
 Công việc:
 
 - [x] Animation Controller.
-- [ ] Sprite Sheet Loader.
-- [ ] Frame Scheduler.
+- [x] Sprite Sheet Loader.
+- [x] Frame Scheduler.
 - [x] Animation Transition.
 - [x] Animation Loop.
 - [ ] Animation Priority.
@@ -167,7 +167,7 @@ Công việc:
 - [ ] Đồng bộ vị trí với hoạt ảnh.
 - [ ] Hỗ trợ 30–60 FPS.
 - [ ] Giảm FPS khi nghỉ.
-- [ ] Kiểm tra tài nguyên thiếu hoặc lỗi.
+- [x] Kiểm tra tài nguyên thiếu hoặc lỗi.
 
 
 ## TASK-104: Desktop Interaction Engine
