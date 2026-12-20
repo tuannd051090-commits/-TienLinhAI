@@ -48,5 +48,10 @@ public sealed class Store:IDisposable
             Run("COMMIT");
         }catch{Run("ROLLBACK");throw;}
     }
+    public void Backup(string file){
+        if(File.Exists(file))throw new IOException("File exists");
+        Run("VACUUM INTO ?",file);
+    }
     public void Dispose(){if(db!=IntPtr.Zero){sqlite3_close(db);db=IntPtr.Zero;}}
 }
+

@@ -39,7 +39,7 @@ public partial class Pet
         var status=new TextBlock{FontSize=15,LineHeight=23,TextWrapping=TextWrapping.Wrap};
         status.SetBinding(TextBlock.TextProperty,"Summary");stack.Children.Add(status);
         var bar=new ProgressBar{Height=8,Margin=new Thickness(0,14,0,8),Foreground=Brushes.MediumPurple};
-        bar.SetBinding(ProgressBar.ValueProperty,"Percent");stack.Children.Add(bar);
+        bar.SetBinding(ProgressBar.ValueProperty,new System.Windows.Data.Binding("Percent"){Mode=System.Windows.Data.BindingMode.OneWay});stack.Children.Add(bar);
         Title("Tiên y và pháp bảo");
         void Choice(string[] items,int selected,Action<int> set){
             var box=new ComboBox{ItemsSource=items.Take(Stage.At(p.Total).Index+1).ToArray(),SelectedIndex=selected,Padding=new Thickness(7),Margin=new Thickness(0,0,0,6)};
@@ -60,6 +60,11 @@ public partial class Pet
         stack.Children.Add(new TextBlock{Text=p.History.Count==0?"Đang tích lũy cho lần đột phá đầu tiên":string.Join("\n",p.History.AsEnumerable().Reverse())});
         panel.Closing+=(_,_)=>Save();RefreshProfile();panel.Show();
     }
+    void Backup(){
+        var file=System.IO.Path.Combine(Program.Folder,$"backup-{DateTime.Now:yyyyMMdd-HHmmss-fff}.db");
+        try{Save();db.Backup(file);MessageBox.Show("Đã sao lưu tại "+file);}
+        catch(Exception e){Program.Log(e);MessageBox.Show("Không thể sao lưu. Hãy kiểm tra thư mục dữ liệu.");}
+    }
     void SetupTray(){
         var menu=new Forms.ContextMenuStrip();
         void Add(string text,Action run)=>menu.Items.Add(text,null,(_,_)=>run());
@@ -78,8 +83,10 @@ public partial class Pet
         Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Top+work.Height*.35,Pose.Fly));
         Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
         Add("Thi triển pháp thuật",()=>Select(Pose.Magic,5));
-        menu.Items.Add(new Forms.ToolStripSeparator());Add("Thoát",Close);
+        menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",Close);
         tray.Icon=System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
     }
 }
+
+

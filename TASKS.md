@@ -85,7 +85,7 @@ Yêu cầu:
 
 Công việc:
 
-- [ ] Tạo Character Manifest.
+- [x] Tạo Character Manifest.
 - [ ] Tạo cấu trúc quản lý Sprite.
 - [ ] Tạo cấu trúc quản lý Animation.
 - [ ] Tạo hệ thống layer trang phục.
@@ -105,8 +105,8 @@ Không sử dụng ảnh tĩnh di chuyển qua lại làm sản phẩm hoàn ch�
 ---|---|---|---|---|---|---|---
 P0 | TASK-101 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | DPI hỗn hợp, xuyên chuột cần thử
 
-- [ ] Cửa sổ không viền.
-- [ ] Nền trong suốt.
+- [x] Cửa sổ không viền.
+- [x] Nền trong suốt.
 - [ ] Always-on-top tùy chọn.
 - [ ] Không xuất hiện trên Taskbar.
 - [ ] Không tự chiếm focus.
@@ -157,13 +157,13 @@ Triển khai các trạng thái:
 
 Công việc:
 
-- [ ] Animation Controller.
+- [x] Animation Controller.
 - [ ] Sprite Sheet Loader.
 - [ ] Frame Scheduler.
 - [ ] Animation Transition.
-- [ ] Animation Loop.
+- [x] Animation Loop.
 - [ ] Animation Priority.
-- [ ] Lật hướng nhân vật.
+- [x] Lật hướng nhân vật.
 - [ ] Đồng bộ vị trí với hoạt ảnh.
 - [ ] Hỗ trợ 30–60 FPS.
 - [ ] Giảm FPS khi nghỉ.
@@ -176,15 +176,15 @@ Công việc:
 ---|---|---|---|---|---|---|---
 P0 | TASK-103 | TESTING | Native.cs | EXE dự phòng đạt | CheckRunner đạt | — | cần thử Explorer và toàn màn hình
 
-- [ ] Nhận diện vị trí icon Desktop.
+- [x] Nhận diện vị trí icon Desktop.
 - [ ] Đọc tên icon.
-- [ ] Nhận diện kích thước icon.
+- [x] Nhận diện kích thước icon.
 - [ ] Nhận diện Taskbar.
 - [ ] Nhận diện cửa sổ đang mở.
 - [ ] Nhận diện cửa sổ đang hoạt động.
 - [ ] Nhận diện mép cửa sổ.
 - [ ] Nhận diện vị trí chuột.
-- [ ] Nhận diện vùng màn hình khả dụng.
+- [x] Nhận diện vùng màn hình khả dụng.
 - [ ] Nhận diện ứng dụng toàn màn hình.
 - [ ] Theo dõi thay đổi vị trí cửa sổ.
 - [ ] Theo dõi thay đổi cấu hình màn hình.
@@ -223,7 +223,7 @@ P0 | TASK-104 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đ�
 ---|---|---|---|---|---|---|---
 P0 | TASK-105 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa tùy chỉnh tính cách
 
-- [ ] Tự lựa chọn hành động.
+- [x] Tự lựa chọn hành động.
 - [ ] Tự đi dạo.
 - [ ] Tự nghỉ ngơi.
 - [ ] Tự đả tọa.
@@ -329,10 +329,10 @@ Không tính theo số tin nhắn, số lần nhấp chuột, số nhiệm vụ 
 
 Công việc:
 
-- [ ] Sử dụng monotonic clock.
-- [ ] Theo dõi thời gian phiên hiện tại.
+- [x] Sử dụng monotonic clock.
+- [x] Theo dõi thời gian phiên hiện tại.
 - [ ] Theo dõi thời gian trong ngày.
-- [ ] Theo dõi tổng thời gian.
+- [x] Theo dõi tổng thời gian.
 - [ ] Theo dõi trạng thái hiển thị.
 - [ ] Theo dõi khóa/mở khóa Windows.
 - [ ] Theo dõi màn hình bật/tắt.
@@ -341,7 +341,7 @@ Công việc:
 - [ ] Không tính trùng nhiều màn hình.
 - [ ] Không tính trùng nhiều phiên ứng dụng.
 - [ ] Chống sai lệch khi thay đổi giờ hệ thống.
-- [ ] Không cộng thời gian offline.
+- [x] Không cộng thời gian offline.
 - [ ] Tự động lưu mỗi 30 giây.
 - [ ] Lưu khi trạng thái hiển thị thay đổi.
 - [ ] Khôi phục checkpoint sau crash.
@@ -378,16 +378,16 @@ Mỗi cảnh giới mặc định có 10 tầng.
 
 Công việc:
 
-- [ ] Tính tu vi.
-- [ ] Tính cảnh giới.
-- [ ] Tính tầng hiện tại.
+- [x] Tính tu vi.
+- [x] Tính cảnh giới.
+- [x] Tính tầng hiện tại.
 - [ ] Tính thời gian còn lại.
-- [ ] Tự động tăng tầng.
+- [x] Tự động tăng tầng.
 - [ ] Tự động đột phá.
 - [ ] Hỗ trợ vượt nhiều tầng.
-- [ ] Quản lý lịch sử đột phá.
+- [x] Quản lý lịch sử đột phá.
 - [ ] Quản lý phần thưởng.
-- [ ] Đọc cấu hình cảnh giới từ JSON.
+- [x] Đọc cấu hình cảnh giới từ JSON.
 - [ ] Hỗ trợ bổ sung cảnh giới mới.
 - [ ] Tạo nguồn thời gian giả lập phục vụ kiểm thử.
 
@@ -481,15 +481,15 @@ P0 | TASK-206 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đ�
 
 Giao diện hiển thị:
 
-- [ ] Tên nhân vật.
+- [x] Tên nhân vật.
 - [ ] Ảnh đại diện.
 - [ ] Cảnh giới.
 - [ ] Tầng hiện tại.
-- [ ] Tổng tu vi.
+- [x] Tổng tu vi.
 - [ ] Tổng giờ On-Screen.
-- [ ] Thời gian hôm nay.
-- [ ] Thời gian phiên hiện tại.
-- [ ] Thanh tiến trình.
+- [x] Thời gian hôm nay.
+- [x] Thời gian phiên hiện tại.
+- [x] Thanh tiến trình.
 - [ ] Thời gian đến tầng tiếp theo.
 - [ ] Thời gian đến cảnh giới tiếp theo.
 - [ ] Phần thưởng tiếp theo.
@@ -506,11 +506,11 @@ Giao diện hiển thị:
 ---|---|---|---|---|---|---|---
 P0 | TASK-207 | TESTING | Store.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa có giao diện khôi phục
 
-- [ ] SQLite schema.
-- [ ] Transaction.
-- [ ] Checkpoint.
+- [x] SQLite schema.
+- [x] Transaction.
+- [x] Checkpoint.
 - [ ] Migration.
-- [ ] Backup.
+- [x] Backup.
 - [ ] Restore.
 - [ ] Chống cộng trùng thời gian.
 - [ ] Khôi phục sau crash.

@@ -29,13 +29,14 @@ static class CheckRunner{
             Console.WriteLine("PASS: 15 realms, visibility, suspend gap, breakthrough, SQLite restart");
             var f=new Fairy();
             f.Equip(p);f.Measure(new Size(360,420));f.Arrange(new Rect(0,0,360,420));
+            var output=Directory.CreateDirectory("dist/render-"+Guid.NewGuid()).FullName;
             foreach(Pose pose in Enum.GetValues(typeof(Pose))){
                 f.Draw(pose,1.2,false,false);f.UpdateLayout();
                 var bmp=new RenderTargetBitmap(360,420,96,96,PixelFormats.Pbgra32);
                 bmp.Render(f);
                 var png=new PngBitmapEncoder();
                 png.Frames.Add(BitmapFrame.Create(bmp));
-                using var stream=File.Create("dist/"+pose+".png");
+                using var stream=File.Create(Path.Combine(output,pose+".png"));
                 png.Save(stream);
             }
             Console.WriteLine("PASS: render 23 states");
@@ -43,3 +44,4 @@ static class CheckRunner{
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }
 }
+

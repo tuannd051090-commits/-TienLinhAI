@@ -33,7 +33,7 @@ static class Program
             var pet=services.GetRequiredService<Pet>();
             if(smoke)pet.Loaded+=async (_,_)=>{
                 await Task.Delay(1100);
-                pet.Check();
+                await pet.Check();
                 await Task.Delay(1500);
                 pet.Close();
             };
@@ -189,11 +189,12 @@ public partial class Pet:Window
             bool up=p.Tick(now,reason=="Đang tích lũy",DateTime.Now);
             if(up||before.Level!=Stage.At(p.Total).Level){
                 Select(up?Pose.Breakthrough:Pose.Celebration);
+                
                 if(!p.Quiet)tray.ShowBalloonTip(4000,"Tiểu Thanh Y",Stage.At(p.Total).ToString(),Forms.ToolTipIcon.Info);
                 Save();
             }
             if(old!=reason||now>=save)Save();
-            if(!drag)Place();
+            if(!drag && work!=screen.WorkingArea)Place();
             if(now>=scan&&!reading&&IsVisible&&!paused&&!p.Quiet){scan=now+20000;ReadIcons();}
             RefreshProfile();
         }
@@ -212,9 +213,27 @@ public partial class Pet:Window
         }
         fairy.Draw(pose,now/1000d,flip,p.Quiet);
     }
-    public void Check(){
+    public async Task Check(){
         foreach(Pose s in Enum.GetValues<Pose>())fairy.Draw(s,1,false,false);
         if(!IsVisible||Native.Bounds(handle).Width<80)throw new InvalidOperationException();
+        Profile();
+        await Task.Delay(650);
+        panel!.Close();
+        hidden=true;Hide();ResetClock();
+        long initial=p.Total;
+        await Task.Delay(1300);
+        if(p.Total!=initial)throw new InvalidOperationException("Hidden time counted");
+        hidden=false;Show();ResetClock();
+        await Task.Delay(1600);
+        if(p.Total<=initial)throw new InvalidOperationException("Visible time missing");
+        Explore();await Task.Delay(500);
+        Move(Pose.Fly,x+50,y-60,Pose.Fly);await Task.Delay(900);
+        Select(Pose.Sleep);
+        Save();
+        if(db.Load().Total!=p.Total)throw new InvalidDataException();
+        File.WriteAllText(Path.Combine(Program.Folder,"smoke.txt"),$"WPF {Native.Bounds(handle)} | {reason} | {p.Total}ms | Icons {icons.Length}");
         Save();
     }
 }
+
+

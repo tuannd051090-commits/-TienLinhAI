@@ -38,4 +38,20 @@ public class Checks
             Assert.Equal(0,q.Session);
         }finally{File.Delete(file);}
     }
+
+    [Fact] public void Snapshot()
+    {
+        var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".db");
+        try{
+            using var db=new Store(":memory:");
+            var p=new Progress();
+            p.Tick(0,true,DateTime.Today);
+            p.Tick(1234,true,DateTime.Today);
+            db.Save(p);
+            db.Backup(file);
+            using var snapshot=new Store(file);
+            Assert.Equal(1234,snapshot.Load().Total);
+            Assert.Throws<IOException>(()=>db.Backup(file));
+        }finally{File.Delete(file);}
+    }
 }
