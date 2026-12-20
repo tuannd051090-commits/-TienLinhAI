@@ -65,7 +65,7 @@ Solution build thành công, cấu trúc mã nguồn rõ ràng, có Git và hệ
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-002 | TESTING | assets/characters/thanh-y | Release đạt | 12 sheet, kiểm tra 49 khung hai hướng | 7cdc9e5 | Một số tư thế lệch tâm khi đổi hướng
+P0 | TASK-002 | TESTING | assets/characters/thanh-y | Release đạt | 23 sheet, 95 khung hai hướng | 1270ceb | Bố cục bất đối xứng có thể lệch tâm khi lật
 
 Sử dụng ảnh concept Chibi đã được cung cấp.
 
@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử 
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | TESTING | animations.json, docs/HD-V2-TEST.md | Release đạt | 19 xUnit, smoke, 12 hoạt ảnh trên Pet | 7cdc9e5 | Đôi lúc bỏ khung, 11 trạng thái dùng Idle
+P0 | TASK-102 | TESTING | animations.json, docs/HD-V3-TEST.md | Release đạt | 19 xUnit, smoke, 23 hoạt ảnh riêng | 1270ceb | Còn bỏ khung, đặc biệt Run và Magic
 
 Triển khai các trạng thái:
 
