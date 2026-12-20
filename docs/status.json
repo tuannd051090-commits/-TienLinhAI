@@ -1,7 +1,7 @@
 {
-  "101": "TESTING | assets/characters/thanh-y | Release đạt | 7 sheet, 30 khung, kiểm tra alpha và neo | 936aa8f | Idle và Walk lệch tâm hình khi lật",
+  "101": "TESTING | assets/characters/thanh-y | Release đạt | 12 sheet, kiểm tra 49 khung hai hướng | 7cdc9e5 | Một số tư thế lệch tâm khi đổi hướng",
   "102": "TESTING | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | DPI hỗn hợp, xuyên chuột cần thử",
-  "103": "TESTING | animations.json, docs/HD-V1-TEST.md | Release đạt | 19 xUnit, smoke, 30 khung hai hướng | 936aa8f | Đôi lúc bỏ khung, 16 trạng thái dùng Idle",
+  "103": "TESTING | animations.json, docs/HD-V2-TEST.md | Release đạt | 19 xUnit, smoke, 12 hoạt ảnh trên Pet | 7cdc9e5 | Đôi lúc bỏ khung, 11 trạng thái dùng Idle",
   "104": "TESTING | Native.cs | Release đạt | Đọc 58 icon | a53569f | Chưa thử nhiều desktop ảo",
   "105": "IN_PROGRESS | Interaction.cs, Route.cs | Release đạt | 5 ca xUnit và cửa sổ thật | a53569f | Chưa thử icon bị đổi tên và leo nhiều DPI",
   "106": "IN_PROGRESS | Program.cs, Interaction.cs | Release đạt | Đậu icon và đi trên mép | a53569f | Ghé chuột theo mẫu, chưa tùy chỉnh tính cách",
