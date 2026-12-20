@@ -58,7 +58,7 @@ internal static class Native
         }
         return false;
     }
-    public static Rectangle[] Icons(){
+    public static IconSpot[] Icons(){
         try{
             foreach(var cls in new[]{"Progman","WorkerW"}){
                 nint host=0;
@@ -69,11 +69,12 @@ internal static class Native
                     if(list==0||!IsWindowVisible(list))continue;
                     var items=AutomationElement.FromHandle(list).FindAll(TreeScope.Children,
                         new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.ListItem));
-                    return items.Cast<AutomationElement>().Take(250).Select(x=>x.Current.BoundingRectangle)
-                        .Where(r=>!r.IsEmpty).Select(r=>new Rectangle((int)r.X,(int)r.Y,(int)r.Width,(int)r.Height)).ToArray();
+                    return items.Cast<AutomationElement>().Take(250).Select(x=>x.Current)
+                        .Where(info=>!info.BoundingRectangle.IsEmpty).Select(info=>{var r=info.BoundingRectangle;return new IconSpot(info.Name,new Rectangle((int)r.X,(int)r.Y,(int)r.Width,(int)r.Height));}).ToArray();
                 }
             }
         }catch(Exception e){Program.Log(e);}
         return [];
     }
 }
+

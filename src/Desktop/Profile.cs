@@ -27,27 +27,41 @@ public partial class Pet
 {
     Window? panel;
     readonly ProfileModel model=new();
-    void RefreshProfile(){if(panel!=null)model.Update(p,reason,fairy.Design);}
+    Action? reloadRewards;
+    int shownRealm=-1;
+    void RefreshProfile(){if(panel==null)return;
+        model.Update(p,reason,fairy.Design);
+        if(shownRealm!=Stage.At(p.Total).Index)reloadRewards?.Invoke();}
     void Profile(){
         if(panel!=null){panel.Activate();return;}
         var stack=new StackPanel{Margin=new Thickness(24)};
-        panel=new Window{Title="Tiên Linh  •  Hồ sơ",Width=475,Height=590,WindowStartupLocation=WindowStartupLocation.CenterScreen,
+        panel=new Window{Title="Tiên Linh  •  Hồ sơ",Width=475,Height=Math.Min(740,SystemParameters.WorkArea.Height-40),WindowStartupLocation=WindowStartupLocation.CenterScreen,
             Background=new SolidColorBrush(Color.FromRgb(249,246,255)),DataContext=model,Content=new ScrollViewer{Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
-        panel.Closed+=(_,_)=>panel=null;
+        panel.Closed+=(_,_)=>{panel=null;reloadRewards=null;shownRealm=-1;};
         void Title(string text)=>stack.Children.Add(new TextBlock{Text=text,FontSize=19,FontWeight=FontWeights.SemiBold,Foreground=Brushes.Indigo,Margin=new Thickness(0,12,0,9)});
+        var preview=new Fairy{Height=126};
+        preview.Equip(p);preview.Draw(Pose.Fly,1.15,false,false);
+        stack.Children.Add(preview);
         Title("Tiểu Thanh Y   ✧   Nhật ký tu luyện");
         var status=new TextBlock{FontSize=15,LineHeight=23,TextWrapping=TextWrapping.Wrap};
         status.SetBinding(TextBlock.TextProperty,"Summary");stack.Children.Add(status);
         var bar=new ProgressBar{Height=8,Margin=new Thickness(0,14,0,8),Foreground=Brushes.MediumPurple};
         bar.SetBinding(ProgressBar.ValueProperty,new System.Windows.Data.Binding("Percent"){Mode=System.Windows.Data.BindingMode.OneWay});stack.Children.Add(bar);
         Title("Tiên y và pháp bảo");
+        var choices=new StackPanel();stack.Children.Add(choices);
         void Choice(string[] items,int selected,Action<int> set){
             var box=new ComboBox{ItemsSource=items.Take(Stage.At(p.Total).Index+1).ToArray(),SelectedIndex=selected,Padding=new Thickness(7),Margin=new Thickness(0,0,0,6)};
-            box.SelectionChanged+=(_,_)=>{set(box.SelectedIndex);fairy.Equip(p);Save();};
-            stack.Children.Add(box);
+            box.SelectionChanged+=(_,_)=>{if(box.SelectedIndex<0)return;set(box.SelectedIndex);fairy.Equip(p);preview.Equip(p);Save();};
+            choices.Children.Add(box);
         }
+        var history=new TextBlock();
+        reloadRewards=()=>{
+        shownRealm=Stage.At(p.Total).Index;
+        choices.Children.Clear();
+        history.Text=p.History.Count==0?"Đang tích lũy cho lần đột phá đầu tiên":string.Join("\n",p.History.AsEnumerable().Reverse());
         Choice(fairy.Design.costumes,p.Dress,i=>p.Dress=i);
         Choice(fairy.Design.artifacts,p.Sword,i=>p.Sword=i);
+        };
         void SliderRow(string label,double min,double max,double current,Action<double> apply){
             stack.Children.Add(new TextBlock{Text=label,Margin=new Thickness(0,7,0,4)});
             var control=new Slider{Minimum=min,Maximum=max,Value=current};
@@ -57,7 +71,7 @@ public partial class Pet
         SliderRow("Chiều cao",120,340,Height,v=>{Height=p.Size=v;Width=v*180/210;Place();});
         SliderRow("Độ rõ",.25,1,Opacity,v=>Opacity=p.Alpha=v);
         Title("Lịch sử đột phá");
-        stack.Children.Add(new TextBlock{Text=p.History.Count==0?"Đang tích lũy cho lần đột phá đầu tiên":string.Join("\n",p.History.AsEnumerable().Reverse())});
+        stack.Children.Add(history);
         panel.Closing+=(_,_)=>Save();RefreshProfile();panel.Show();
     }
     void Backup(){
@@ -79,7 +93,7 @@ public partial class Pet
         Toggle("Luôn trên cùng",p.Top,b=>Topmost=p.Top=b);
         Toggle("Cho chuột xuyên qua",false,b=>Native.Style(handle,through=b));
         menu.Items.Add(new Forms.ToolStripSeparator());
-        Add("Thăm biểu tượng",Explore);Add("Đậu trên cửa sổ",Edge);
+        Add("Ghé con trỏ",CursorTrip);Add("Thăm biểu tượng",Explore);Add("Đậu trên cửa sổ",Edge);
         Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Top+work.Height*.35,Pose.Fly));
         Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
         Add("Thi triển pháp thuật",()=>Select(Pose.Magic,5));
@@ -88,5 +102,7 @@ public partial class Pet
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
     }
 }
+
+
 
 
