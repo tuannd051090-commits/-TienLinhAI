@@ -3,7 +3,7 @@
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | — | IN_PROGRESS | CHANGELOG.md | đang chuẩn bị SDK | kiểm tra PATH | — | WPF
+P0 | — | TESTING | CHANGELOG.md | EXE dự phòng đạt | CheckRunner đạt | — | xác minh SDK
 
 - [ ] Kiểm tra phiên bản Windows.
 - [ ] Kiểm tra .NET SDK.
@@ -19,7 +19,7 @@ P0 | — | IN_PROGRESS | CHANGELOG.md | đang chuẩn bị SDK | kiểm tra PATH
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-000 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-000 | TESTING | src, tests | EXE dự phòng đạt | CheckRunner đạt | — | xUnit và DI
 
 - [ ] Tạo Git repository riêng.
 - [ ] Tạo .NET Solution.
@@ -38,7 +38,7 @@ P0 | TASK-000 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-001 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-001 | TESTING | docs, *.md | EXE dự phòng đạt | CheckRunner đạt | — | cập nhật sau khi build
 
 - [ ] README.md.
 - [ ] AGENTS.md.
@@ -65,7 +65,7 @@ Solution build thành công, cấu trúc mã nguồn rõ ràng, có Git và hệ
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-002 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-002 | TESTING | Fairy.xaml, manifest.json | EXE dự phòng đạt | CheckRunner đạt | — | thiếu concept, dùng vector tạm
 
 Sử dụng ảnh concept Chibi đã được cung cấp.
 
@@ -103,7 +103,7 @@ Không sử dụng ảnh tĩnh di chuyển qua lại làm sản phẩm hoàn ch�
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-101 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-101 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | DPI hỗn hợp, xuyên chuột cần thử
 
 - [ ] Cửa sổ không viền.
 - [ ] Nền trong suốt.
@@ -125,7 +125,7 @@ P0 | TASK-101 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-102 | TESTING | Fairy.xaml.cs | EXE dự phòng đạt | CheckRunner đạt | — | một số tư thế dùng chung chuyển động, chưa có sprite sheet
 
 Triển khai các trạng thái:
 
@@ -174,7 +174,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-103 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-103 | TESTING | Native.cs | EXE dự phòng đạt | CheckRunner đạt | — | cần thử Explorer và toàn màn hình
 
 - [ ] Nhận diện vị trí icon Desktop.
 - [ ] Đọc tên icon.
@@ -199,7 +199,7 @@ Không tự ý xóa, di chuyển hoặc mở icon.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-104 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-104 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa bám liên tục cửa sổ đang di chuyển
 
 - [ ] Đi bộ trên Taskbar.
 - [ ] Chạy giữa các icon.
@@ -221,7 +221,7 @@ P0 | TASK-104 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-105 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-105 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa tùy chỉnh tính cách
 
 - [ ] Tự lựa chọn hành động.
 - [ ] Tự đi dạo.
@@ -245,7 +245,7 @@ Hành vi sử dụng logic local, không gọi AI.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-106 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-106 | TESTING | Fairy.xaml.cs | EXE dự phòng đạt | CheckRunner đạt | — | hạt cơ bản, chưa đủ hiệu ứng
 
 - [ ] Hiệu ứng linh khí.
 - [ ] Hiệu ứng hoa sen.
@@ -263,7 +263,7 @@ P0 | TASK-106 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-107 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-107 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa chạy cùng Windows, hỏi đáp chờ giai đoạn 3
 
 - [ ] Biểu tượng ứng dụng.
 - [ ] Hiện/ẩn nhân vật.
@@ -298,7 +298,7 @@ P0 | TASK-107 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-108 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-108 | TESTING | Progress.cs, Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | cần thử khóa/tắt màn hình thật
 
 Nguyên tắc:
 
@@ -352,7 +352,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-201 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-201 | TESTING | Progress.cs, realms.json | EXE dự phòng đạt | CheckRunner đạt | — | cần kiểm thử phiên dài
 
 Triển khai cảnh giới:
 
@@ -396,7 +396,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-202 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-202 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | thiếu chuỗi hiệu ứng thiên kiếp
 
 - [ ] Phát hiện đủ điều kiện đột phá.
 - [ ] Tìm vị trí thích hợp.
@@ -418,7 +418,7 @@ P0 | TASK-202 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-203 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-203 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đạt | — | mới đổi bảng màu
 
 - [ ] Hệ thống Inventory.
 - [ ] Trang phục mặc định.
@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-204 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đạt | — | mới có biến thể kiếm
 
 - [ ] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
@@ -459,7 +459,7 @@ P0 | TASK-204 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-205 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-205 | TESTING | Fairy.xaml.cs | EXE dự phòng đạt | CheckRunner đạt | — | hiệu ứng cơ bản
 
 - [ ] Kiếm khí.
 - [ ] Băng liên thuật.
@@ -477,7 +477,7 @@ P0 | TASK-205 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-206 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-206 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đạt | — | cần thử UI
 
 Giao diện hiển thị:
 
@@ -504,7 +504,7 @@ Giao diện hiển thị:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-207 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P0 | TASK-207 | TESTING | Store.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa có giao diện khôi phục
 
 - [ ] SQLite schema.
 - [ ] Transaction.

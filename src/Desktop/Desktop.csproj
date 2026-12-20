@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><AssemblyName>TienLinhAI</AssemblyName></PropertyGroup>
+<ItemGroup>
+<Using Remove="System.Windows.Forms"/><Using Remove="System.Drawing"/>
+<ProjectReference Include="../Core/Core.csproj"/>
+<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0"/>
+<EmbeddedResource Include="../../assets/characters/thanh-y/manifest.json" LogicalName="manifest.json"/>
+</ItemGroup></Project>

@@ -1,0 +1,37 @@
+{
+  "name": "Tiểu Thanh Y",
+  "placeholder": true,
+  "height": 200,
+  "colors": [
+    "#9562DE",
+    "#259DAB",
+    "#DB537C",
+    "#CB9030"
+  ],
+  "costumes": [
+    "Tử Vân",
+    "Bích Thủy",
+    "Đào Hoa",
+    "Kim Hà"
+  ],
+  "artifacts": [
+    "Thanh kiếm",
+    "Băng kiếm",
+    "Hồng Liên kiếm",
+    "Thiên kiếm"
+  ],
+  "anchors": {
+    "hand": [
+      35,
+      128
+    ],
+    "foot": [
+      90,
+      184
+    ],
+    "sword": [
+      90,
+      190
+    ]
+  }
+}

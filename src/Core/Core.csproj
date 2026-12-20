@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<ItemGroup>
+<EmbeddedResource Include="../../config/*.json" LogicalName="%(Filename)%(Extension)"/>
+</ItemGroup></Project>

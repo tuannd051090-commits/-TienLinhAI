@@ -1,0 +1,85 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.ComponentModel;
+using Forms=System.Windows.Forms;
+namespace TienLinh;
+public sealed class ProfileModel:INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public string Summary{get;private set;}="";
+    public double Percent{get;private set;}
+    static string Time(long ms){
+        var t=TimeSpan.FromMilliseconds(ms);
+        return $"{(long)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
+    }
+    public void Update(Progress p,string reason,Design design){
+        var s=Stage.At(p.Total);
+        long start=Stage.All[s.Index].Hours*3600000L;
+        Percent=s.Goal==0?100:100d*(p.Total-start)/(s.Goal-start);
+        var next=s.Goal==0?"Đã đạt đỉnh phong":$"Tầng kế   {Time(s.Next-p.Total)}    •    {Stage.All[s.Index+1].Name}   {Time(s.Goal-p.Total)}";
+        Summary=$"{s}    ·    {p.Total/1000:N0} tu vi\n\nTổng   {Time(p.Total)}     Hôm nay   {Time(p.Days.GetValueOrDefault(DateTime.Today.ToString("yyyy-MM-dd")))}\nPhiên này   {Time(p.Session)}     •    {reason}\n\n{next}\n"+
+            (s.Index+1<design.colors.Length?$"Sắp mở   {design.costumes[s.Index+1]} và {design.artifacts[s.Index+1]}":"Đã mở toàn bộ bộ sưu tập");
+        PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(null));
+    }
+}
+public partial class Pet
+{
+    Window? panel;
+    readonly ProfileModel model=new();
+    void RefreshProfile(){if(panel!=null)model.Update(p,reason,fairy.Design);}
+    void Profile(){
+        if(panel!=null){panel.Activate();return;}
+        var stack=new StackPanel{Margin=new Thickness(24)};
+        panel=new Window{Title="Tiên Linh  •  Hồ sơ",Width=475,Height=590,WindowStartupLocation=WindowStartupLocation.CenterScreen,
+            Background=new SolidColorBrush(Color.FromRgb(249,246,255)),DataContext=model,Content=new ScrollViewer{Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
+        panel.Closed+=(_,_)=>panel=null;
+        void Title(string text)=>stack.Children.Add(new TextBlock{Text=text,FontSize=19,FontWeight=FontWeights.SemiBold,Foreground=Brushes.Indigo,Margin=new Thickness(0,12,0,9)});
+        Title("Tiểu Thanh Y   ✧   Nhật ký tu luyện");
+        var status=new TextBlock{FontSize=15,LineHeight=23,TextWrapping=TextWrapping.Wrap};
+        status.SetBinding(TextBlock.TextProperty,"Summary");stack.Children.Add(status);
+        var bar=new ProgressBar{Height=8,Margin=new Thickness(0,14,0,8),Foreground=Brushes.MediumPurple};
+        bar.SetBinding(ProgressBar.ValueProperty,"Percent");stack.Children.Add(bar);
+        Title("Tiên y và pháp bảo");
+        void Choice(string[] items,int selected,Action<int> set){
+            var box=new ComboBox{ItemsSource=items.Take(Stage.At(p.Total).Index+1).ToArray(),SelectedIndex=selected,Padding=new Thickness(7),Margin=new Thickness(0,0,0,6)};
+            box.SelectionChanged+=(_,_)=>{set(box.SelectedIndex);fairy.Equip(p);Save();};
+            stack.Children.Add(box);
+        }
+        Choice(fairy.Design.costumes,p.Dress,i=>p.Dress=i);
+        Choice(fairy.Design.artifacts,p.Sword,i=>p.Sword=i);
+        void SliderRow(string label,double min,double max,double current,Action<double> apply){
+            stack.Children.Add(new TextBlock{Text=label,Margin=new Thickness(0,7,0,4)});
+            var control=new Slider{Minimum=min,Maximum=max,Value=current};
+            control.ValueChanged+=(_,_)=>apply(control.Value);
+            stack.Children.Add(control);
+        }
+        SliderRow("Chiều cao",120,340,Height,v=>{Height=p.Size=v;Width=v*180/210;Place();});
+        SliderRow("Độ rõ",.25,1,Opacity,v=>Opacity=p.Alpha=v);
+        Title("Lịch sử đột phá");
+        stack.Children.Add(new TextBlock{Text=p.History.Count==0?"Đang tích lũy cho lần đột phá đầu tiên":string.Join("\n",p.History.AsEnumerable().Reverse())});
+        panel.Closing+=(_,_)=>Save();RefreshProfile();panel.Show();
+    }
+    void SetupTray(){
+        var menu=new Forms.ContextMenuStrip();
+        void Add(string text,Action run)=>menu.Items.Add(text,null,(_,_)=>run());
+        void Toggle(string text,bool value,Action<bool> run){
+            var item=new Forms.ToolStripMenuItem(text){Checked=value,CheckOnClick=true};
+            item.Click+=(_,_)=>{run(item.Checked);Save();};menu.Items.Add(item);
+        }
+        Add("Tiểu Thanh Y  •  Hồ sơ và cài đặt",Profile);
+        Toggle("Ẩn nhân vật",false,b=>{hidden=b;if(b)Hide();else if(!full)Show();ResetClock();});
+        Toggle("Tạm dừng di chuyển",false,b=>paused=b);
+        Toggle("Yên tĩnh",p.Quiet,b=>{p.Quiet=b;Select(Pose.Idle,1);});
+        Toggle("Luôn trên cùng",p.Top,b=>Topmost=p.Top=b);
+        Toggle("Cho chuột xuyên qua",false,b=>Native.Style(handle,through=b));
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        Add("Thăm biểu tượng",Explore);Add("Đậu trên cửa sổ",Edge);
+        Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Top+work.Height*.35,Pose.Fly));
+        Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
+        Add("Thi triển pháp thuật",()=>Select(Pose.Magic,5));
+        menu.Items.Add(new Forms.ToolStripSeparator());Add("Thoát",Close);
+        tray.Icon=System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
+        tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
+    }
+}

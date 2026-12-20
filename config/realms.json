@@ -1,0 +1,62 @@
+[
+  {
+    "Name": "Luyện Khí",
+    "Hours": 0
+  },
+  {
+    "Name": "Trúc Cơ",
+    "Hours": 8
+  },
+  {
+    "Name": "Kim Đan",
+    "Hours": 40
+  },
+  {
+    "Name": "Nguyên Anh",
+    "Hours": 120
+  },
+  {
+    "Name": "Hóa Thần",
+    "Hours": 240
+  },
+  {
+    "Name": "Luyện Hư",
+    "Hours": 480
+  },
+  {
+    "Name": "Hợp Thể",
+    "Hours": 720
+  },
+  {
+    "Name": "Đại Thừa",
+    "Hours": 1440
+  },
+  {
+    "Name": "Độ Kiếp",
+    "Hours": 2160
+  },
+  {
+    "Name": "Chân Tiên",
+    "Hours": 2880
+  },
+  {
+    "Name": "Huyền Tiên",
+    "Hours": 4320
+  },
+  {
+    "Name": "Kim Tiên",
+    "Hours": 5760
+  },
+  {
+    "Name": "Thái Ất Kim Tiên",
+    "Hours": 8640
+  },
+  {
+    "Name": "Đại La Kim Tiên",
+    "Hours": 11520
+  },
+  {
+    "Name": "Đạo Tổ",
+    "Hours": 17280
+  }
+]
