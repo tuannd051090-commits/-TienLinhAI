@@ -49,6 +49,70 @@
         ]
       }
     },
+    "Run": {
+      "fps": 14,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/run.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Jump": {
+      "fps": 9,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/jump.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Fall": {
+      "fps": 6,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 2,
+      "sheet": {
+        "file": "sheets/fall.png",
+        "columns": 2,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Landing": {
+      "fps": 8,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 3,
+      "sheet": {
+        "file": "sheets/landing.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
     "Fly": {
       "fps": 10,
       "loop": true,
@@ -72,6 +136,22 @@
       "frameCount": 4,
       "sheet": {
         "file": "sheets/sit.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Climb": {
+      "fps": 8,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/climb.png",
         "columns": 4,
         "width": 720,
         "height": 840,
