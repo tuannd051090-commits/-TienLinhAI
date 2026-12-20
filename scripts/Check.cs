@@ -31,7 +31,8 @@ static class CheckRunner{
             f.Equip(p);f.Measure(new Size(360,420));f.Arrange(new Rect(0,0,360,420));
             var output=Directory.CreateDirectory("dist/render-"+Guid.NewGuid()).FullName;
             foreach(Pose pose in Enum.GetValues(typeof(Pose))){
-                f.Draw(pose,1.2,false,false);f.UpdateLayout();
+                for(int frame=0;frame<=75;frame++)f.Draw(pose,3*(int)pose+frame/30d,false,false);
+                f.UpdateLayout();
                 var bmp=new RenderTargetBitmap(360,420,96,96,PixelFormats.Pbgra32);
                 bmp.Render(f);
                 var png=new PngBitmapEncoder();
@@ -44,4 +45,5 @@ static class CheckRunner{
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }
 }
+
 

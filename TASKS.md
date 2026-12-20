@@ -65,7 +65,7 @@ Solution build thành công, cấu trúc mã nguồn rõ ràng, có Git và hệ
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-002 | TESTING | Fairy.xaml, manifest.json | Release đạt | smoke chung, còn thử tay | 1e0987f | thiếu concept, dùng vector tạm
+P0 | TASK-002 | TESTING | Fairy.xaml | Release đạt | 23 ảnh WPF | — | Vector mới, chưa có concept gốc
 
 Sử dụng ảnh concept Chibi đã được cung cấp.
 
@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử 
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | IN_PROGRESS | Fairy.xaml.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | một số tư thế dùng chung chuyển động, chưa có sprite sheet
+P0 | TASK-102 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | — | Chưa có sprite sheet
 
 Triển khai các trạng thái:
 
@@ -245,7 +245,7 @@ Hành vi sử dụng logic local, không gọi AI.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-106 | IN_PROGRESS | Fairy.xaml.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | hạt cơ bản, chưa đủ hiệu ứng
+P0 | TASK-106 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | — | Sen, sao, tim, vệt kiếm, pháp trận và sét, chưa có nhiều mức chất lượng
 
 - [ ] Hiệu ứng linh khí.
 - [ ] Hiệu ứng hoa sen.
