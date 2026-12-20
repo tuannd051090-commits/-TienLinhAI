@@ -37,7 +37,9 @@ public sealed partial class AnimationPreview:Window
         Add(action);Add(left);
         Add(new TextBlock{Text="Tốc độ ×",VerticalAlignment=VerticalAlignment.Center});Add(speed);
         var play=ButtonFor("Tạm dừng");
-        play.Click+=(_,_)=>{playing=!playing;play.Content=playing?"Tạm dừng":"Phát";};
+        play.Click+=(_,_)=>{playing=!playing;play.Content=playing?"Tạm dừng":"Phát";
+            previous=watch.Elapsed.TotalSeconds;
+            if(playing){Render();clock.Start();}else clock.Stop();};
         ButtonFor("Từ đầu").Click+=(_,_)=>Reset();
         row=new WrapPanel();Top(row);
         outfit.ItemsSource=actor.Design.costumes;sword.ItemsSource=actor.Design.artifacts;
@@ -50,6 +52,8 @@ public sealed partial class AnimationPreview:Window
         action.SelectionChanged+=(_,_)=>Reset();
         outfit.SelectionChanged+=(_,_)=>Reset();
         sword.SelectionChanged+=(_,_)=>Reset();
+        left.Click+=(_,_)=>Render();
+        speed.SelectionChanged+=(_,_)=>Render();
         Assets.Shared.Changed+=Reset;
         Closed+=(_,_)=>{clock.Stop();Assets.Shared.Changed-=Reset;};
         Reset();clock.Tick+=(_,_)=>Render();clock.Start();
@@ -65,11 +69,11 @@ public sealed partial class AnimationPreview:Window
         if(playing)time+=(now-previous)*(double)speed.SelectedItem;
         previous=now;
         var pose=(Pose)action.SelectedItem;
-        actor.Draw(pose,time,left.IsChecked==true,false);
+        var wait=actor.DrawLive(pose,time,left.IsChecked==true,false);
+        clock.Interval=TimeSpan.FromMilliseconds(Math.Clamp(wait/(double)speed.SelectedItem,4,500));
         var pack=Assets.Shared.Pack;
         var clip=pack?.Resolve(pose,outfit.SelectedIndex,sword.SelectedIndex);
         counter.Text=clip==null?"Đồ họa tích hợp":$"{pack!.KeyOf(clip)}   •   Khung {actor.FrameIndex+1}/{clip.Frames.Length}   •   {clip.Fps} fps   •   {(clip.Loop?"Lặp":"Một lần")}";
     }
 }
 #endif
-

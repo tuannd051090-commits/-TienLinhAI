@@ -93,4 +93,3 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     readonly ScaleTransform mirror=new(-1,1,360,0);
 #endif
 }
-

@@ -31,7 +31,7 @@ static class Program
             app.DispatcherUnhandledException+=(_,e)=>{Log(e.Exception);e.Handled=true;app.Shutdown(1);};
 #if NET10_0_OR_GREATER
             if(smoke&&previewOnly)Assets.IsolatePreviewTest();
-            app.Startup+=(_,_ )=>{if(previewOnly)Assets.Shared.Start();};
+            if(previewOnly)app.Startup+=(_,_)=>{Assets.Shared.SetDisplayHeight(840);Assets.Shared.Start();};
             if(previewOnly){
                 var preview=new AnimationPreview();
                 if(smoke)preview.Loaded+=async (_,_)=>await preview.VerifyAsync();
@@ -98,12 +98,14 @@ public partial class Pet:Window
             Place();Select(Pose.Idle,3);
 #if NET10_0_OR_GREATER
             Assets.Shared.SetDisplayHeight(H);
+            Assets.Shared.Changed+=OnAssetsChanged;
             Assets.Shared.Start();
 #endif
             timer.Tick+=Tick;timer.Interval=TimeSpan.FromMilliseconds(33);timer.Start();
         };
         fairy.View.MouseLeftButtonDown+=(_,e)=>{
             if(e.ClickCount==2){Profile();return;}
+            if(pose is Pose.Breakthrough or Pose.Celebration)reward=pose;
             drag=true;Select(Pose.Dragged,10);
             var a=Forms.Cursor.Position;startX=a.X-x;originY=a.Y-y;
             fairy.View.CaptureMouse();
@@ -113,14 +115,22 @@ public partial class Pet:Window
             var a=Forms.Cursor.Position;x=a.X-startX;y=a.Y-originY;Place();
         };
         fairy.View.MouseLeftButtonUp+=(_,_)=>fairy.View.ReleaseMouseCapture();
-        fairy.View.LostMouseCapture+=(_,_)=>{drag=false;Select(Pose.Happy,2);Save();};
+        fairy.View.LostMouseCapture+=(_,_)=>{drag=false;
+            bool impatient=!p.Quiet&&routine.Impatient(Environment.TickCount64);
+            Select(impatient?Pose.Angry:Pose.Happy,2);Save();};
         fairy.View.MouseRightButtonUp+=(_,_)=>tray.ContextMenuStrip!.Show(Forms.Cursor.Position);
         Closed+=(_,_)=>{
+            #if NET10_0_OR_GREATER
+            Assets.Shared.Changed-=OnAssetsChanged;
+#endif
             timer.Stop();SystemEvents.SessionSwitch-=Session;SystemEvents.PowerModeChanged-=Power;
             if(power!=0)Native.UnregisterPowerSettingNotification(power);
             tray.Visible=false;tray.Dispose();Save();
         };
     }
+    #if NET10_0_OR_GREATER
+    void OnAssetsChanged()=>notifyError=Assets.Shared.LoadFailed;
+#endif
     void Save(){
         p.X=x;p.Y=y;db.Save(p);save=Environment.TickCount64+30000;
     }
@@ -161,18 +171,45 @@ public partial class Pet:Window
         duration=Math.Clamp(Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2))/(state==Pose.Walk?70:230),.5,7);
         pose=state;
     }
+    readonly Routine routine=new();
+    Pose? reward;
+    long activeSince;
+    bool notifyError;
     void Choose(){
-        if(p.Quiet||Native.Inactive()){Select(p.Quiet?Pose.Meditation:Pose.Sleep,12);return;}
+        long now=Environment.TickCount64;
+        var mouse=Forms.Cursor.Position;
+        bool near=Math.Abs(mouse.X-x-W/2)<W && Math.Abs(mouse.Y-y-H/2)<H*.7;
+        var intent=routine.Decide(now,p.Quiet,Native.Inactive(),activeSince>0&&now-activeSince>=20000,near,rng.Next(12));
         double a=work.Left+rng.NextDouble()*(work.Width-W),b=work.Bottom-H;
-        switch(rng.Next(10)){
-            case 0:case 1:Explore();break;
-            case 2:Edge();break;
-            case 3:Move(Pose.Fly,a,work.Top+rng.NextDouble()*(work.Height-H),Pose.Meditation);break;
-            case 4:Select(Pose.Sleep,12);break;
-            case 5:Select(Pose.Meditation,12);break;
-            case 7:CursorTrip();break;
-            case 6:Select(Pose.Magic,3);break;
-            default:Move(Math.Abs(y-b)>20?Pose.Fall:rng.Next(2)==0?Pose.Walk:Pose.Run,a,b,Pose.Landing);break;
+        switch(intent){
+            case Intent.Meditate:Select(Pose.Meditation,12);break;
+            case Intent.Sleep:Select(Pose.Sleep,6);break;
+            case Intent.Greet:Select(Pose.Talking,2);break;
+            case Intent.Assist:Select(Pose.Working,7);break;
+            case Intent.Rest:Select(Pose.Idle,5);break;
+            case Intent.Study:Select(Pose.Thinking,1.8);break;
+            case Intent.Visit:Explore();break;
+            case Intent.Perch:Edge();break;
+            case Intent.Glide:Move(Pose.Fly,a,work.Top+rng.NextDouble()*(work.Height-H),Pose.Meditation);break;
+            case Intent.Cursor:CursorTrip();break;
+            case Intent.Cast:Select(Pose.Magic,3);break;
+            default:
+                if(Math.Abs(y-b)>20)FallFromEdge();
+                else Move(Math.Abs(a-x)>Math.Max(2*W,work.Width*.36)?Pose.Run:Pose.Walk,a,b,Pose.Landing);
+                break;
+        }
+    }
+    void AfterPose(long now,bool inactive){
+        if(p.Quiet||inactive){Choose();return;}
+        if(perch!=0&&!walkingEdge){Patrol();return;}
+        switch(pose){
+            case Pose.Thinking:Explore();break;
+            case Pose.Angry:Select(Pose.Sad,1.6);break;
+            case Pose.Working:Select(Pose.Magic,2.4);break;
+            case Pose.Magic:Select(Pose.Happy,1.5);break;
+            case Pose.Landing:Select(Pose.Idle,2);break;
+            case Pose.Idle when routine.Blink(now):Select(Pose.Blink,.19);break;
+            default:Choose();break;
         }
     }
     async void ReadIcons(){
@@ -187,7 +224,11 @@ public partial class Pet:Window
             Assets.Shared.SetDisplayHeight(H);
 #endif
             active=Native.Active(handle);
-            if(active.Width>W && active.Height>100)foreground=Native.GetForegroundWindow();
+            if(active.Width>W && active.Height>100){
+                var current=Native.GetForegroundWindow();
+                if(foreground!=current||activeSince==0)activeSince=now;
+                foreground=current;
+            }else activeSince=0;
             var screen=Forms.Screen.FromHandle(handle);
             full=active.Contains(screen.Bounds);
             if((hidden||full)==IsVisible){if(IsVisible)Hide();else Show();}
@@ -198,19 +239,28 @@ public partial class Pet:Window
             var before=Stage.At(p.Total);
             bool up=p.Tick(now,reason=="Đang tích lũy",DateTime.Now);
             if(up||before.Level!=Stage.At(p.Total).Level){
-                Select(up?Pose.Breakthrough:Pose.Celebration);
+                if(up||reward==null)reward=up?Pose.Breakthrough:Pose.Celebration;
                 
                 if(!p.Quiet&&!Testing)tray.ShowBalloonTip(4000,"Tiểu Thanh Y",Stage.At(p.Total).ToString(),Forms.ToolTipIcon.Info);
                 Save();
             }
             if(old!=reason||now>=save)Save();
             if(!drag && work!=screen.WorkingArea)Place();
-            if(now>=scan&&!reading&&IsVisible&&!paused&&!p.Quiet){scan=now+(target==null?16000:2000);ReadIcons();}
+            if(now>=scan&&!reading&&reason=="Đang tích lũy"&&!paused&&!p.Quiet){scan=now+(target==null?16000:2000);ReadIcons();}
             RefreshProfile();
         }
         var dt=Math.Clamp((now-frame)/1000d,0,.1);frame=now;
         bool rest=!IsVisible||dark||locked||asleep;
+        if(reason!="Đang tích lũy" && pose is (Pose.Breakthrough or Pose.Celebration)){
+            reward=pose;
+            Select(Pose.Idle,2);
+        }
         if(rest){timer.Interval=TimeSpan.FromMilliseconds(500);return;}
+        if(!drag&&reason=="Đang tích lũy"&&reward.HasValue){
+            var levelPose=reward.Value;reward=null;Select(levelPose,levelPose==Pose.Breakthrough?5.45:3);
+        }else if(notifyError&&!p.Quiet&&!drag&&!paused&&pose is Pose.Idle or Pose.Thinking){
+            notifyError=false;Select(Pose.Error,2);
+        }
         if(!paused&&!drag){
             Follow(now);
             if(duration>0){
@@ -224,8 +274,7 @@ public partial class Pet:Window
                     next=now+(arrival==Pose.Landing?600:5000);
                 }
             }else if(now>=next){
-                if(perch!=0&&!walkingEdge)Patrol();
-                else Choose();
+                AfterPose(now,Native.Inactive());
             }
         }
         long renderTime=Environment.TickCount64;
@@ -235,6 +284,18 @@ public partial class Pet:Window
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
         delay=Math.Min(delay,check-renderTime);
         timer.Interval=TimeSpan.FromMilliseconds(Math.Max(1,delay-(Environment.TickCount64-renderTime)));
+    }
+    void CheckReactions(){
+        // Exercise the same transitions with an active-user sample even on an idle test desktop.
+        long now=Environment.TickCount64;
+        Select(Pose.Working,7);
+        AfterPose(now,false);
+        if(pose!=Pose.Magic)throw new InvalidOperationException("Working transition");
+        AfterPose(now+2400,false);
+        if(pose!=Pose.Happy)throw new InvalidOperationException("Magic transition");
+        Select(Pose.Angry,2);
+        AfterPose(now+4500,false);
+        if(pose!=Pose.Sad)throw new InvalidOperationException("Angry transition");
     }
     internal async Task Check(){
         foreach(Pose s in Enum.GetValues<Pose>())fairy.Draw(s,1,false,false);
@@ -257,16 +318,14 @@ public partial class Pet:Window
             if(target==null||pose!=Pose.Sit)throw new InvalidOperationException("Icon");
         }
         await CheckWindow();
+        CheckReactions();
         Move(Pose.Fly,x+50,y-60,Pose.Fly);await Task.Delay(900);
         long observed=p.Total;
         await CheckRewards();
         Select(Pose.Sleep);
         Save();
         if(db.Load().Total!=p.Total)throw new InvalidDataException();
-        File.WriteAllText(Path.Combine(Program.Folder,"smoke.txt"),$"WPF {Native.Bounds(handle)} | {reason} | {observed}ms | Icons {icons.Length}, landed={found} | window moved, patrolled, closed | synthetic realm, reward, checkpoint OK");
+        File.WriteAllText(Path.Combine(Program.Folder,"smoke.txt"),$"WPF {Native.Bounds(handle)} | {reason} | {observed}ms | Icons {icons.Length}, landed={found} | window moved, patrolled, closed | active reactions, synthetic realm, deferred reward, checkpoint OK");
         Save();
     }
 }
-
-
-

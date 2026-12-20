@@ -7,6 +7,7 @@ public sealed class Assets
 {
     public static Assets Shared {get;private set;}=new(Locate());
     internal static void IsolatePreviewTest()=>Shared=new(Path.Combine(Program.Folder,"fixture"));
+    public bool LoadFailed{get;private set;}
     public string Root{get;}
     public SpritePack? Pack{get;private set;}
     public string Status{get;private set;}="Đang kiểm tra tài nguyên…";
@@ -48,7 +49,7 @@ public sealed class Assets
         try{
             string snapshot=await Task.Run(Fingerprint);
             if(!force&&snapshot==previous)return;
-            previous=snapshot;
+            previous=snapshot;LoadFailed=false;
             if(snapshot==""){
                 Pack=null;Status="Chưa có animations.json • Dùng nhân vật tích hợp";
             }else{
@@ -59,12 +60,10 @@ public sealed class Assets
                 Pack=candidate;Status=$"Đã nạp {Pack.Count} hoạt ảnh";
             }
         }catch(Exception e){
+            LoadFailed=true;
             Status=(Pack==null?"Dùng nhân vật tích hợp":"Giữ bộ ảnh hợp lệ trước đó")+" • "+e.Message;
         }finally{busy=false;}
         Changed?.Invoke();
     }
 }
 #endif
-
-
-

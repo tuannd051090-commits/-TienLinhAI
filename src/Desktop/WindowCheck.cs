@@ -37,7 +37,11 @@ public partial class Pet
         p.Total+=extra;
         p.Days["test"]=extra;
         Profile();
+        drag=true;
         await Task.Delay(1700);
+        if(reward!=Pose.Breakthrough||db.Load().History.Count!=1)throw new InvalidOperationException("Deferred reward");
+        drag=false;
+        await Task.Delay(900);
         if(p.History.Count!=1||pose!=Pose.Breakthrough||db.Load().History.Count!=1)
             throw new InvalidOperationException("Reward");
         panel!.Close();
@@ -48,4 +52,3 @@ public partial class Pet
         await Task.Delay(1800);
     }
 }
-

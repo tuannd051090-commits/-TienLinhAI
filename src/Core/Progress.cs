@@ -35,16 +35,28 @@ public class Progress
     public int Sword {get;set;}
     long? last;
     bool eligible;
+    DateTime lastLocal;
     public bool Tick(long now,bool visible,DateTime local)
     {
         var elapsed=now-(last??now);
         last=now;
+        var prior=lastLocal;
+        lastLocal=local;
         bool count=eligible && visible && elapsed is >0 and <=2000;
         eligible=visible;
         if(!count)return false;
         int before=Stage.At(Total).Index;
         Session+=elapsed;
         Total=checked(Total+elapsed);
+        // Split the monotonic interval only when wall time crossed midnight normally.
+        if(local.Date>prior.Date && (local-prior).TotalMilliseconds<=2000){
+            long yesterday=Math.Max(0,elapsed-(long)local.TimeOfDay.TotalMilliseconds);
+            if(yesterday>0){
+                var previousKey=prior.ToString("yyyy-MM-dd");
+                Days[previousKey]=Days.GetValueOrDefault(previousKey)+yesterday;
+                elapsed-=yesterday;
+            }
+        }
         var key=local.ToString("yyyy-MM-dd");
         Days[key]=Days.GetValueOrDefault(key)+elapsed;
         var after=Stage.At(Total).Index;
@@ -52,4 +64,3 @@ public class Progress
         return after>before;
     }
 }
-

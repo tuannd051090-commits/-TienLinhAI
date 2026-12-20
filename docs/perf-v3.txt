@@ -1,0 +1,7 @@
+assets/characters/thanh-y Đã nạp 23 hoạt ảnh default=171x200
+Idle CPU=1.88% cores=4 WS=336.8MiB private=273.9MiB changes=0 missed=0 observed=0.00fps max=0.0ms
+Run CPU=2.67% cores=4 WS=357.2MiB private=289.9MiB changes=62 missed=22 observed=10.32fps max=174.0ms
+Magic CPU=1.82% cores=4 WS=371.9MiB private=305.2MiB changes=47 missed=13 observed=7.83fps max=315.0ms
+Run CPU=0.91% cores=4 WS=373.5MiB private=306.6MiB changes=63 missed=22 observed=10.48fps max=272.3ms
+Magic CPU=0.78% cores=4 WS=355.8MiB private=304.9MiB changes=55 missed=5 observed=9.15fps max=271.8ms
+Idle CPU=0.32% cores=4 WS=355.4MiB private=305.0MiB changes=0 missed=0 observed=0.00fps max=0.0ms
