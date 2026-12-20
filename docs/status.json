@@ -1,15 +1,15 @@
 {
   "101": "TESTING | assets/characters/thanh-y | Release đạt | 23 sheet, 95 khung hai hướng | 1270ceb | Bố cục bất đối xứng có thể lệch tâm khi lật",
   "102": "TESTING | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | DPI hỗn hợp, xuyên chuột cần thử",
-  "103": "TESTING | animations.json, docs/HD-V3-TEST.md | Release đạt | 19 xUnit, smoke, 23 hoạt ảnh riêng | 1270ceb | Còn bỏ khung, đặc biệt Run và Magic",
+  "103": "TESTING | Playback.cs, CharacterRenderer.cs | Release đạt | 23 tư thế và 95 cặp ảnh, không ghi nhận nhảy khung Run/Magic trong bài đo | 8695038, 5e89700 | Chưa thử kéo dài và DPI hỗn hợp",
   "104": "TESTING | Native.cs | Release đạt | Đọc 58 icon | a53569f | Chưa thử nhiều desktop ảo",
   "105": "IN_PROGRESS | Interaction.cs, Route.cs | Release đạt | 5 ca xUnit và cửa sổ thật | a53569f | Chưa thử icon bị đổi tên và leo nhiều DPI",
-  "106": "IN_PROGRESS | Program.cs, Interaction.cs | Release đạt | Đậu icon và đi trên mép | a53569f | Ghé chuột theo mẫu, chưa tùy chỉnh tính cách",
+  "106": "IN_PROGRESS | Routine.cs, Program.cs | Release đạt | xUnit, chuyển trạng thái trong EXE | 5e89700 | Chưa có tùy chỉnh tính cách và tần suất",
   "107": "IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | 9fb7265 | Sen, sao, tim, vệt kiếm, pháp trận và sét, chưa có nhiều mức chất lượng",
   "108": "IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | chưa chạy cùng Windows, hỏi đáp chờ giai đoạn 3",
-  "201": "TESTING | Progress.cs, Program.cs | Release đạt | Ẩn, hiện, khoảng nghỉ dài | a53569f | Chờ thử khóa và tắt màn hình thật",
+  "201": "TESTING | Progress.cs, Program.cs | Release đạt | Ẩn, hiện, gián đoạn, đổi ngày và chỉnh giờ | 5e89700 | Chưa kiểm tra khóa máy và tắt màn hình thật",
   "202": "TESTING | Progress.cs, realms.json | Release đạt | xUnit đạt | 1e0987f | cần kiểm thử phiên dài",
-  "203": "TESTING | Motion.cs, Program.cs | Release đạt | Trúc Cơ với mốc thời gian giả lập | a53569f | Chưa thử chuyển toàn màn hình giữa hiệu ứng",
+  "203": "TESTING | Program.cs, WindowCheck.cs | Release đạt | Hoãn khi kéo, lưu mốc và trang bị thử | 5e89700 | Chưa kiểm tra đổi toàn màn hình giữa hiệu ứng",
   "204": "IN_PROGRESS | Profile.cs, Fairy.xaml.cs | Release đạt | Đọc lại trang bị sau đột phá | a53569f | Bốn màu và họa tiết, chưa nhập gói",
   "205": "IN_PROGRESS | Motion.cs | Release đạt | Dựng hình kiếm | 9fb7265 | Chưa có pháp bảo ngoài kiếm",
   "206": "IN_PROGRESS | Motion.cs | Release đạt | Dựng pháp trận và sét | 9fb7265 | Chưa có kho phép độc lập",
@@ -17,5 +17,6 @@
   "208": "IN_PROGRESS | Store.cs | Release đạt | xUnit đạt | 1e0987f | chưa có giao diện khôi phục",
   "000": "DONE | CHANGELOG.md | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —",
   "001": "DONE | src, tests | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —",
-  "002": "DONE | docs, *.md | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —"
+  "002": "DONE | docs, *.md | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —",
+  "703": "IN_PROGRESS | scripts/Perf, docs/HD-V3.1-PERF.md | Release đạt | RAM thường trú trung bình 125 MiB, Run và Magic gần nhịp đặt | 8695038, 5e89700 | CPU Idle chưa giảm, cần thử dài hạn"
 }

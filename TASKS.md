@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử 
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | TESTING | animations.json, docs/HD-V3-TEST.md | Release đạt | 19 xUnit, smoke, 23 hoạt ảnh riêng | 1270ceb | Còn bỏ khung, đặc biệt Run và Magic
+P0 | TASK-102 | TESTING | Playback.cs, CharacterRenderer.cs | Release đạt | 23 tư thế và 95 cặp ảnh, không ghi nhận nhảy khung Run/Magic trong bài đo | 8695038, 5e89700 | Chưa thử kéo dài và DPI hỗn hợp
 
 Triển khai các trạng thái:
 
@@ -221,7 +221,7 @@ P0 | TASK-104 | IN_PROGRESS | Interaction.cs, Route.cs | Release đạt | 5 ca x
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-105 | IN_PROGRESS | Program.cs, Interaction.cs | Release đạt | Đậu icon và đi trên mép | a53569f | Ghé chuột theo mẫu, chưa tùy chỉnh tính cách
+P0 | TASK-105 | IN_PROGRESS | Routine.cs, Program.cs | Release đạt | xUnit, chuyển trạng thái trong EXE | 5e89700 | Chưa có tùy chỉnh tính cách và tần suất
 
 - [x] Tự lựa chọn hành động.
 - [x] Tự đi dạo.
@@ -298,7 +298,7 @@ P0 | TASK-107 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn th
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-108 | TESTING | Progress.cs, Program.cs | Release đạt | Ẩn, hiện, khoảng nghỉ dài | a53569f | Chờ thử khóa và tắt màn hình thật
+P0 | TASK-108 | TESTING | Progress.cs, Program.cs | Release đạt | Ẩn, hiện, gián đoạn, đổi ngày và chỉnh giờ | 5e89700 | Chưa kiểm tra khóa máy và tắt màn hình thật
 
 Nguyên tắc:
 
@@ -396,7 +396,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-202 | TESTING | Motion.cs, Program.cs | Release đạt | Trúc Cơ với mốc thời gian giả lập | a53569f | Chưa thử chuyển toàn màn hình giữa hiệu ứng
+P0 | TASK-202 | TESTING | Program.cs, WindowCheck.cs | Release đạt | Hoãn khi kéo, lưu mốc và trang bị thử | 5e89700 | Chưa kiểm tra đổi toàn màn hình giữa hiệu ứng
 
 - [x] Phát hiện đủ điều kiện đột phá.
 - [ ] Tìm vị trí thích hợp.
@@ -1242,7 +1242,7 @@ P1 | TASK-701 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P1 | TASK-702 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn trước
+P1 | TASK-702 | IN_PROGRESS | scripts/Perf, docs/HD-V3.1-PERF.md | Release đạt | RAM thường trú trung bình 125 MiB, Run và Magic gần nhịp đặt | 8695038, 5e89700 | CPU Idle chưa giảm, cần thử dài hạn
 
 Mục tiêu thiết kế:
 

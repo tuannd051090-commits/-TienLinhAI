@@ -18,3 +18,6 @@ Chưa kiểm thử dài hạn, thay đổi DPI giữa nhiều màn hình, di chu
 Build Release .NET 10 đạt 0 lỗi, 0 cảnh báo. xUnit 19/19 đạt. Test-Json xác thực ba mẫu starter, example, full. Mẫu full mô tả 95 frame, chưa có ảnh sản xuất.
 
 Chạy TienLinhAI.exe --preview --smoke để tạo PNG kỹ thuật ở TEMP, nạp hai JSON mẫu starter và example, đổi trạng thái Walk và Happy, thử JSON lỗi, gỡ manifest và xác nhận dự phòng. Cần các tệp mẫu trong thư mục tài nguyên. Kết quả thực tế mã 0. Chạy --smoke cho Desktop Pet cũng đạt mã 0, 59 icon, đậu icon, bám cửa sổ, ẩn hiện, đột phá giả lập và SQLite. Chưa đo RAM khi nạp 23 sheet thật.
+
+## HD V3.1
+Release không lỗi, không cảnh báo, 27/27 xUnit đạt. EXE --smoke thoát 0 với 64 icon, theo cửa sổ, kiểm tra chuyển trạng thái khi có hoạt động giả lập, lưu đột phá khi đang kéo và phát sau khi thả. --preview --smoke thoát 0 với bộ PNG tạm, thay nóng, JSON sai và dự phòng. Đã đối chiếu SHA-256 của tài nguyên gốc và các tệp bản phát hành. Xem docs/HD-V3.1-PERF.md.

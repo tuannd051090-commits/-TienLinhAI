@@ -13,3 +13,6 @@
 
 ## ThanhY-Assets
 Tách bộ dựng hình khỏi Progress. Thêm nạp PNG, lưới, atlas, biến thể trang bị, tự tải lại, công cụ xem trước độc lập và ASSET_SPEC.md. Giữ nguyên hình cũ khi chưa có gói ngoài.
+
+## ThanhY HD V3.1
+Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự, giải mã theo kích thước hiển thị, bổ sung phản ứng cục bộ. Tách thời gian hai ngày tại nửa đêm. Ghi nhận mốc tu luyện trước khi phát hiệu ứng sau khi thả nhân vật. Xem docs/HD-V3.1-PERF.md.
