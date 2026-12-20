@@ -65,7 +65,7 @@ Solution build thành công, cấu trúc mã nguồn rõ ràng, có Git và hệ
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-002 | TESTING | ASSET_SPEC.md, assets/characters/thanh-y | Release đạt | 3 mẫu qua schema | e9305cb | Chờ ảnh sản xuất từ ChatGPT
+P0 | TASK-002 | TESTING | assets/characters/thanh-y | Release đạt | 7 sheet, 30 khung, kiểm tra alpha và neo | 936aa8f | Idle và Walk lệch tâm hình khi lật
 
 Sử dụng ảnh concept Chibi đã được cung cấp.
 
@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử 
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | TESTING | CharacterRenderer.cs, Assets.cs, Sprites.cs, AnimationPreview.cs | Release đạt | 19 xUnit và 2 smoke đạt | e9305cb | Chưa thử 23 sheet sản xuất
+P0 | TASK-102 | TESTING | animations.json, docs/HD-V1-TEST.md | Release đạt | 19 xUnit, smoke, 30 khung hai hướng | 936aa8f | Đôi lúc bỏ khung, 16 trạng thái dùng Idle
 
 Triển khai các trạng thái:
 
