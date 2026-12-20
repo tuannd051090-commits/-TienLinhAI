@@ -8,3 +8,8 @@ Chạy dotnet test. Kiểm tra thủ công kéo thả, xuyên chuột, khay hệ
 
 ## Kết quả Windows 10 build 19045
 Release .NET SDK 10.0.405 đạt, 0 cảnh báo, 0 lỗi. xUnit đạt 4/4. Bản tự chứa thoát mã 0 ở chế độ --smoke sau khi sửa binding. Cửa sổ 171 × 200, đọc 58 icon, tổng 4906 ms khi ghi biên bản. Chưa kiểm tra thực địa Windows 11, đa DPI, khóa và nguồn điện, che khuất phức tạp, phiên nhiều giờ hoặc nâng cấp.
+
+## ThanhY-02 • Windows 10 x64
+Release 0 lỗi, 0 cảnh báo. 9/9 xUnit đạt, gồm 5 kiểm tra mới cho mép cửa sổ, tọa độ âm và quỹ đạo. Bản Framework dựng 23 PNG sau khi chạy 76 khung mỗi tư thế. Một số tư thế dùng chung chuyển động.
+Bản tự chứa --smoke thoát 0. Đã đọc 58 icon, đậu thành công, bám theo cửa sổ WPF thử dịch 64 × 38 pixel, đi dọc mép và nhả khi cửa sổ đóng. Đã kiểm tra ẩn/hiện. Kiểm tra đột phá đưa bản ghi tạm tới 450 ms trước mốc 8 giờ rồi để đồng hồ chạy tiếp, xác minh lịch sử và trang bị trong SQLite. Không phải phép đo liên tục 8 giờ.
+Chưa kiểm thử dài hạn, thay đổi DPI giữa nhiều màn hình, di chuyển icon thật, khóa Windows, tắt màn hình hoặc ngủ đông trên máy thực.

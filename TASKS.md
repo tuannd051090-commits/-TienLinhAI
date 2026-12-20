@@ -65,7 +65,7 @@ Solution build thành công, cấu trúc mã nguồn rõ ràng, có Git và hệ
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-002 | TESTING | Fairy.xaml | Release đạt | 23 ảnh WPF | — | Vector mới, chưa có concept gốc
+P0 | TASK-002 | TESTING | Fairy.xaml | Release đạt | 23 ảnh WPF | 9fb7265 | Vector mới, chưa có concept gốc
 
 Sử dụng ảnh concept Chibi đã được cung cấp.
 
@@ -88,12 +88,12 @@ Công việc:
 - [x] Tạo Character Manifest.
 - [ ] Tạo cấu trúc quản lý Sprite.
 - [ ] Tạo cấu trúc quản lý Animation.
-- [ ] Tạo hệ thống layer trang phục.
-- [ ] Tạo hệ thống layer tóc.
-- [ ] Tạo hệ thống layer pháp bảo.
-- [ ] Tạo hệ thống biểu cảm.
+- [x] Tạo hệ thống layer trang phục.
+- [x] Tạo hệ thống layer tóc.
+- [x] Tạo hệ thống layer pháp bảo.
+- [x] Tạo hệ thống biểu cảm.
 - [ ] Tạo điểm neo cho tay, chân và linh kiếm.
-- [ ] Tạo tài nguyên placeholder có thể thay thế.
+- [x] Tạo tài nguyên placeholder có thể thay thế.
 - [ ] Chuẩn hóa định dạng tài nguyên nhân vật.
 
 Không sử dụng ảnh tĩnh di chuyển qua lại làm sản phẩm hoàn chỉnh.
@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử 
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | — | Chưa có sprite sheet
+P0 | TASK-102 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | 9fb7265 | Chưa có sprite sheet
 
 Triển khai các trạng thái:
 
@@ -160,7 +160,7 @@ Công việc:
 - [x] Animation Controller.
 - [ ] Sprite Sheet Loader.
 - [ ] Frame Scheduler.
-- [ ] Animation Transition.
+- [x] Animation Transition.
 - [x] Animation Loop.
 - [ ] Animation Priority.
 - [x] Lật hướng nhân vật.
@@ -174,19 +174,19 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-103 | TESTING | Native.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | Đọc 58 icon, còn thử toàn màn hình
+P0 | TASK-103 | TESTING | Native.cs | Release đạt | Đọc 58 icon | a53569f | Chưa thử nhiều desktop ảo
 
 - [x] Nhận diện vị trí icon Desktop.
-- [ ] Đọc tên icon.
+- [x] Đọc tên icon.
 - [x] Nhận diện kích thước icon.
 - [ ] Nhận diện Taskbar.
 - [ ] Nhận diện cửa sổ đang mở.
 - [ ] Nhận diện cửa sổ đang hoạt động.
-- [ ] Nhận diện mép cửa sổ.
-- [ ] Nhận diện vị trí chuột.
+- [x] Nhận diện mép cửa sổ.
+- [x] Nhận diện vị trí chuột.
 - [x] Nhận diện vùng màn hình khả dụng.
 - [ ] Nhận diện ứng dụng toàn màn hình.
-- [ ] Theo dõi thay đổi vị trí cửa sổ.
+- [x] Theo dõi thay đổi vị trí cửa sổ.
 - [ ] Theo dõi thay đổi cấu hình màn hình.
 - [ ] Xây dựng phương án dự phòng nếu không đọc được icon.
 
@@ -199,16 +199,16 @@ Không tự ý xóa, di chuyển hoặc mở icon.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-104 | IN_PROGRESS | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | chưa bám liên tục cửa sổ đang di chuyển
+P0 | TASK-104 | IN_PROGRESS | Interaction.cs, Route.cs | Release đạt | 5 ca xUnit và cửa sổ thật | a53569f | Chưa thử icon bị đổi tên và leo nhiều DPI
 
 - [ ] Đi bộ trên Taskbar.
 - [ ] Chạy giữa các icon.
 - [ ] Nhảy từ icon này sang icon khác.
-- [ ] Ngồi trên icon.
+- [x] Ngồi trên icon.
 - [ ] Leo lên mép cửa sổ.
-- [ ] Đi bộ trên mép cửa sổ.
-- [ ] Ngồi đung đưa chân.
-- [ ] Ngự kiếm phi hành.
+- [x] Đi bộ trên mép cửa sổ.
+- [x] Ngồi đung đưa chân.
+- [x] Ngự kiếm phi hành.
 - [ ] Tìm vị trí nghỉ ngơi.
 - [ ] Tránh vượt khỏi màn hình.
 - [ ] Chuyển giữa nhiều màn hình.
@@ -221,14 +221,14 @@ P0 | TASK-104 | IN_PROGRESS | Program.cs | Release đạt | smoke chung, còn th
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-105 | IN_PROGRESS | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | chưa tùy chỉnh tính cách
+P0 | TASK-105 | IN_PROGRESS | Program.cs, Interaction.cs | Release đạt | Đậu icon và đi trên mép | a53569f | Ghé chuột theo mẫu, chưa tùy chỉnh tính cách
 
 - [x] Tự lựa chọn hành động.
-- [ ] Tự đi dạo.
+- [x] Tự đi dạo.
 - [ ] Tự nghỉ ngơi.
-- [ ] Tự đả tọa.
-- [ ] Tự ngủ.
-- [ ] Tự khám phá icon.
+- [x] Tự đả tọa.
+- [x] Tự ngủ.
+- [x] Tự khám phá icon.
 - [ ] Đuổi theo chuột.
 - [ ] Né tránh chuột.
 - [ ] Phản ứng khi được nhấp.
@@ -245,17 +245,17 @@ Hành vi sử dụng logic local, không gọi AI.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-106 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | — | Sen, sao, tim, vệt kiếm, pháp trận và sét, chưa có nhiều mức chất lượng
+P0 | TASK-106 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | 9fb7265 | Sen, sao, tim, vệt kiếm, pháp trận và sét, chưa có nhiều mức chất lượng
 
 - [ ] Hiệu ứng linh khí.
-- [ ] Hiệu ứng hoa sen.
+- [x] Hiệu ứng hoa sen.
 - [ ] Hiệu ứng kiếm khí.
 - [ ] Hiệu ứng ngự kiếm.
-- [ ] Hiệu ứng trái tim.
-- [ ] Hiệu ứng đám mây.
+- [x] Hiệu ứng trái tim.
+- [x] Hiệu ứng đám mây.
 - [ ] Hiệu ứng ánh sáng.
-- [ ] Hiệu ứng pháp trận.
-- [ ] Hiệu ứng thiên lôi.
+- [x] Hiệu ứng pháp trận.
+- [x] Hiệu ứng thiên lôi.
 - [ ] Tùy chỉnh chất lượng hiệu ứng.
 
 
@@ -266,11 +266,11 @@ P0 | TASK-106 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng th�
 P0 | TASK-107 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | chưa chạy cùng Windows, hỏi đáp chờ giai đoạn 3
 
 - [ ] Biểu tượng ứng dụng.
-- [ ] Hiện/ẩn nhân vật.
+- [x] Hiện/ẩn nhân vật.
 - [ ] Tạm dừng hành vi.
 - [ ] Chế độ yên tĩnh.
 - [ ] Mở cài đặt.
-- [ ] Mở hồ sơ nhân vật.
+- [x] Mở hồ sơ nhân vật.
 - [ ] Mở cửa sổ hỏi đáp.
 - [ ] Thoát ứng dụng.
 - [ ] Khởi động cùng Windows.
@@ -298,7 +298,7 @@ P0 | TASK-107 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn th
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-108 | TESTING | Progress.cs, Program.cs | Release đạt | xUnit đạt | 1e0987f | cần thử khóa/tắt màn hình thật
+P0 | TASK-108 | TESTING | Progress.cs, Program.cs | Release đạt | Ẩn, hiện, khoảng nghỉ dài | a53569f | Chờ thử khóa và tắt màn hình thật
 
 Nguyên tắc:
 
@@ -381,7 +381,7 @@ Công việc:
 - [x] Tính tu vi.
 - [x] Tính cảnh giới.
 - [x] Tính tầng hiện tại.
-- [ ] Tính thời gian còn lại.
+- [x] Tính thời gian còn lại.
 - [x] Tự động tăng tầng.
 - [ ] Tự động đột phá.
 - [ ] Hỗ trợ vượt nhiều tầng.
@@ -396,18 +396,18 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-202 | IN_PROGRESS | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | thiếu chuỗi hiệu ứng thiên kiếp
+P0 | TASK-202 | TESTING | Motion.cs, Program.cs | Release đạt | Trúc Cơ với mốc thời gian giả lập | a53569f | Chưa thử chuyển toàn màn hình giữa hiệu ứng
 
-- [ ] Phát hiện đủ điều kiện đột phá.
+- [x] Phát hiện đủ điều kiện đột phá.
 - [ ] Tìm vị trí thích hợp.
-- [ ] Hoạt ảnh đả tọa.
-- [ ] Hiệu ứng hội tụ linh khí.
-- [ ] Hiệu ứng pháp trận.
-- [ ] Hiệu ứng thiên kiếp.
+- [x] Hoạt ảnh đả tọa.
+- [x] Hiệu ứng hội tụ linh khí.
+- [x] Hiệu ứng pháp trận.
+- [x] Hiệu ứng thiên kiếp.
 - [ ] Hiệu ứng đột phá.
 - [ ] Hiển thị cảnh giới mới.
-- [ ] Mở khóa phần thưởng.
-- [ ] Lưu dữ liệu ngay lập tức.
+- [x] Mở khóa phần thưởng.
+- [x] Lưu dữ liệu ngay lập tức.
 - [ ] Hoãn hiệu ứng khi đang làm việc toàn màn hình.
 - [ ] Không chiếm focus.
 
@@ -418,18 +418,18 @@ P0 | TASK-202 | IN_PROGRESS | Program.cs | Release đạt | smoke chung, còn th
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-203 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | mới đổi bảng màu
+P0 | TASK-203 | IN_PROGRESS | Profile.cs, Fairy.xaml.cs | Release đạt | Đọc lại trang bị sau đột phá | a53569f | Bốn màu và họa tiết, chưa nhập gói
 
 - [ ] Hệ thống Inventory.
-- [ ] Trang phục mặc định.
+- [x] Trang phục mặc định.
 - [ ] Trang phục theo cảnh giới.
 - [ ] Hệ thống kiểu tóc.
 - [ ] Trâm cài tóc.
 - [ ] Phụ kiện.
 - [ ] Dải lụa.
-- [ ] Thay đổi màu sắc.
+- [x] Thay đổi màu sắc.
 - [ ] Xem trước trang phục.
-- [ ] Thay trang phục.
+- [x] Thay trang phục.
 - [ ] Lưu bộ trang phục yêu thích.
 - [ ] Nhập gói trang phục mới.
 
@@ -440,9 +440,9 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | mới có biến thể kiếm
+P0 | TASK-204 | IN_PROGRESS | Motion.cs | Release đạt | Dựng hình kiếm | 9fb7265 | Chưa có pháp bảo ngoài kiếm
 
-- [ ] Linh kiếm cơ bản.
+- [x] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
 - [ ] Pháp luân.
 - [ ] Hồ lô.
@@ -459,7 +459,7 @@ P0 | TASK-204 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn th
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-205 | IN_PROGRESS | Fairy.xaml.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | hiệu ứng cơ bản
+P0 | TASK-205 | IN_PROGRESS | Motion.cs | Release đạt | Dựng pháp trận và sét | 9fb7265 | Chưa có kho phép độc lập
 
 - [ ] Kiếm khí.
 - [ ] Băng liên thuật.
@@ -468,7 +468,7 @@ P0 | TASK-205 | IN_PROGRESS | Fairy.xaml.cs | Release đạt | smoke chung, còn
 - [ ] Triệu hồi mây.
 - [ ] Dịch chuyển.
 - [ ] Pháp trận.
-- [ ] Hiệu ứng thiên lôi.
+- [x] Hiệu ứng thiên lôi.
 - [ ] Mở khóa pháp thuật theo cảnh giới.
 - [ ] Điều chỉnh tần suất thi triển.
 
@@ -477,12 +477,12 @@ P0 | TASK-205 | IN_PROGRESS | Fairy.xaml.cs | Release đạt | smoke chung, còn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-206 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | Đã mở hồ sơ, chưa có avatar
+P0 | TASK-206 | TESTING | Profile.cs | Release đạt | Mở hồ sơ khi vượt mốc | a53569f | Cần kiểm tra bố cục DPI cao
 
 Giao diện hiển thị:
 
 - [x] Tên nhân vật.
-- [ ] Ảnh đại diện.
+- [x] Ảnh đại diện.
 - [ ] Cảnh giới.
 - [ ] Tầng hiện tại.
 - [x] Tổng tu vi.
@@ -490,14 +490,14 @@ Giao diện hiển thị:
 - [x] Thời gian hôm nay.
 - [x] Thời gian phiên hiện tại.
 - [x] Thanh tiến trình.
-- [ ] Thời gian đến tầng tiếp theo.
-- [ ] Thời gian đến cảnh giới tiếp theo.
-- [ ] Phần thưởng tiếp theo.
-- [ ] Lịch sử đột phá.
+- [x] Thời gian đến tầng tiếp theo.
+- [x] Thời gian đến cảnh giới tiếp theo.
+- [x] Phần thưởng tiếp theo.
+- [x] Lịch sử đột phá.
 - [ ] Trang phục đã mở khóa.
 - [ ] Pháp bảo đã mở khóa.
-- [ ] Trạng thái bộ đếm.
-- [ ] Nguyên nhân tạm dừng tính tu vi.
+- [x] Trạng thái bộ đếm.
+- [x] Nguyên nhân tạm dừng tính tu vi.
 
 
 ## TASK-208: Lưu dữ liệu tu luyện
