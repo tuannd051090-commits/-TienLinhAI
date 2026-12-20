@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "animations": {
+    "Idle": {
+      "fps": 5,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/idle.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Blink": {
+      "fps": 12,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 2,
+      "sheet": {
+        "file": "sheets/blink.png",
+        "columns": 2,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Walk": {
+      "fps": 10,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/walk.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Fly": {
+      "fps": 10,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/fly.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Sit": {
+      "fps": 6,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/sit.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Meditation": {
+      "fps": 5,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/meditation.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "Sleep": {
+      "fps": 4,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/sleep.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    }
+  }
+}
