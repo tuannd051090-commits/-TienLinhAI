@@ -3,52 +3,52 @@
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | — | TESTING | CHANGELOG.md | EXE dự phòng đạt | CheckRunner đạt | — | xác minh SDK
+P0 | — | DONE | CHANGELOG.md | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —
 
-- [ ] Kiểm tra phiên bản Windows.
-- [ ] Kiểm tra .NET SDK.
-- [ ] Kiểm tra Git.
-- [ ] Kiểm tra công cụ build.
-- [ ] Kiểm tra khả năng chạy WPF.
-- [ ] Kiểm tra các AI CLI hiện có.
-- [ ] Xác định thư mục dự án.
-- [ ] Không thay đổi các dự án khác trên máy tính.
+- [x] Kiểm tra phiên bản Windows.
+- [x] Kiểm tra .NET SDK.
+- [x] Kiểm tra Git.
+- [x] Kiểm tra công cụ build.
+- [x] Kiểm tra khả năng chạy WPF.
+- [x] Kiểm tra các AI CLI hiện có.
+- [x] Xác định thư mục dự án.
+- [x] Không thay đổi các dự án khác trên máy tính.
 
 
 ## TASK-001: Khởi tạo mã nguồn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-000 | TESTING | src, tests | EXE dự phòng đạt | CheckRunner đạt | — | xUnit và DI
+P0 | TASK-000 | DONE | src, tests | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —
 
-- [ ] Tạo Git repository riêng.
-- [ ] Tạo .NET Solution.
-- [ ] Khởi tạo các project.
-- [ ] Thiết lập Dependency Injection.
-- [ ] Thiết lập MVVM.
-- [ ] Thiết lập Structured Logging.
-- [ ] Thiết lập SQLite.
-- [ ] Thiết lập hệ thống cấu hình.
-- [ ] Thiết lập xử lý exception.
-- [ ] Thiết lập unit test.
-- [ ] Thiết lập integration test.
+- [x] Tạo Git repository riêng.
+- [x] Tạo .NET Solution.
+- [x] Khởi tạo các project.
+- [x] Thiết lập Dependency Injection.
+- [x] Thiết lập MVVM.
+- [x] Thiết lập Structured Logging.
+- [x] Thiết lập SQLite.
+- [x] Thiết lập hệ thống cấu hình.
+- [x] Thiết lập xử lý exception.
+- [x] Thiết lập unit test.
+- [x] Thiết lập integration test.
 
 
 ## TASK-002: Tạo tài liệu dự án
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-001 | TESTING | docs, *.md | EXE dự phòng đạt | CheckRunner đạt | — | cập nhật sau khi build
+P0 | TASK-001 | DONE | docs, *.md | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —
 
-- [ ] README.md.
-- [ ] AGENTS.md.
-- [ ] ARCHITECTURE.md.
-- [ ] ROADMAP.md.
-- [ ] TASKS.md.
-- [ ] CHANGELOG.md.
-- [ ] SECURITY.md.
-- [ ] TESTING.md.
-- [ ] BUILD.md.
+- [x] README.md.
+- [x] AGENTS.md.
+- [x] ARCHITECTURE.md.
+- [x] ROADMAP.md.
+- [x] TASKS.md.
+- [x] CHANGELOG.md.
+- [x] SECURITY.md.
+- [x] TESTING.md.
+- [x] BUILD.md.
 
 ### Nghiệm thu giai đoạn 0
 
@@ -65,7 +65,7 @@ Solution build thành công, cấu trúc mã nguồn rõ ràng, có Git và hệ
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-002 | TESTING | Fairy.xaml, manifest.json | EXE dự phòng đạt | CheckRunner đạt | — | thiếu concept, dùng vector tạm
+P0 | TASK-002 | TESTING | Fairy.xaml, manifest.json | Release đạt | smoke chung, còn thử tay | 1e0987f | thiếu concept, dùng vector tạm
 
 Sử dụng ảnh concept Chibi đã được cung cấp.
 
@@ -103,7 +103,7 @@ Không sử dụng ảnh tĩnh di chuyển qua lại làm sản phẩm hoàn ch�
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-101 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | DPI hỗn hợp, xuyên chuột cần thử
+P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | DPI hỗn hợp, xuyên chuột cần thử
 
 - [x] Cửa sổ không viền.
 - [x] Nền trong suốt.
@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đ�
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | TESTING | Fairy.xaml.cs | EXE dự phòng đạt | CheckRunner đạt | — | một số tư thế dùng chung chuyển động, chưa có sprite sheet
+P0 | TASK-102 | IN_PROGRESS | Fairy.xaml.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | một số tư thế dùng chung chuyển động, chưa có sprite sheet
 
 Triển khai các trạng thái:
 
@@ -174,7 +174,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-103 | TESTING | Native.cs | EXE dự phòng đạt | CheckRunner đạt | — | cần thử Explorer và toàn màn hình
+P0 | TASK-103 | TESTING | Native.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | Đọc 58 icon, còn thử toàn màn hình
 
 - [x] Nhận diện vị trí icon Desktop.
 - [ ] Đọc tên icon.
@@ -199,7 +199,7 @@ Không tự ý xóa, di chuyển hoặc mở icon.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-104 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa bám liên tục cửa sổ đang di chuyển
+P0 | TASK-104 | IN_PROGRESS | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | chưa bám liên tục cửa sổ đang di chuyển
 
 - [ ] Đi bộ trên Taskbar.
 - [ ] Chạy giữa các icon.
@@ -221,7 +221,7 @@ P0 | TASK-104 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đ�
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-105 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa tùy chỉnh tính cách
+P0 | TASK-105 | IN_PROGRESS | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | chưa tùy chỉnh tính cách
 
 - [x] Tự lựa chọn hành động.
 - [ ] Tự đi dạo.
@@ -245,7 +245,7 @@ Hành vi sử dụng logic local, không gọi AI.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-106 | TESTING | Fairy.xaml.cs | EXE dự phòng đạt | CheckRunner đạt | — | hạt cơ bản, chưa đủ hiệu ứng
+P0 | TASK-106 | IN_PROGRESS | Fairy.xaml.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | hạt cơ bản, chưa đủ hiệu ứng
 
 - [ ] Hiệu ứng linh khí.
 - [ ] Hiệu ứng hoa sen.
@@ -263,7 +263,7 @@ P0 | TASK-106 | TESTING | Fairy.xaml.cs | EXE dự phòng đạt | CheckRunner �
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-107 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa chạy cùng Windows, hỏi đáp chờ giai đoạn 3
+P0 | TASK-107 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | chưa chạy cùng Windows, hỏi đáp chờ giai đoạn 3
 
 - [ ] Biểu tượng ứng dụng.
 - [ ] Hiện/ẩn nhân vật.
@@ -298,7 +298,7 @@ P0 | TASK-107 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đ�
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-108 | TESTING | Progress.cs, Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | cần thử khóa/tắt màn hình thật
+P0 | TASK-108 | TESTING | Progress.cs, Program.cs | Release đạt | xUnit đạt | 1e0987f | cần thử khóa/tắt màn hình thật
 
 Nguyên tắc:
 
@@ -352,7 +352,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-201 | TESTING | Progress.cs, realms.json | EXE dự phòng đạt | CheckRunner đạt | — | cần kiểm thử phiên dài
+P0 | TASK-201 | TESTING | Progress.cs, realms.json | Release đạt | xUnit đạt | 1e0987f | cần kiểm thử phiên dài
 
 Triển khai cảnh giới:
 
@@ -396,7 +396,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-202 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đạt | — | thiếu chuỗi hiệu ứng thiên kiếp
+P0 | TASK-202 | IN_PROGRESS | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | thiếu chuỗi hiệu ứng thiên kiếp
 
 - [ ] Phát hiện đủ điều kiện đột phá.
 - [ ] Tìm vị trí thích hợp.
@@ -418,7 +418,7 @@ P0 | TASK-202 | TESTING | Program.cs | EXE dự phòng đạt | CheckRunner đ�
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-203 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đạt | — | mới đổi bảng màu
+P0 | TASK-203 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | mới đổi bảng màu
 
 - [ ] Hệ thống Inventory.
 - [ ] Trang phục mặc định.
@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đạt | — | mới có biến thể kiếm
+P0 | TASK-204 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | mới có biến thể kiếm
 
 - [ ] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
@@ -459,7 +459,7 @@ P0 | TASK-204 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đ�
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-205 | TESTING | Fairy.xaml.cs | EXE dự phòng đạt | CheckRunner đạt | — | hiệu ứng cơ bản
+P0 | TASK-205 | IN_PROGRESS | Fairy.xaml.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | hiệu ứng cơ bản
 
 - [ ] Kiếm khí.
 - [ ] Băng liên thuật.
@@ -477,7 +477,7 @@ P0 | TASK-205 | TESTING | Fairy.xaml.cs | EXE dự phòng đạt | CheckRunner �
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-206 | TESTING | Profile.cs | EXE dự phòng đạt | CheckRunner đạt | — | cần thử UI
+P0 | TASK-206 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | Đã mở hồ sơ, chưa có avatar
 
 Giao diện hiển thị:
 
@@ -504,7 +504,7 @@ Giao diện hiển thị:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-207 | TESTING | Store.cs | EXE dự phòng đạt | CheckRunner đạt | — | chưa có giao diện khôi phục
+P0 | TASK-207 | IN_PROGRESS | Store.cs | Release đạt | xUnit đạt | 1e0987f | chưa có giao diện khôi phục
 
 - [x] SQLite schema.
 - [x] Transaction.
