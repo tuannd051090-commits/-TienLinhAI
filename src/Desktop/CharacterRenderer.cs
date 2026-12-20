@@ -13,6 +13,7 @@ public interface ICharacterRenderer
     Design Design { get; }
     void Equip(int dress,int sword);
     void Draw(Pose pose,double seconds,bool left,bool quiet);
+    double DrawLive(Pose pose,double seconds,bool left,bool quiet);
 }
 
 public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
@@ -50,18 +51,29 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     public int FrameIndex{get;private set;}
     public void Restart(){active=null;}
 #endif
-    public void Draw(Pose pose,double seconds,bool lookLeft,bool silent){
+    public void Draw(Pose pose,double seconds,bool lookLeft,bool silent)=>
+        RenderFrame(pose,seconds,lookLeft,silent,false);
+    public double DrawLive(Pose pose,double seconds,bool left,bool quiet){
+        RenderFrame(pose,seconds,left,quiet,true);
+#if NET10_0_OR_GREATER
+        if(active!=null)return playback.DelayMs(seconds,active.Frames.Length,active.Loop);
+#endif
+        return pose is Pose.Magic or Pose.Breakthrough or Pose.Landing or Pose.Happy?30:75;
+    }
+    readonly Playback playback=new();
+    void RenderFrame(Pose pose,double seconds,bool lookLeft,bool silent,bool live){
         left=lookLeft;quiet=silent;last=seconds;
 #if NET10_0_OR_GREATER
         if(Assets.Shared.Pack is SpritePack pack){
             if(active==null||current!=pose||!ReferenceEquals(owner,pack)||outfit!=(dress,sword)){
                 active=pack.Resolve(pose,dress,sword);owner=pack;outfit=(dress,sword);start=seconds;
+                playback.Reset(seconds,active.Fps);
             }
             current=pose;
-            FrameIndex=active.Index(seconds-start);
+            FrameIndex=live?playback.Advance(seconds,active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
             var f=active.Frames[FrameIndex];
             if(!ReferenceEquals(image.Source,f.Image)){
-                image.Width=f.Image.PixelWidth;image.Height=f.Image.PixelHeight;
+                image.Width=f.Width;image.Height=f.Height;
                 Canvas.SetLeft(image,360-f.AnchorX);Canvas.SetTop(image,736-f.AnchorY);
                 image.Source=f.Image;
             }
@@ -81,3 +93,4 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     readonly ScaleTransform mirror=new(-1,1,360,0);
 #endif
 }
+

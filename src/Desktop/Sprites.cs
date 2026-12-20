@@ -9,7 +9,7 @@ using System.Buffers.Binary;
 
 namespace TienLinh;
 
-public record SpriteFrame(BitmapSource Image,int AnchorX,int AnchorY);
+public record SpriteFrame(BitmapSource Image,int AnchorX,int AnchorY,int Width,int Height);
 public record SpriteClip(SpriteFrame[] Frames,double Fps,bool Loop,bool FacesLeft)
 {
     public int Index(double seconds){
@@ -23,6 +23,8 @@ public sealed class SpritePack
 {
     readonly Dictionary<string,SpriteClip> clips=new();
     readonly Dictionary<string,BitmapSource> sources=new();
+    readonly int divisor;
+    SpritePack(int divisor){this.divisor=divisor;}
     long pixels;
     public int Count=>clips.Count;
     public string KeyOf(SpriteClip clip)=>clips.First(pair=>ReferenceEquals(pair.Value,clip)).Key;
@@ -54,10 +56,11 @@ public sealed class SpritePack
     static void Regular(string path){
         Check(!File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint),"Không dùng liên kết: "+path);
     }
-    BitmapSource Source(string root,JsonElement item){
+    BitmapSource Source(string root,JsonElement item,int scale=1){
         string file=item.GetProperty("file").GetString()??"";
         Check(Regex.IsMatch(file,@"\A(?:sprites|sheets|atlases)/[a-z0-9][a-z0-9_-]{0,79}\.png\z"),"Đường dẫn PNG không hợp lệ: "+file);
-        if(sources.TryGetValue(file,out var existing))return existing;
+        string key=file+"#"+scale;
+        if(sources.TryGetValue(key,out var existing))return existing;
         string path=Path.Combine(root,file);
         Regular(Path.GetDirectoryName(path)!);Regular(path);
         using var stream=File.OpenRead(path);
@@ -69,18 +72,33 @@ public sealed class SpritePack
             "Cần PNG RGBA 8 bit: "+file);
         Check(w is >0 and <=4096 && h is >0 and <=4096 && (pixels+=(long)w*h)<=64000000,"Quá giới hạn pixel: "+file);
         stream.Position=0;
+        if(scale>1){
+            Check(w%scale==0&&h%scale==0,"Lưới PNG không chia hết");
+            // Decode whole integral grids at display resolution on the loader thread.
+            var reduced=new BitmapImage();
+            reduced.BeginInit();
+            reduced.CacheOption=BitmapCacheOption.OnLoad;
+            reduced.CreateOptions=BitmapCreateOptions.IgnoreColorProfile;
+            reduced.StreamSource=stream;
+            reduced.DecodePixelWidth=w/scale;
+            reduced.DecodePixelHeight=h/scale;
+            reduced.EndInit();
+            reduced.Freeze();
+            sources.Add(key,reduced);
+            return reduced;
+        }
         var decoder=new PngBitmapDecoder(stream,BitmapCreateOptions.IgnoreColorProfile,BitmapCacheOption.OnLoad);
         var image=decoder.Frames[0];
         Check(image.PixelWidth==w&&image.PixelHeight==h,"Sai kích thước: "+file);
-        image.Freeze();sources.Add(file,image);
+        image.Freeze();sources.Add(key,image);
         return image;
     }
-    static SpriteFrame Crop(BitmapSource image,int x,int y,int w,int h,(int X,int Y) pivot){
-        Check(x+w<=image.PixelWidth&&y+h<=image.PixelHeight,"Vùng cắt vượt PNG");
+    static SpriteFrame Crop(BitmapSource image,int x,int y,int w,int h,(int X,int Y) pivot,int scale=1){
+        Check(x+w<=image.PixelWidth*scale&&y+h<=image.PixelHeight*scale,"Vùng cắt vượt PNG");
         Check(pivot.X<=360 && w-pivot.X<=360 && pivot.Y<=736 && h-pivot.Y<=104,"Khung vượt canvas 720 × 840 sau khi căn neo");
-        var crop=new CroppedBitmap(image,new Int32Rect(x,y,w,h));
+        var crop=new CroppedBitmap(image,new Int32Rect(x/scale,y/scale,w/scale,h/scale));
         crop.Freeze();
-        return new(crop,pivot.X,pivot.Y);
+        return new(crop,pivot.X,pivot.Y,w,h);
     }
     SpriteClip Parse(string root,JsonElement item){
         Only(item,"fps","loop","facing","frameCount","sheet","frames");
@@ -96,9 +114,10 @@ public sealed class SpritePack
             Only(sheet,"file","columns","width","height","anchor");
             int cols=Number(sheet,"columns",1,240),w=Number(sheet,"width",1,720),h=Number(sheet,"height",1,840);
             var anchor=Anchor(sheet,w,h);
-            var image=Source(root,sheet);
-            Check(image.PixelWidth==cols*w && image.PixelHeight==((count+cols-1)/cols)*h,"Kích thước sheet không khớp lưới");
-            for(int i=0;i<count;i++)frames.Add(Crop(image,i%cols*w,i/cols*h,w,h,anchor));
+            int scale=w==720&&h==840?divisor:1;
+            var image=Source(root,sheet,scale);
+            Check(image.PixelWidth*scale==cols*w && image.PixelHeight*scale==((count+cols-1)/cols)*h,"Kích thước sheet không khớp lưới");
+            for(int i=0;i<count;i++)frames.Add(Crop(image,i%cols*w,i/cols*h,w,h,anchor,scale));
         }else{
             Check(list.GetArrayLength()==count,"frameCount không khớp frames");
             foreach(var frame in list.EnumerateArray()){
@@ -109,7 +128,8 @@ public sealed class SpritePack
         }
         return new(frames.ToArray(),fps,loop,facing=="left");
     }
-    public static SpritePack Load(string root){
+    public static SpritePack Load(string root,int divisor=1){
+        if(divisor is not (1 or 2 or 3))throw new ArgumentOutOfRangeException(nameof(divisor));
         var path=Path.Combine(root,"animations.json");
         Regular(root);Regular(path);
         using var input=File.OpenRead(path);
@@ -118,7 +138,7 @@ public sealed class SpritePack
         var obj=doc.RootElement;
         Only(obj,"version","animations");
         Number(obj,"version",1,1);
-        var pack=new SpritePack();
+        var pack=new SpritePack(divisor);
         foreach(var pair in obj.GetProperty("animations").EnumerateObject()){
             var pose=pair.Name.Split('@')[0];
             Check(Enum.GetNames<Pose>().Contains(pose)&&Regex.IsMatch(pair.Name,@"\A[A-Za-z]+(@[0-3]-[0-3])?\z")&&!pack.clips.ContainsKey(pair.Name),"Tên hoạt ảnh sai hoặc lặp: "+pair.Name);
@@ -130,4 +150,5 @@ public sealed class SpritePack
     }
 }
 #endif
+
 

@@ -12,6 +12,13 @@ public sealed class Assets
     public string Status{get;private set;}="Đang kiểm tra tài nguyên…";
     public event Action? Changed;
     readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromSeconds(1)};
+    int divisor=2;
+    public void SetDisplayHeight(double pixels){
+        int next=pixels<=280?3:pixels<=420?2:1;
+        if(divisor==next)return;
+        divisor=next;
+        previous=null;
+    }
     bool busy;
     string? previous;
     internal static string Locate(){
@@ -23,7 +30,7 @@ public sealed class Assets
         return local;
     }
     public Assets(string root){Root=root;timer.Tick+=async (_,_)=>await Reload(false);}
-    public void Start(){timer.Start();_=Reload();}
+    public void Start(){if(timer.IsEnabled)return;timer.Start();_=Reload();}
     string Fingerprint(){
         var manifest=new FileInfo(Path.Combine(Root,"animations.json"));
         if(!manifest.Exists)return "";
@@ -45,7 +52,9 @@ public sealed class Assets
             if(snapshot==""){
                 Pack=null;Status="Chưa có animations.json • Dùng nhân vật tích hợp";
             }else{
-                var candidate=await Task.Run(()=>SpritePack.Load(Root));
+                int requested=divisor;
+                var candidate=await Task.Run(()=>SpritePack.Load(Root,requested));
+                if(requested!=divisor){previous=null;return;}
                 if(snapshot!=await Task.Run(Fingerprint)){previous=null;return;}
                 Pack=candidate;Status=$"Đã nạp {Pack.Count} hoạt ảnh";
             }
@@ -56,4 +65,6 @@ public sealed class Assets
     }
 }
 #endif
+
+
 

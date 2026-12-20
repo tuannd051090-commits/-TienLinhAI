@@ -31,7 +31,7 @@ static class Program
             app.DispatcherUnhandledException+=(_,e)=>{Log(e.Exception);e.Handled=true;app.Shutdown(1);};
 #if NET10_0_OR_GREATER
             if(smoke&&previewOnly)Assets.IsolatePreviewTest();
-            app.Startup+=(_,_)=>Assets.Shared.Start();
+            app.Startup+=(_,_ )=>{if(previewOnly)Assets.Shared.Start();};
             if(previewOnly){
                 var preview=new AnimationPreview();
                 if(smoke)preview.Loaded+=async (_,_)=>await preview.VerifyAsync();
@@ -62,7 +62,7 @@ public partial class Pet:Window
     readonly Store db;
     readonly Progress p;
     readonly ICharacterRenderer fairy=new CharacterRenderer();
-    readonly DispatcherTimer timer=new();
+    readonly DispatcherTimer timer=new(DispatcherPriority.Render);
     readonly Forms.NotifyIcon tray=new();
     readonly Random rng=new();
     nint handle,power;
@@ -96,6 +96,10 @@ public partial class Pet:Window
         };
         Loaded+=(_,_)=>{
             Place();Select(Pose.Idle,3);
+#if NET10_0_OR_GREATER
+            Assets.Shared.SetDisplayHeight(H);
+            Assets.Shared.Start();
+#endif
             timer.Tick+=Tick;timer.Interval=TimeSpan.FromMilliseconds(33);timer.Start();
         };
         fairy.View.MouseLeftButtonDown+=(_,e)=>{
@@ -148,9 +152,11 @@ public partial class Pet:Window
         SetWindowPos(handle,0,(int)x,(int)y,0,0,21);
     }
     void Select(Pose state,double seconds=5){
+        if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
     }
     void Move(Pose state,double a,double b,Pose end){
+        if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         Detach();startX=x;originY=y;tx=a;ty=b;flip=a<x;arrival=end;elapsed=0;
         duration=Math.Clamp(Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2))/(state==Pose.Walk?70:230),.5,7);
         pose=state;
@@ -177,6 +183,9 @@ public partial class Pet:Window
         long now=Environment.TickCount64;
         if(now>=check){
             check=now+500;
+#if NET10_0_OR_GREATER
+            Assets.Shared.SetDisplayHeight(H);
+#endif
             active=Native.Active(handle);
             if(active.Width>W && active.Height>100)foreground=Native.GetForegroundWindow();
             var screen=Forms.Screen.FromHandle(handle);
@@ -201,14 +210,7 @@ public partial class Pet:Window
         }
         var dt=Math.Clamp((now-frame)/1000d,0,.1);frame=now;
         bool rest=!IsVisible||dark||locked||asleep;
-        #if NET10_0_OR_GREATER
-        if(Assets.Shared.Pack is {} pack && !rest){
-            var clip=pack.Resolve(pose,p.Dress,p.Sword);
-            timer.Interval=TimeSpan.FromMilliseconds(Math.Min(duration>0||drag?30:75,1000/clip.Fps));
-        }else
-#endif
-        timer.Interval=TimeSpan.FromMilliseconds(rest?500:duration>0||drag||pose is Pose.Magic or Pose.Breakthrough or Pose.Landing or Pose.Happy?30:75);
-        if(rest)return;
+        if(rest){timer.Interval=TimeSpan.FromMilliseconds(500);return;}
         if(!paused&&!drag){
             Follow(now);
             if(duration>0){
@@ -226,7 +228,13 @@ public partial class Pet:Window
                 else Choose();
             }
         }
-        fairy.Draw(pose,now/1000d,flip,p.Quiet);
+        long renderTime=Environment.TickCount64;
+        double delay=fairy.DrawLive(pose,renderTime/1000d,flip,p.Quiet);
+        if((duration>0&&!paused)||drag)delay=Math.Min(delay,30);
+        if(perch!=0)delay=Math.Min(delay,80);
+        if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
+        delay=Math.Min(delay,check-renderTime);
+        timer.Interval=TimeSpan.FromMilliseconds(Math.Max(1,delay-(Environment.TickCount64-renderTime)));
     }
     internal async Task Check(){
         foreach(Pose s in Enum.GetValues<Pose>())fairy.Draw(s,1,false,false);
@@ -259,4 +267,6 @@ public partial class Pet:Window
         Save();
     }
 }
+
+
 
