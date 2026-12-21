@@ -396,7 +396,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-202 | TESTING | Profile.cs, Program.cs, WindowCheck.cs | Release x64 đạt | 47/47 và EXE thử ẩn ở Luyện Khí, mở khóa Trúc Cơ, phát lại 5 giây không cộng tu vi hoặc lịch sử | 76cb416 | Dùng hiệu ứng đột phá hiện có
+P0 | TASK-202 | TESTING | RealmEffects.cs, Profile.cs, WindowCheck.cs, RealmEffectTests.cs | Release x64 đạt | 48/48, 14 mốc mở khóa, phát lại Trúc Cơ, mở lại SQLite đủ 14 mục | a79b950 | 13 biến thể dùng chung nền đột phá, chưa xem thủ công đủ mọi cấu hình màn hình
 
 - [x] Phát hiện đủ điều kiện đột phá.
 - [ ] Tìm vị trí thích hợp.
