@@ -45,8 +45,8 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     }
 #if NET10_0_OR_GREATER
     readonly Image outgoing=new(){Stretch=Stretch.Fill,Opacity=0,IsHitTestVisible=false};
-    void BlendFlight(Pose from,Pose to){
-        bool blend=(from,to) is (Pose.Walk or Pose.Run,Pose.Jump or Pose.Landing) or
+    void BlendFlight(Pose from,Pose to,bool castFrame=false){
+        bool blend=castFrame||(from,to) is (Pose.Walk or Pose.Run,Pose.Jump or Pose.Landing) or
             (Pose.Idle or Pose.Sit,Pose.Walk or Pose.Run or Pose.Jump) or
             (Pose.Walk,Pose.Run) or (Pose.Run,Pose.Walk) or (Pose.Jump,Pose.Fly) or (Pose.Fly,Pose.Fall) or (Pose.Fall,Pose.Landing);
         if(!blend||image.Source==null){
@@ -56,6 +56,18 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
         outgoing.Width=image.Width;outgoing.Height=image.Height;
         Canvas.SetLeft(outgoing,Canvas.GetLeft(image));Canvas.SetTop(outgoing,Canvas.GetTop(image));
         outgoing.Source=image.Source;
+        if(castFrame){
+            // Keep the opaque center stable while the hand and petals change.
+            var fade=TimeSpan.FromMilliseconds(160);
+
+            var release=new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
+            release.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(1,TimeSpan.Zero));
+            release.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(1,TimeSpan.FromMilliseconds(85)));
+            release.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(0,TimeSpan.FromMilliseconds(245)));
+            outgoing.BeginAnimation(OpacityProperty,release);
+            image.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,fade));
+            return;
+        }
         var span=new Duration(TimeSpan.FromMilliseconds(to==Pose.Landing?55:85));
         outgoing.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(1,0,span));
         image.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,span));
@@ -73,6 +85,10 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     public double DrawLive(Pose pose,double seconds,bool left,bool quiet){
         RenderFrame(pose,seconds,left,quiet,true);
 #if NET10_0_OR_GREATER
+        if(active!=null&&pose==Pose.Magic){
+            double phase=Math.Max(0,seconds-start)*active.Fps;
+            return Math.Clamp((1-phase%1)*1000/active.Fps,1,500);
+        }
         if(active!=null)return playback.DelayMs(seconds,active.Frames.Length,active.Loop);
 #endif
         return pose is Pose.Magic or Pose.Breakthrough or Pose.Landing or Pose.Happy?30:75;
@@ -82,15 +98,18 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
         bool lastFacing=left;left=lookLeft;quiet=silent;last=seconds;
 #if NET10_0_OR_GREATER
         if(Assets.Shared.Pack is SpritePack pack){
-            if(active==null||current!=pose||!ReferenceEquals(owner,pack)||outfit!=(dress,sword)){
+            bool restart=active==null||current!=pose||!ReferenceEquals(owner,pack)||outfit!=(dress,sword);
+            if(restart){
                 if(current!=pose)BlendFlight(current,live&&!silent&&lookLeft==lastFacing?pose:Pose.Idle);
                 active=pack.Resolve(pose,dress,sword);owner=pack;outfit=(dress,sword);start=seconds;
                 playback.Reset(seconds,active.Fps);
             }
             current=pose;
-            FrameIndex=live?playback.Advance(seconds,active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
+            if(active==null)return;
+            FrameIndex=live&&pose!=Pose.Magic?playback.Advance(seconds,active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
             var f=active.Frames[FrameIndex];
             if(!ReferenceEquals(image.Source,f.Image)){
+                if(live&&!restart&&pose==Pose.Magic&&!silent)BlendFlight(pose,pose,true);
                 image.Width=f.Width;image.Height=f.Height;
                 Canvas.SetLeft(image,360-f.AnchorX);Canvas.SetTop(image,736-f.AnchorY);
                 image.Source=f.Image;

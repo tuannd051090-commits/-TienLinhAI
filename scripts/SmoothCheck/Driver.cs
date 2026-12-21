@@ -36,17 +36,19 @@ class SmoothCheck {
                         if((Pose)Get(pet,"pose")!=Pose.Fly)throw new InvalidOperationException("Sword launch");
                     }else{Set("paused",true);Select(pose);}
                     var watch=Stopwatch.StartNew();
-                    double last=-1;int moves=0;double oldX=-1;
+                    int changes=0,lastFrame=-1;double last=-1;int moves=0;double oldX=-1;
                     var gaps=new List<double>();
-                    while(watch.ElapsedMilliseconds<2800&&(Pose)Get(pet,"pose")==pose){
+                    while(watch.ElapsedMilliseconds<(pose==Pose.Magic?6000:2800)&&(Pose)Get(pet,"pose")==pose){
                         await Task.Delay(8);
+                        int index=((CharacterRenderer)pet.Content).FrameIndex;
+                        if(index!=lastFrame){lastFrame=index;changes++;}
                         double t=(double)Get(fx,"lastTime");
                         if(t!=last){if(last>=0)gaps.Add(t-last);last=t;}
                         var x=Math.Round((double)Get(pet,"x"));
                         if(x!=oldX){moves++;oldX=x;}
                     }
                     gaps.Sort();
-                    Log($"{pose} VFX={gaps.Count*1000/gaps.Sum():F2}/s p95={gaps[(int)(gaps.Count*.95)]}ms positionChanges={moves}");
+                    Log($"{pose} VFX={gaps.Count*1000/gaps.Sum():F2}/s p95={gaps[(int)(gaps.Count*.95)]}ms positionChanges={moves} frames={changes}");
                 }
                 // Simulate an asset load which completes after the old 1600ms assertion.
                 Select(Pose.Idle);await Task.Delay(200);

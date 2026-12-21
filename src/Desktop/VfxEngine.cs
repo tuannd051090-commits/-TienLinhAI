@@ -101,6 +101,11 @@ internal sealed class VfxEngine
             }
             if(layer.Texture.EndsWith("lightning",StringComparison.Ordinal)&&(!options.Lightning||reduced))continue;
             if(reduced&&layer.Texture.EndsWith("shockwave",StringComparison.Ordinal))continue;
+            // Avoid popping layers in mid-cast when both spell waves overlap.
+            if(pose==Pose.Magic){
+                if(q.MaxAttachedLayers<=3&&layer.Priority>1)continue;
+                if(q.MaxAttachedLayers==6&&layer.Texture=="ice-stars"&&layer.StartMs<2000)continue;
+            }
             if(attached>=q.MaxAttachedLayers)continue;
             Draw(layer,sample,phase,layer.Particle?density:1);
             attached++;

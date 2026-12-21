@@ -58,7 +58,7 @@ internal sealed class FlightRibbon
             int end=first;
             while(end+1<Count&&!At(end+1).Start)end++;
             if(end>first){
-                dc.PushOpacity(light*Math.Clamp(1-(now-At(end).Time)/Lifetime,0,1));
+                dc.PushOpacity(.82*light*Math.Clamp(1-(now-At(end).Time)/Lifetime,0,1));
                 if(quality>4)Band(dc,now,first,end,1.55,Violet);
                 Band(dc,now,first,end,.88,Blue);
                 if(quality>9)Band(dc,now,first,end,.48,Aqua);

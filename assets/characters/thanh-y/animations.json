@@ -219,7 +219,7 @@
       }
     },
     "Magic": {
-      "fps": 10,
+      "fps": 2,
       "loop": true,
       "facing": "right",
       "frameCount": 6,
