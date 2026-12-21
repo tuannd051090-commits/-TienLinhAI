@@ -38,7 +38,14 @@ internal sealed class VfxEngine
         var profile=pack.Profiles[pose.ToString()];
         double t=now-started;
         if(profile.Loop&&pose!=Pose.Magic)t%=profile.CycleMs;
-        double interval=1000d/Math.Min(q.MaxFPS,reduced?12:pose is Pose.Idle or Pose.Sleep?15:60);
+        double interval=1000d/Math.Min(q.MaxFPS,reduced?12:pose==Pose.Idle?15:60);
+        // Anchor static-pose VFX deadlines to elapsed time so dispatcher jitter
+        // does not accumulate between updates of the single-frame sprite.
+        if(pose is Pose.Meditation or Pose.Sleep){
+            double age=now-started;
+            double nextSlot=Math.Floor(age/interval+1e-9)+1;
+            interval=nextSlot*interval-age;
+        }
         due=now+interval;
         using var back=Back.Open();
         using var front=Front.Open();
