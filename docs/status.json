@@ -11,7 +11,7 @@
   "202": "TESTING | Progress.cs, realms.json | Release đạt | xUnit đạt | 1e0987f | cần kiểm thử phiên dài",
   "203": "TESTING | RealmEffects.cs, VfxOverlay.cs, RealmCenterTests.cs, effects.json | Release x64 đạt | 52/52, EXE smoke đạt, 14 cảnh giới 8 giây, hai hướng trong test, đo trên Windows tâm lệch 0 và vùng vẽ ổn định | 8c328f1 | Chưa đo trên nhiều màn hình vật lý",
   "204": "IN_PROGRESS | Profile.cs, Fairy.xaml.cs | Release đạt | Đọc lại trang bị sau đột phá | a53569f | Bốn màu và họa tiết, chưa nhập gói",
-  "205": "TESTING | FlightRibbon.cs, VfxEngine.cs, Route.cs, Program.cs, MotionTests.cs | Release đạt | 47/47, 4 hướng chéo, WPF đi chạy và 2 chuyến chéo, EXE và Preview đạt | d09252d | Chưa đo khung vật lý khi tải cao",
+  "205": "TESTING | SwordPath.cs, CharacterRenderer.cs, Program.cs | Release x64 đạt | 52/52, Windows bay chéo 2 lượt đúng điểm đáp, nhảy ngắn, Magic, StaticPose khớp gói | fd34138 | Chưa đo khung vật lý khi tải cao",
   "206": "TESTING | VfxOverlay.cs, effects.json, SealTests.cs | Release đạt | 50/50, EXE đạt, 549 mẫu hai hướng giữ tâm pháp trận và gốc cửa sổ ổn định | 37cbad1 | Chưa đo nhiều màn hình DPI khác nhau",
   "207": "TESTING | Profile.cs | Release đạt | Mở hồ sơ khi vượt mốc | a53569f | Cần kiểm tra bố cục DPI cao",
   "208": "IN_PROGRESS | Store.cs | Release đạt | xUnit đạt | 1e0987f | chưa có giao diện khôi phục",

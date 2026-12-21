@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | TESTING | FlightRibbon.cs, VfxEngine.cs, Route.cs, Program.cs, MotionTests.cs | Release đạt | 47/47, 4 hướng chéo, WPF đi chạy và 2 chuyến chéo, EXE và Preview đạt | d09252d | Chưa đo khung vật lý khi tải cao
+P0 | TASK-204 | TESTING | SwordPath.cs, CharacterRenderer.cs, Program.cs | Release x64 đạt | 52/52, Windows bay chéo 2 lượt đúng điểm đáp, nhảy ngắn, Magic, StaticPose khớp gói | fd34138 | Chưa đo khung vật lý khi tải cao
 
 - [x] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
