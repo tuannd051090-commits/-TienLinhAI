@@ -21,3 +21,20 @@ VfxOverlay dùng hai cửa sổ WPF trong suốt theo biên hình vẽ, không n
 ## Kiểm tra
 
 Chạy dotnet test -c Release trên Windows với SDK .NET 10. Hai lệnh TienLinhAI.exe --smoke và TienLinhAI.exe --smoke --preview dùng thư mục tạm riêng. Lệnh thứ nhất thử lớp Desktop, kiểm tra bộ đếm và lưu 23 ảnh xem trước. Lệnh thứ hai thử thay thế và phục hồi tài nguyên. Các ảnh trong dist/VFX-Checks là ảnh chụp từ WPF, không chứa màn hình riêng của người dùng.
+
+## Kết quả bản 6a525b0
+
+Release 0 lỗi, 0 cảnh báo. 30/30 xUnit, cả hai chế độ smoke đạt. Thử 23 trạng thái hai hướng ở tỷ lệ mô phỏng 100, 125, 150%, kể cả tọa độ âm. Windows đọc 28 icon, đậu thành công, bám cửa sổ di chuyển và rời khi đóng. Kiểm tra thứ tự lớp và WindowFromPoint tại một điểm trên vùng hiệu ứng. Bộ đếm dừng khi mở xem thử và khi mô phỏng tín hiệu của phiên riêng. Kiểm tra mốc đột phá với SQLite tạm, không dùng hồ sơ thật.
+
+Đo bằng scripts/Perf, 4 bộ xử lý logic, 200 DIP, đứng tại chỗ, mỗi mẫu 6 giây sau 600 ms khởi động. Các số dưới đây là lần đổi chỉ số khung WPF, không phải số khung vật lý của màn hình. Magic phát VFX 3 giây một lần nên số đo gồm cả phần sau khi hiệu ứng tan. Lượt sơ bộ có 17 bước nhảy Run và 25 Magic trong lúc đo kèm truy vấn GPU. Lượt riêng và lượt cuối không ghi nhận nhảy khung. Không bảo đảm khi máy tải cao. RAM thường trú 152,6–168,3 MiB, tăng so với bản HD V3.1. Dữ liệu lần cuối như sau.
+
+```
+Idle CPU=1.88% cores=4 WS=153.6MiB private=90.0MiB changes=0 missed=0 observed=0.00fps max=0.0ms
+Run CPU=2.47% cores=4 WS=152.6MiB private=89.1MiB changes=84 missed=0 observed=13.94fps max=96.0ms
+Magic CPU=5.19% cores=4 WS=167.9MiB private=102.3MiB changes=60 missed=0 observed=9.96fps max=154.0ms
+Run CPU=1.82% cores=4 WS=166.3MiB private=101.3MiB changes=84 missed=0 observed=13.99fps max=87.5ms
+Magic CPU=4.68% cores=4 WS=168.3MiB private=103.1MiB changes=60 missed=0 observed=9.98fps max=157.0ms
+Idle CPU=0.71% cores=4 WS=158.7MiB private=101.7MiB changes=0 missed=0 observed=0.00fps max=0.0ms
+```
+
+Chưa xác minh rò rỉ dài hạn, chuyển màn hình vật lý DPI hỗn hợp, khóa máy thật, nhận chuột tại mọi vị trí taskbar hay chuyển toàn màn hình giữa cảnh. Windows không trả số đo GPU theo tiến trình. Dự án chưa có kết nối AI API/MCP hoạt động để thử hồi quy. TASK-107 giữ trạng thái TESTING.

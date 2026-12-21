@@ -245,18 +245,18 @@ Hành vi sử dụng logic local, không gọi AI.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-106 | IN_PROGRESS | Motion.cs | Release đạt | dựng 23 trạng thái | 9fb7265 | Sen, sao, tim, vệt kiếm, pháp trận và sét, chưa có nhiều mức chất lượng
+P0 | TASK-106 | TESTING | VfxPack.cs, VfxEngine.cs, VfxOverlay.cs, Profile.cs, vfx/ | Release x64 đạt | 30 PNG, 23 trạng thái, hai hướng, 3 tỷ lệ DPI mô phỏng, kiểm tra lớp Windows | 6a525b0 | Chưa xác nhận nhiều màn hình vật lý và GPU
 
-- [ ] Hiệu ứng linh khí.
+- [x] Hiệu ứng linh khí.
 - [x] Hiệu ứng hoa sen.
-- [ ] Hiệu ứng kiếm khí.
-- [ ] Hiệu ứng ngự kiếm.
+- [x] Hiệu ứng kiếm khí.
+- [x] Hiệu ứng ngự kiếm.
 - [x] Hiệu ứng trái tim.
 - [x] Hiệu ứng đám mây.
-- [ ] Hiệu ứng ánh sáng.
+- [x] Hiệu ứng ánh sáng.
 - [x] Hiệu ứng pháp trận.
 - [x] Hiệu ứng thiên lôi.
-- [ ] Tùy chỉnh chất lượng hiệu ứng.
+- [x] Tùy chỉnh chất lượng hiệu ứng.
 
 
 ## TASK-108: System Tray
@@ -298,7 +298,7 @@ P0 | TASK-107 | IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn th
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-108 | TESTING | Progress.cs, Program.cs | Release đạt | Ẩn, hiện, gián đoạn, đổi ngày và chỉnh giờ | 5e89700 | Chưa kiểm tra khóa máy và tắt màn hình thật
+P0 | TASK-108 | TESTING | Progress.cs, Program.cs, VfxCheck.cs | Release đạt | Dừng tính khi ẩn, xem thử và nhận tín hiệu preview riêng | 6a525b0 | Chưa thử khóa và ngủ thật
 
 Nguyên tắc:
 
@@ -396,7 +396,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-202 | TESTING | Program.cs, WindowCheck.cs | Release đạt | Hoãn khi kéo, lưu mốc và trang bị thử | 5e89700 | Chưa kiểm tra đổi toàn màn hình giữa hiệu ứng
+P0 | TASK-202 | TESTING | Program.cs, WindowCheck.cs | Release đạt | Vượt mốc thử, lưu một lần, Happy sau 5 giây | 6a525b0 | Chưa kiểm tra chuyển toàn màn hình giữa hiệu ứng
 
 - [x] Phát hiện đủ điều kiện đột phá.
 - [ ] Tìm vị trí thích hợp.
@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | IN_PROGRESS | Motion.cs | Release đạt | Dựng hình kiếm | 9fb7265 | Chưa có pháp bảo ngoài kiếm
+P0 | TASK-204 | IN_PROGRESS | VfxEngine.cs | Release đạt | Vệt kiếm giữ tọa độ cũ, đổi hướng và tan khi dừng | 6a525b0 | Chưa có pháp bảo ngoài kiếm
 
 - [x] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
@@ -459,7 +459,7 @@ P0 | TASK-204 | IN_PROGRESS | Motion.cs | Release đạt | Dựng hình kiếm |
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-205 | IN_PROGRESS | Motion.cs | Release đạt | Dựng pháp trận và sét | 9fb7265 | Chưa có kho phép độc lập
+P0 | TASK-205 | IN_PROGRESS | VfxEngine.cs, effects.json | Release đạt | Magic 3 giây, sóng gần 3H | 6a525b0 | Chưa có kho phép độc lập
 
 - [ ] Kiếm khí.
 - [ ] Băng liên thuật.
@@ -1242,7 +1242,7 @@ P1 | TASK-701 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P1 | TASK-702 | IN_PROGRESS | scripts/Perf, docs/HD-V3.1-PERF.md | Release đạt | RAM thường trú trung bình 125 MiB, Run và Magic gần nhịp đặt | 8695038, 5e89700 | CPU Idle chưa giảm, cần thử dài hạn
+P1 | TASK-702 | TESTING | scripts/Perf, docs/VFX-V1.md | Release đạt | Đo CPU, RAM và bước khung WPF | 6a525b0 | Cần thử dài hạn và GPU
 
 Mục tiêu thiết kế:
 
