@@ -17,12 +17,14 @@ internal record FxLayer(string Texture,string Layer,string Mode,double WidthH,do
         _=>Particle?4:Texture=="magic-ribbon"?3:2
     };
 }
-internal record FxProfile(int CycleMs,bool Loop,FxLayer[] Layers);
+internal record FlightConfig(string Renderer,double[] SwordTailOffsetH,double VelocityFilterMs,double BoostStartHps,double BoostFullHps,double BoostMinAccelerationHps2,double BoostCooldownMs);
+internal record FxProfile(int CycleMs,bool Loop,FxLayer[] Layers,string? Renderer=null);
 internal record FxQuality(double AlphaMultiplier,int MaxTrailInstances,int MaxAttachedLayers,int MaxFPS);
 internal record FxFile(string File,int Width,int Height);
 internal record VfxPack(int SchemaVersion,Dictionary<string,FxFile> Textures,Dictionary<string,FxProfile> Profiles,
     Dictionary<string,FxQuality> Quality)
 {
+    internal FlightConfig Flight=null!;
     internal readonly Dictionary<string,BitmapSource> Images=new();
     internal static VfxPack? Shared {get;private set;}
     static int generation;
@@ -64,7 +66,7 @@ internal record VfxPack(int SchemaVersion,Dictionary<string,FxFile> Textures,Dic
         }
         foreach(var name in Enum.GetNames<Pose>()){
             var profile=pack.Profiles[name];
-            Check(profile.CycleMs is >0 and <=60000&&profile.Layers.Length is >0 and <=32);
+            Check(profile.CycleMs is >0 and <=60000&&(name=="Fly"?profile.Renderer=="flightRibbonV2"&&profile.Layers.Length==0:profile.Layers.Length is >0 and <=32));
             foreach(var l in profile.Layers){
                 Check(pack.Images.ContainsKey(l.Texture)&&l.Layer is "back" or "front"&&l.Mode is "worldTrail" or "attached"
                     &&l.WidthH is >0 and <=4&&Pair(l.OffsetH)&&Pair(l.Pivot)&&l.Pivot.All(v=>v>=0&&v<=1)
@@ -81,6 +83,12 @@ internal record VfxPack(int SchemaVersion,Dictionary<string,FxFile> Textures,Dic
             // Stable priority order keeps the original painter order within each group.
             pack.Profiles[name]=profile with {Layers=profile.Layers.OrderBy(l=>l.Priority).ToArray()};
         }
+        var file=Path.Combine(dir,"flight-vfx.json");
+        Check(File.Exists(file));Local(file);Check(new FileInfo(file).Length<65536);
+        var flight=JsonSerializer.Deserialize<FlightConfig>(File.ReadAllBytes(file),JsonSerializerOptions.Web)!;
+        Check(flight.Renderer=="flightRibbonV2"&&Pair(flight.SwordTailOffsetH)&&flight.VelocityFilterMs is >0 and <=1000&&
+              flight.BoostStartHps>0&&flight.BoostFullHps>flight.BoostStartHps&&flight.BoostCooldownMs>=0&&flight.BoostMinAccelerationHps2>=0);
+        pack.Flight=flight;
         return pack;
     }
 }

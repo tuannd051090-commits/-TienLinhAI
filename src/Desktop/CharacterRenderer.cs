@@ -111,7 +111,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
             current=pose;
             if(active==null)return;
             // Keep the sword and the rider aligned while the route and trail move independently.
-            FrameIndex=live&&pose is Pose.Fly or Pose.Fall?0:
+            FrameIndex=live&&pose==Pose.Fall?Math.Min(1,active.Frames.Length-1):live&&pose==Pose.Fly?0:
                 live&&pose!=Pose.Magic?playback.Advance(seconds,swordLanding?10:active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
             var f=active.Frames[FrameIndex];
             if(!ReferenceEquals(image.Source,f.Image)){

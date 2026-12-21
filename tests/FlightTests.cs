@@ -15,13 +15,13 @@ public class FlightTests
         var pack=VfxPack.Load(Assets.Shared.Root);
         var settings=new VfxOptions();
         void Fly(int t,int x,int d=1)=>fx.Update(pack,Pose.Fly,t,new(new(x,100),200,d),settings);
-        Fly(0,-120);Fly(50,-118);Fly(100,-92);
+        Fly(0,-120);Fly(50,-118);Assert.True(fx.Ribbon.RingTime<0);Fly(100,-72);Assert.Equal(100,fx.Ribbon.RingTime);
         var r=fx.Ribbon;
-        Assert.Equal(3,r.Count);
+        Assert.True(r.Count>3);
         Assert.True(r.At(2).Radius>r.At(1).Radius);
         var first=r.At(0);
         Fly(150,-99,-1);
-        Assert.True(r.At(3).Start);
+        Assert.True(r.At(r.Count-1).Start);
         Assert.Equal(first,r.At(0));
         Fly(1000,-99,-1);
         Assert.True(fx.Back.Bounds.IsEmpty);

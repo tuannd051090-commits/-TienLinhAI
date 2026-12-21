@@ -21,7 +21,7 @@ public partial class Pet
         }
         paused=true;
         await WaitFor("VFX readiness",()=>Assets.Shared.Pack!=null&&VfxPack.Shared!=null,15000);
-        if(VfxPack.Shared!.Images.Count!=30)throw new InvalidDataException("VFX load");
+        if(VfxPack.Shared!.Images.Count!=32)throw new InvalidDataException("VFX load");
         x=work.Left+work.Width*.5-W/2;y=work.Top+work.Height*.45-H/2;Place();
         Select(Pose.Magic,CastSeconds);
         // Observe actual Magic frames, including the expanding shockwave, not stale windows.

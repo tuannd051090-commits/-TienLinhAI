@@ -54,15 +54,25 @@
       "width": 443,
       "height": 500
     },
-    "sword-comet": {
-      "file": "textures/sword-comet.png",
-      "width": 511,
-      "height": 240
+    "flight-core": {
+      "file": "textures/flight-core.png",
+      "width": 580,
+      "height": 92
     },
-    "sword-ribbon": {
-      "file": "textures/sword-ribbon.png",
-      "width": 511,
-      "height": 172
+    "flight-shock-ring": {
+      "file": "textures/flight-shock-ring.png",
+      "width": 216,
+      "height": 529
+    },
+    "flight-sparks": {
+      "file": "textures/flight-sparks.png",
+      "width": 556,
+      "height": 150
+    },
+    "flight-speedlines": {
+      "file": "textures/flight-speedlines.png",
+      "width": 546,
+      "height": 209
     },
     "ice-stars": {
       "file": "textures/ice-stars.png",
@@ -993,236 +1003,8 @@
       "description": "Kiếm quang tím xanh kéo dài phía sau, để lại vệt sáng tại vị trí cũ trên màn hình.",
       "cycleMs": 2200,
       "loop": true,
-      "layers": [
-        {
-          "texture": "sword-comet",
-          "layer": "back",
-          "mode": "worldTrail",
-          "widthH": 1.25,
-          "offsetH": [
-            -0.34,
-            -0.012
-          ],
-          "pivot": [
-            0.9,
-            0.5
-          ],
-          "startMs": 0,
-          "durationMs": 2200,
-          "mirrorWithFacing": true,
-          "keyframes": [
-            {
-              "t": 0,
-              "scale": 1,
-              "opacity": 0.56,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 0.35,
-              "scale": 1.06,
-              "opacity": 0.3472,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 1,
-              "scale": 1.2,
-              "opacity": 0,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            }
-          ],
-          "emitIntervalMs": 112,
-          "lifetimeMs": 560,
-          "maxInstances": 5,
-          "minSpeedHPerSecond": 0.1
-        },
-        {
-          "texture": "sword-ribbon",
-          "layer": "back",
-          "mode": "worldTrail",
-          "widthH": 1.18,
-          "offsetH": [
-            -0.3,
-            0.01
-          ],
-          "pivot": [
-            0.9,
-            0.5
-          ],
-          "startMs": 0,
-          "durationMs": 2200,
-          "mirrorWithFacing": true,
-          "keyframes": [
-            {
-              "t": 0,
-              "scale": 1,
-              "opacity": 0.31,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 0.35,
-              "scale": 1.06,
-              "opacity": 0.1922,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 1,
-              "scale": 1.2,
-              "opacity": 0,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            }
-          ],
-          "emitIntervalMs": 136,
-          "lifetimeMs": 820,
-          "maxInstances": 6,
-          "minSpeedHPerSecond": 0.1
-        },
-        {
-          "texture": "ice-stars",
-          "layer": "front",
-          "mode": "worldTrail",
-          "widthH": 0.34,
-          "offsetH": [
-            -0.55,
-            0.015
-          ],
-          "pivot": [
-            0.8,
-            0.5
-          ],
-          "startMs": 0,
-          "durationMs": 2200,
-          "mirrorWithFacing": true,
-          "keyframes": [
-            {
-              "t": 0,
-              "scale": 1,
-              "opacity": 0.43,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 0.35,
-              "scale": 1.06,
-              "opacity": 0.2666,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 1,
-              "scale": 1.2,
-              "opacity": 0,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            }
-          ],
-          "emitIntervalMs": 180,
-          "lifetimeMs": 720,
-          "maxInstances": 4,
-          "minSpeedHPerSecond": 0.1
-        },
-        {
-          "texture": "gold-glint",
-          "layer": "front",
-          "mode": "attached",
-          "widthH": 0.18,
-          "offsetH": [
-            0.32,
-            -0.015
-          ],
-          "pivot": [
-            0.5,
-            0.5
-          ],
-          "startMs": 0,
-          "durationMs": 2200,
-          "mirrorWithFacing": true,
-          "keyframes": [
-            {
-              "t": 0,
-              "scale": 0.94,
-              "opacity": 0,
-              "rotateDeg": -20,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 0.18,
-              "scale": 1,
-              "opacity": 0.64,
-              "rotateDeg": -12.0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 0.5,
-              "scale": 1.04,
-              "opacity": 0.64,
-              "rotateDeg": 0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 0.85,
-              "scale": 1,
-              "opacity": 0.64,
-              "rotateDeg": 12.0,
-              "offsetH": [
-                0,
-                0
-              ]
-            },
-            {
-              "t": 1,
-              "scale": 0.95,
-              "opacity": 0,
-              "rotateDeg": 20,
-              "offsetH": [
-                0,
-                0
-              ]
-            }
-          ]
-        }
-      ]
+      "renderer": "flightRibbonV2",
+      "layers": []
     },
     "Sit": {
       "title": "Ngồi nghỉ",

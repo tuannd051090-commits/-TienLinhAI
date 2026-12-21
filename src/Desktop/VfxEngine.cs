@@ -69,17 +69,16 @@ internal sealed class VfxEngine
         Vector delta=sample.Foot-last.Foot;
         double dt=now-lastTime;
         if(pose==Pose.Fly&&!reduced&&options.Trail&&density>0){
-            Ribbon.Track(now,sample);
-            Ribbon.Paint(back,now,light*density,q.MaxTrailInstances);
+            Ribbon.Track(now,sample,pack.Flight);
+            Ribbon.Paint(pack,back,now,light*density,q.MaxTrailInstances);
         }else if(pose is (Pose.Fall or Pose.Landing)&&now<ribbonEnd&&!reduced&&options.Trail){
-            Ribbon.Paint(back,now,light*density*Route.Ease(Math.Clamp((ribbonEnd-now)/350,0,1)),q.MaxTrailInstances);
+            Ribbon.Paint(pack,back,now,light*density*Route.Ease(Math.Clamp((ribbonEnd-now)/350,0,1)),q.MaxTrailInstances);
         }else if(Ribbon.Count>0)Ribbon.Clear();
         int attached=0;
         foreach(var layer in profile.Layers){
             double phase=(t-layer.StartMs)/layer.DurationMs;
             if(phase<0||phase>=1)continue;
             if(layer.Mode=="worldTrail"){
-                if(pose==Pose.Fly&&layer.Texture is "sword-ribbon" or "sword-comet")continue;
                 if(reduced||!options.Trail&&pose==Pose.Fly||Count>=limit||dt<=0||dt>400||delta.Length<.5||
                    delta.Length*1000<layer.MinSpeedHPerSecond*sample.Height*dt||
                    emitted.TryGetValue(layer,out var birth)&&now-birth<layer.EmitIntervalMs/density)continue;
@@ -88,13 +87,6 @@ internal sealed class VfxEngine
                 if(n>=layer.MaxInstances)continue;
                 double angle=Math.Atan2(delta.Y,Math.Abs(delta.X))*180/Math.PI;
                 var source=sample with {Angle=angle};
-                if(pose==Pose.Fly&&Ribbon.Count>0){
-                    // Cancel the horizontal offset from the original profile. Anchor
-                    // the particle at a recorded point, even on steep ascents.
-                    var point=Ribbon.Behind(.24*sample.Height);
-                    var offset=new Vector(layer.OffsetH[0]*sample.Direction,layer.OffsetH[1])*sample.Height;
-                    source=source with {Foot=point-offset};
-                }
                 pool[Count++]=new(layer,source,now,double.PositiveInfinity);
                 emitted[layer]=now;
                 continue;

@@ -6,5 +6,5 @@
 <ProjectReference Include="../Core/Core.csproj"/>
 <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0"/>
 <EmbeddedResource Include="../../assets/characters/thanh-y/manifest.json" LogicalName="manifest.json"/>
-<Content Include="../../assets/characters/thanh-y/**/*" Exclude="../../assets/characters/thanh-y/**/.gitkeep" Link="assets/characters/thanh-y/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+<Content Include="../../assets/characters/thanh-y/**/*" Exclude="../../assets/characters/thanh-y/**/.gitkeep;../../assets/characters/thanh-y/vfx/textures/sword-comet.png;../../assets/characters/thanh-y/vfx/textures/sword-ribbon.png" Link="assets/characters/thanh-y/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
 </ItemGroup></Project>

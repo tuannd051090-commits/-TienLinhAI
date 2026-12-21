@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "renderer": "flightRibbonV2",
+  "units": "H = rendered full sprite height; time in milliseconds",
+  "swordTailOffsetH": [-0.34, 0.008],
+  "velocityFilterMs": 75,
+  "minSpeedHps": 0.09,
+  "cruiseSpeedHps": 0.75,
+  "boostStartHps": 1.65,
+  "boostFullHps": 2.8,
+  "boostMinAccelerationHps2": 0.8,
+  "boostCooldownMs": 750,
+  "trail": {
+    "lifetimeMs": 760,
+    "maxLengthH": 2.8,
+    "sampleDistanceH": 0.045,
+    "maxPoints": 112,
+    "coreWidthH": [0.009, 0.016],
+    "glowWidthH": [0.027, 0.065],
+    "filamentOffsetH": [0.013, 0.042]
+  },
+  "ring": {"texture": "flight-shock-ring", "lifetimeMs": 480, "heightH": [0.16, 0.49], "maxOpacity": 0.78},
+  "speedlines": {"texture": "flight-speedlines", "widthH": [0.65, 1.3], "maxOpacity": 0.48},
+  "core": {"texture": "flight-core", "widthH": [0.42, 0.73], "maxOpacity": 0.82},
+  "sparks": {"texture": "flight-sparks", "lifetimeMs": 520, "widthH": 0.48, "emitIntervalMs": 180, "maxInstances": 3, "maxOpacity": 0.55},
+  "recommendedMotion": {"cruiseHps": 0.75, "boostHps": 2.8, "easeInMs": 420, "easeOutMs": 650, "note": "Recommendations only; existing motion controller controls actual travel."},
+  "reducedMotion": {"trailLifetimeMs": 310, "maxLengthH": 0.8, "ring": false, "speedlines": false, "sparks": false},
+  "stopFadeMs": 350,
+  "stateExitFadeMs": 250,
+  "palette": {"glow": "#8984ff", "edge": "#5fb7e7", "core": "#effcff", "accent": "#ffdc95"}
+}
