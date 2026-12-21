@@ -27,21 +27,20 @@ internal sealed class VfxOverlay:Window
         Width=Height=1;Content=canvas;
         SourceInitialized+=(_,_)=>Native.Style(Handle=new WindowInteropHelper(this).Handle,true);
     }
-    internal void Paint(DrawingGroup scene,nint pet,bool above,bool top,bool casting){
+    internal void Paint(DrawingGroup scene,nint pet,bool above,bool top,Rect viewport){
         var bounds=scene.Bounds;
         if(bounds.IsEmpty||bounds.Width>8192||bounds.Height>8192){if(IsVisible)Hide();return;}
+        bool casting=!viewport.IsEmpty;
+        if(casting)bounds.Union(viewport);
         if(Topmost!=top)Topmost=top;
         if(!IsVisible)Show();
         var prev=above?Native.GetWindow(pet,3):pet;
         bool ordered=above?prev==Handle:Native.GetWindow(Handle,3)==pet;
         int x=(int)Math.Floor(bounds.Left)-3,y=(int)Math.Floor(bounds.Top)-3;
         int w=((int)Math.Ceiling(bounds.Width)+70)/64*64,h=((int)Math.Ceiling(bounds.Height)+70)/64*64;
-        // Leave room for the expanding spell to avoid reallocating the layered
-        // window for each small change in the transformed image bounds.
-        if(casting){w+=96;h+=96;}
         // Keep the current surface while the entire drawing still fits.
         var existing=Native.Bounds(Handle);
-        if(ordered&&(casting||existing.Width<=w+128&&existing.Height<=h+128)&&
+        if(ordered&&existing.Width<=w+128&&existing.Height<=h+128&&
            existing.Left<=bounds.Left-1&&existing.Right>=bounds.Right+1&&
            existing.Top<=bounds.Top-1&&existing.Bottom>=bounds.Bottom+1){
             x=existing.X;y=existing.Y;
@@ -80,8 +79,16 @@ public partial class Pet
             stage.Goal==0?1:(p.Total-start)/(stage.Goal-start),p.Quiet||p.Effects.AutoReduce&&immersive,
             replayingRealm?replayRealm:stage.Index);
         fxDue=now+wait;
-        (below??=new()).Paint(fx.Back,handle,false,Topmost,pose==Pose.Magic);
-        (above??=new()).Paint(fx.Front,handle,true,Topmost,pose==Pose.Magic);
+        // Keep the HWND origins fixed across both waves. Moving a layered window
+        // before WPF repaints its contents can displace the previous frame.
+        var rear=Rect.Empty;
+        var front=Rect.Empty;
+        if(pose==Pose.Magic){
+            rear=new Rect(foot.X-2*H,foot.Y-2.4*H,4*H,4*H);
+            front=new Rect(foot.X-1.6*H,foot.Y-1.2*H,3.2*H,2.3*H);
+        }
+        (below??=new()).Paint(fx.Back,handle,false,Topmost,rear);
+        (above??=new()).Paint(fx.Front,handle,true,Topmost,front);
         return wait;
     }
 }
