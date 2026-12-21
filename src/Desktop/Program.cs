@@ -342,7 +342,7 @@ public partial class Pet:Window
                     if(swordTrip&&arrival==Pose.Fly)arrival=Pose.Idle;
                     settling=(swordTrip||landOnIcon)&&arrival!=Pose.Landing;
                     pose=settling?Pose.Landing:arrival;
-                    next=now+(settling?(arrival==Pose.Sit?140:240):arrival==Pose.Landing?800:5000);
+                    next=now+(settling?(swordTrip?350:arrival==Pose.Sit?140:240):arrival==Pose.Landing?800:5000);
                     swordTrip=false;duration=0;
 #if NET10_0_OR_GREATER
                     fxDue=0;

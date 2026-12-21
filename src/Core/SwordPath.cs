@@ -4,7 +4,7 @@ namespace TienLinh;
 // speed and acceleration continuous through the cruise boundaries.
 public static class SwordPath
 {
-    public const double Mount=.26,Dismount=.17;
+    public const double Mount=.26,Dismount=.25;
     public static double Duration(double distance,double height)=>
         Math.Clamp(.64+distance/(2.35*height),.96,6.5);
 
@@ -19,7 +19,7 @@ public static class SwordPath
         double area=duration-ramp;
         double progress=t<ramp?Ramp(t,ramp)/area:
             duration-t<ramp?1-Ramp(duration-t,ramp)/area:(t-.5*ramp)/area;
-        double lift=Route.Flight(Math.Min(1,t/.43))*Route.Flight(Math.Min(1,(duration-t)/.4));
+        double lift=Route.Flight(Math.Min(1,t/.49))*Route.Flight(Math.Min(1,(duration-t)/.53));
         return (progress,lift);
     }
 }

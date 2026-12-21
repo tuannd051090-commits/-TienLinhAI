@@ -45,11 +45,12 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     }
 #if NET10_0_OR_GREATER
     readonly Image outgoing=new(){Stretch=Stretch.Fill,Opacity=0,IsHitTestVisible=false};
-    void BlendFlight(Pose from,Pose to,bool castFrame=false){
-        bool blend=castFrame||(from,to) is (Pose.Walk or Pose.Run,Pose.Jump or Pose.Landing) or
+    bool swordLanding;
+    void BlendFlight(Pose from,Pose to,bool castFrame=false,bool enabled=true){
+        bool blend=(swordLanding&&from==Pose.Landing&&to is Pose.Landing or Pose.Idle or Pose.Sit or Pose.Happy)||castFrame||(from,to) is (Pose.Walk or Pose.Run,Pose.Jump or Pose.Landing) or
             (Pose.Idle or Pose.Sit,Pose.Walk or Pose.Run or Pose.Jump) or
             (Pose.Walk,Pose.Run) or (Pose.Run,Pose.Walk) or (Pose.Jump,Pose.Fly) or (Pose.Fly,Pose.Fall) or (Pose.Fall,Pose.Landing);
-        if(!blend||image.Source==null){
+        if(!enabled||!blend||image.Source==null){
             outgoing.BeginAnimation(OpacityProperty,null);image.BeginAnimation(OpacityProperty,null);
             outgoing.Source=null;return;
         }
@@ -68,7 +69,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
             image.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,fade));
             return;
         }
-        var span=new Duration(TimeSpan.FromMilliseconds(to==Pose.Landing?55:85));
+        var span=new Duration(TimeSpan.FromMilliseconds(to is Pose.Fly or Pose.Fall?145:swordLanding?90:to==Pose.Landing?55:85));
         outgoing.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(1,0,span));
         image.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,span));
     }
@@ -100,15 +101,21 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
         if(Assets.Shared.Pack is SpritePack pack){
             bool restart=active==null||current!=pose||!ReferenceEquals(owner,pack)||outfit!=(dress,sword);
             if(restart){
-                if(current!=pose)BlendFlight(current,live&&!silent&&lookLeft==lastFacing?pose:Pose.Idle);
+                if(current!=pose){
+                    BlendFlight(current,pose,enabled:live&&!silent&&lookLeft==lastFacing);
+                    swordLanding=current==Pose.Fall&&pose==Pose.Landing&&live&&!silent;
+                }
                 active=pack.Resolve(pose,dress,sword);owner=pack;outfit=(dress,sword);start=seconds;
-                playback.Reset(seconds,active.Fps);
+                playback.Reset(seconds,swordLanding?10:active.Fps);
             }
             current=pose;
             if(active==null)return;
-            FrameIndex=live&&pose!=Pose.Magic?playback.Advance(seconds,active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
+            // Keep the sword and the rider aligned while the route and trail move independently.
+            FrameIndex=live&&pose is Pose.Fly or Pose.Fall?0:
+                live&&pose!=Pose.Magic?playback.Advance(seconds,swordLanding?10:active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
             var f=active.Frames[FrameIndex];
             if(!ReferenceEquals(image.Source,f.Image)){
+                if(!restart&&swordLanding)BlendFlight(pose,pose);
                 if(live&&!restart&&pose==Pose.Magic&&!silent)BlendFlight(pose,pose,true);
                 image.Width=f.Width;image.Height=f.Height;
                 Canvas.SetLeft(image,360-f.AnchorX);Canvas.SetTop(image,736-f.AnchorY);
