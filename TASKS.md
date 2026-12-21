@@ -459,7 +459,7 @@ P0 | TASK-204 | TESTING | FlightRibbon.cs, VfxEngine.cs, Route.cs, Program.cs, M
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-205 | TESTING | CharacterRenderer.cs, VfxEngine.cs, FlightRibbon.cs, animations.json | Release đạt | 47/47, EXE và Preview đạt, 2 chu kỳ tay, 27,33–27,48 cập nhật/s, giảm alpha vệt kiếm 18% | 59eaef1 | P95 62–63 ms, còn chậm khi tải cao
+P0 | TASK-205 | TESTING | VfxOverlay.cs, effects.json, SealTests.cs | Release đạt | 50/50, EXE đạt, 549 mẫu hai hướng giữ tâm pháp trận và gốc cửa sổ ổn định | 37cbad1 | Chưa đo nhiều màn hình DPI khác nhau
 
 - [ ] Kiếm khí.
 - [ ] Băng liên thuật.
