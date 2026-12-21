@@ -189,7 +189,7 @@ public partial class Pet:Window
     }
     void Move(Pose state,double a,double b,Pose end){
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
-        if(state==Pose.Fly){
+        if(state is Pose.Fly or Pose.Jump){
             frame=Environment.TickCount64;
 #if NET10_0_OR_GREATER
             fxDue=0;
@@ -304,11 +304,16 @@ public partial class Pet:Window
                 y=originY+(ty-originY)*(pose==Pose.Fall?f*f:u)-(pose==Pose.Jump?Route.Arc(f,Math.Min(originY,ty)-work.Top):0);
                 Place();
                 if(f>=1){
-                    duration=0;pose=arrival;
-                    next=now+(arrival==Pose.Landing?800:5000);
+                    bool landOnIcon=pose==Pose.Jump&&arrival==Pose.Sit;
+                    duration=0;
+                    pose=landOnIcon?Pose.Landing:arrival;
+                    next=now+(landOnIcon?125:arrival==Pose.Landing?800:5000);
                 }
             }else if(now>=next){
-                AfterPose(now,Native.Inactive());
+                if(pose==Pose.Landing&&target!=null&&arrival==Pose.Sit){
+                    // Keep the icon attachment while settling into the seated pose.
+                    pose=Pose.Sit;next=now+5000;
+                }else AfterPose(now,Native.Inactive());
             }
         }
         long renderTime=Environment.TickCount64;
