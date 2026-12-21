@@ -11,12 +11,12 @@
   "202": "TESTING | Progress.cs, realms.json | Release đạt | xUnit đạt | 1e0987f | cần kiểm thử phiên dài",
   "203": "TESTING | Program.cs, WindowCheck.cs | Release đạt | Vượt mốc thử, lưu một lần, Happy sau 5 giây | 6a525b0 | Chưa kiểm tra chuyển toàn màn hình giữa hiệu ứng",
   "204": "IN_PROGRESS | Profile.cs, Fairy.xaml.cs | Release đạt | Đọc lại trang bị sau đột phá | a53569f | Bốn màu và họa tiết, chưa nhập gói",
-  "205": "TESTING | FlightRibbon.cs, Route.cs, docs/FlightRibbon.md | Release x64 đạt | 32/32, bay hai hướng, về hai tư thế tĩnh và kiểm tra EXE | 16fcdf6 | Dựng lại do thiếu V2 gốc, CheckEffects lỗi lần đầu rồi đạt khi chạy lại",
-  "206": "IN_PROGRESS | VfxEngine.cs, effects.json | Release đạt | Magic 3 giây, sóng gần 3H | 6a525b0 | Chưa có kho phép độc lập",
+  "205": "TESTING | FlightRibbon.cs, Program.cs, VfxEngine.cs | Release x64 đạt | Fly 29,49–30,03 cập nhật/s, 2 tư thế ổn định | e96cdab | Chưa kiểm tra nhiều màn hình vật lý",
+  "206": "TESTING | VfxOverlay.cs, VfxCheck.cs, scripts/SmoothCheck | Release x64 đạt | Magic 29,49–29,87 cập nhật/s, tải chậm đạt, 3/3 EXE | e96cdab | Chưa có kho phép độc lập",
   "207": "TESTING | Profile.cs | Release đạt | Mở hồ sơ khi vượt mốc | a53569f | Cần kiểm tra bố cục DPI cao",
   "208": "IN_PROGRESS | Store.cs | Release đạt | xUnit đạt | 1e0987f | chưa có giao diện khôi phục",
   "000": "DONE | CHANGELOG.md | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —",
   "001": "DONE | src, tests | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —",
   "002": "DONE | docs, *.md | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —",
-  "703": "TESTING | scripts/Perf, docs/VFX-V1.md | Release đạt | Đo CPU, RAM và bước khung WPF | 6a525b0 | Cần thử dài hạn và GPU"
+  "703": "TESTING | docs/FlightRibbon-Smooth.md, scripts/SmoothCheck | Release x64 đạt | 34/34, 3 EXE và 2 Preview đạt | e96cdab | Cần thử dài hạn và GPU"
 }

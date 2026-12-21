@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | TESTING | FlightRibbon.cs, Route.cs, docs/FlightRibbon.md | Release x64 đạt | 32/32, bay hai hướng, về hai tư thế tĩnh và kiểm tra EXE | 16fcdf6 | Dựng lại do thiếu V2 gốc, CheckEffects lỗi lần đầu rồi đạt khi chạy lại
+P0 | TASK-204 | TESTING | FlightRibbon.cs, Program.cs, VfxEngine.cs | Release x64 đạt | Fly 29,49–30,03 cập nhật/s, 2 tư thế ổn định | e96cdab | Chưa kiểm tra nhiều màn hình vật lý
 
 - [x] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
@@ -459,7 +459,7 @@ P0 | TASK-204 | TESTING | FlightRibbon.cs, Route.cs, docs/FlightRibbon.md | Rele
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-205 | IN_PROGRESS | VfxEngine.cs, effects.json | Release đạt | Magic 3 giây, sóng gần 3H | 6a525b0 | Chưa có kho phép độc lập
+P0 | TASK-205 | TESTING | VfxOverlay.cs, VfxCheck.cs, scripts/SmoothCheck | Release x64 đạt | Magic 29,49–29,87 cập nhật/s, tải chậm đạt, 3/3 EXE | e96cdab | Chưa có kho phép độc lập
 
 - [ ] Kiếm khí.
 - [ ] Băng liên thuật.
@@ -1242,7 +1242,7 @@ P1 | TASK-701 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P1 | TASK-702 | TESTING | scripts/Perf, docs/VFX-V1.md | Release đạt | Đo CPU, RAM và bước khung WPF | 6a525b0 | Cần thử dài hạn và GPU
+P1 | TASK-702 | TESTING | docs/FlightRibbon-Smooth.md, scripts/SmoothCheck | Release x64 đạt | 34/34, 3 EXE và 2 Preview đạt | e96cdab | Cần thử dài hạn và GPU
 
 Mục tiêu thiết kế:
 
