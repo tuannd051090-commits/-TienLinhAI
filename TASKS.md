@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử 
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | TESTING | VfxEngine.cs, animations.json, effects.json, docs/StaticPose.md | Release x64 đạt | 30/30, smoke, Meditation và Sleep tĩnh qua 2 vòng mỗi trạng thái | c76d1e9 | Chưa thử toàn màn hình và DPI hỗn hợp
+P0 | TASK-102 | TESTING | animations.json, Program.cs, JumpPoseTests.cs | Release x64 đạt | 35/35, EXE và Preview đạt, duỗi chân sau 163 ms và chùng gối 135 ms khi đáp lên icon, giữ Static Pose | a6e6a33 | Thời gian có thể thay đổi theo tải máy, chưa thử DPI hỗn hợp
 
 Triển khai các trạng thái:
 
