@@ -459,7 +459,7 @@ P0 | TASK-204 | TESTING | FlightRibbon.cs, VfxEngine.cs, Route.cs, Program.cs, M
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-205 | TESTING | VfxEngine.cs | Release đạt | Sao xoay bổ sung ở Trung bình và Cao, hai đợt phép 6,025 giây | d09252d | Chưa thử nhiều màn hình
+P0 | TASK-205 | TESTING | CharacterRenderer.cs, VfxEngine.cs, FlightRibbon.cs, animations.json | Release đạt | 47/47, EXE và Preview đạt, 2 chu kỳ tay, 27,33–27,48 cập nhật/s, giảm alpha vệt kiếm 18% | 59eaef1 | P95 62–63 ms, còn chậm khi tải cao
 
 - [ ] Kiếm khí.
 - [ ] Băng liên thuật.

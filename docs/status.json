@@ -12,7 +12,7 @@
   "203": "TESTING | Program.cs, WindowCheck.cs | Release đạt | Vượt mốc thử, lưu một lần, Happy sau 5 giây | 6a525b0 | Chưa kiểm tra chuyển toàn màn hình giữa hiệu ứng",
   "204": "IN_PROGRESS | Profile.cs, Fairy.xaml.cs | Release đạt | Đọc lại trang bị sau đột phá | a53569f | Bốn màu và họa tiết, chưa nhập gói",
   "205": "TESTING | FlightRibbon.cs, VfxEngine.cs, Route.cs, Program.cs, MotionTests.cs | Release đạt | 47/47, 4 hướng chéo, WPF đi chạy và 2 chuyến chéo, EXE và Preview đạt | d09252d | Chưa đo khung vật lý khi tải cao",
-  "206": "TESTING | VfxEngine.cs | Release đạt | Sao xoay bổ sung ở Trung bình và Cao, hai đợt phép 6,025 giây | d09252d | Chưa thử nhiều màn hình",
+  "206": "TESTING | CharacterRenderer.cs, VfxEngine.cs, FlightRibbon.cs, animations.json | Release đạt | 47/47, EXE và Preview đạt, 2 chu kỳ tay, 27,33–27,48 cập nhật/s, giảm alpha vệt kiếm 18% | 59eaef1 | P95 62–63 ms, còn chậm khi tải cao",
   "207": "TESTING | Profile.cs | Release đạt | Mở hồ sơ khi vượt mốc | a53569f | Cần kiểm tra bố cục DPI cao",
   "208": "IN_PROGRESS | Store.cs | Release đạt | xUnit đạt | 1e0987f | chưa có giao diện khôi phục",
   "000": "DONE | CHANGELOG.md | Release đạt | 4 xUnit + smoke đạt | 1e0987f | —",
