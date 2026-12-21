@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | TESTING | SwordPath.cs, CharacterRenderer.cs, Program.cs | Release x64 đạt | 52/52, Windows bay chéo 2 lượt đúng điểm đáp, nhảy ngắn, Magic, StaticPose khớp gói | fd34138 | Chưa đo khung vật lý khi tải cao
+P0 | TASK-204 | TESTING | FlightRibbon.cs, SwordPath.cs, flight-vfx.json, CharacterRenderer.cs | Release x64 đạt | 52/52, hai lượt cuối 4 chuyến chéo có xung, duỗi chân và đáp đúng, 22 cấu hình VFX giữ nguyên | 4f54161 | Một lần kiểm tra điểm đáp không đạt khi đóng gói, chưa xác định nguyên nhân
 
 - [x] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
