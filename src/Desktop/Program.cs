@@ -183,7 +183,7 @@ public partial class Pet:Window
         SetWindowPos(handle,0,(int)x,(int)y,0,0,21);
     }
     void Select(Pose state,double seconds=5){
-        replayingFoundation=false;
+        replayRealm=0;
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
 #if NET10_0_OR_GREATER
         if(pose==state&&state==Pose.Magic)StopEffects();
@@ -193,7 +193,7 @@ public partial class Pet:Window
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
     }
     void Move(Pose state,double a,double b,Pose end){
-        replayingFoundation=false;
+        replayRealm=0;
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         double distance=Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2));
         settling=false;
@@ -215,7 +215,8 @@ public partial class Pet:Window
         pose=state;
     }
     readonly Routine routine=new();
-    bool replayingFoundation;
+    int replayRealm;
+    bool replayingRealm=>replayRealm>0;
     Pose? reward;
     long activeSince;
     bool notifyError;
@@ -282,7 +283,7 @@ public partial class Pet:Window
                 !IsVisible||!Native.Bounds(handle).IntersectsWith(screen.Bounds)?"Ngoài màn hình":
                 Native.Covered(handle,Native.Bounds(handle))?"Bị che":"Đang tích lũy";
             var before=Stage.At(p.Total);
-            bool up=p.Tick(now,!replayingFoundation&&reason=="Đang tích lũy",DateTime.Now);
+            bool up=p.Tick(now,!replayingRealm&&reason=="Đang tích lũy",DateTime.Now);
             if(up||before.Level!=Stage.At(p.Total).Level){
                 if(up||reward==null)reward=up?Pose.Breakthrough:Pose.Celebration;
                 
@@ -292,13 +293,13 @@ public partial class Pet:Window
             if(old!=reason||now>=save)Save();
             if(!drag && work!=screen.WorkingArea)Place();
             if(now>=scan&&!reading&&reason=="Đang tích lũy"&&!paused&&!p.Quiet){scan=now+(target==null?16000:2000);ReadIcons();}
-            UpdateFoundationMenu();
+            UpdateRealmMenu();
             RefreshProfile();
         }
         var dt=Math.Clamp((now-frame)/1000d,0,.1);frame=now;
         bool rest=!IsVisible||dark||locked||asleep;
         if(reason!="Đang tích lũy" && pose is (Pose.Breakthrough or Pose.Celebration)){
-            if(!replayingFoundation)reward=pose;
+            if(!replayingRealm)reward=pose;
             Select(Pose.Idle,2);
         }
         if(rest){timer.Interval=TimeSpan.FromMilliseconds(500);return;}
@@ -308,7 +309,7 @@ public partial class Pet:Window
             notifyError=false;Select(Pose.Error,2);
         }
         if(pose==Pose.Breakthrough&&now>=next){
-            if(!replayingFoundation&&!p.Quiet&&!Testing)tray.ShowBalloonTip(4000,"Đột phá thành công",Stage.At(p.Total).ToString(),Forms.ToolTipIcon.Info);
+            if(!replayingRealm&&!p.Quiet&&!Testing)tray.ShowBalloonTip(4000,"Đột phá thành công",Stage.At(p.Total).ToString(),Forms.ToolTipIcon.Info);
             Select(Pose.Happy,2.4);
         }
         if(paused&&pose==Pose.Magic&&now>=next)Select(Pose.Happy,2);

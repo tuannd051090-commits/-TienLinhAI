@@ -77,7 +77,8 @@ public partial class Pet
         double start=Stage.All[stage.Index].Hours*3600000d;
         var foot=pose==Pose.Fly?new Point(x+W/2,y+H*736/840):new Point((int)x+W/2,(int)y+H*736/840);
         double wait=fx.Update(VfxPack.Shared,pose,now,new(foot,H,flip?-1:1),p.Effects,
-            stage.Goal==0?1:(p.Total-start)/(stage.Goal-start),p.Quiet||p.Effects.AutoReduce&&immersive);
+            stage.Goal==0?1:(p.Total-start)/(stage.Goal-start),p.Quiet||p.Effects.AutoReduce&&immersive,
+            replayingRealm?replayRealm:stage.Index);
         fxDue=now+wait;
         (below??=new()).Paint(fx.Back,handle,false,Topmost,pose==Pose.Magic);
         (above??=new()).Paint(fx.Front,handle,true,Topmost,pose==Pose.Magic);

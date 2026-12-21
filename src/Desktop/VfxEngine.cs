@@ -24,7 +24,7 @@ internal sealed class VfxEngine
         Count=0;previous=null;loaded=null;emitted.Clear();
         Back.Children.Clear();Front.Children.Clear();
     }
-    public double Update(VfxPack? pack,Pose pose,double now,Sample sample,VfxOptions options,double progress=0,bool quiet=false){
+    public double Update(VfxPack? pack,Pose pose,double now,Sample sample,VfxOptions options,double progress=0,bool quiet=false,int realm=1){
         if(pack==null||!options.Enabled||options.Brightness<=0){
             if(previous!=null)Clear();
             return 500;
@@ -133,6 +133,8 @@ internal sealed class VfxEngine
                 }
             }
         }
+        if(pose==Pose.Breakthrough&&realm>1&&t<profile.CycleMs)
+            RealmEffects.Paint(back,pack,realm,sample,t/profile.CycleMs,light,density,reduced,options.Lightning);
         lastTime=now;last=sample;
         return interval;
 

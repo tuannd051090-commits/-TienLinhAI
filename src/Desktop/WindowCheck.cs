@@ -32,7 +32,7 @@ public partial class Pet
         if(perch!=0)throw new InvalidOperationException("Detach");
     }
     async Task CheckRewards(){
-        if(foundationEffect.Available)throw new InvalidOperationException("Early unlock");
+        if(realmItems[0].Available)throw new InvalidOperationException("Early unlock");
         Select(Pose.Meditation,9);
         long extra=Stage.All[1].Hours*3600000L-450-p.Total;
         p.Total+=extra;
@@ -52,15 +52,33 @@ public partial class Pet
         if(db.Load().Dress!=1)throw new InvalidOperationException("Wardrobe");
         await Task.Delay(4650);
         if(pose!=Pose.Happy||db.Load().History.Count!=1)throw new InvalidOperationException("After breakthrough");
-        UpdateFoundationMenu();
-        if(!foundationEffect.Available||!foundationEffect.Enabled)throw new InvalidOperationException("Missing replay");
+        UpdateRealmMenu();
+        if(!realmItems[0].Available||!realmItems[0].Enabled)throw new InvalidOperationException("Missing replay");
+        if(realmItems.Skip(1).Any(i=>i.Available))throw new InvalidOperationException("Early higher realm");
         long beforeReplay=p.Total;
-        foundationEffect.PerformClick();
-        if(!replayingFoundation||pose!=Pose.Breakthrough)throw new InvalidOperationException("Replay start");
+        realmItems[0].PerformClick();
+        if(!replayingRealm||pose!=Pose.Breakthrough)throw new InvalidOperationException("Replay start");
         await Task.Delay(4800);
         if(p.Total!=beforeReplay||p.History.Count!=1)throw new InvalidOperationException("Replay credit");
         await Task.Delay(650);
-        if(replayingFoundation||pose!=Pose.Happy||reward!=null||db.Load().History.Count!=1)
+        if(replayingRealm||pose!=Pose.Happy||reward!=null||db.Load().History.Count!=1)
             throw new InvalidOperationException("Replay end");
+        // --smoke only. Test all menu thresholds and callbacks with the temporary checkpoint.
+        for(int index=2;index<Stage.All.Length;index++){
+            long total=Stage.All[index].Hours*3600000L;
+            p.Days["test"]+=total-p.Total;
+            p.Total=total;
+            Save();
+            UpdateRealmMenu();
+            if(realmItems.Count(item=>item.Available)!=index||Stage.At(db.Load().Total).Index!=index)
+                throw new InvalidOperationException("Realm unlock "+index);
+            realmItems[index-1].PerformClick();
+            if(replayRealm!=index||pose!=Pose.Breakthrough)throw new InvalidOperationException("Realm replay "+index);
+            Select(Pose.Idle,5);
+        }
+        UpdateRealmMenu();
+        realmItems[0].PerformClick();
+        if(replayRealm!=1||p.History.Count!=1)throw new InvalidOperationException("Old replay");
+        Select(Pose.Idle,5);
     }
 }

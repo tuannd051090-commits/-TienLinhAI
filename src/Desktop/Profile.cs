@@ -109,13 +109,21 @@ public partial class Pet
         viewer.Show();
     }
 #endif
-    readonly Forms.ToolStripMenuItem foundationEffect=new("Hiệu ứng đột phá Trúc Cơ");
-    bool FoundationUnlocked=>Stage.At(p.Total).Index>=1;
-    bool CanReplay=>FoundationUnlocked&&IsVisible&&!hidden&&!full&&!locked&&!asleep&&!dark&&
+    readonly List<Forms.ToolStripMenuItem> realmItems=new();
+    bool CanReplay=>IsVisible&&!hidden&&!full&&!locked&&!asleep&&!dark&&
         !drag&&!PreviewActive()&&reward==null&&pose is not (Pose.Breakthrough or Pose.Celebration);
-    void UpdateFoundationMenu(){
-        foundationEffect.Available=FoundationUnlocked;
-        foundationEffect.Enabled=CanReplay;
+    void UpdateRealmMenu(){
+        int unlocked=Stage.At(p.Total).Index;
+        bool enabled=unlocked>0&&CanReplay;
+        for(int i=0;i<realmItems.Count;i++){
+            realmItems[i].Available=i<unlocked;
+            realmItems[i].Enabled=i<unlocked&&enabled;
+        }
+    }
+    void ReplayRealm(int index){
+        if(index<1||index>Stage.At(p.Total).Index||!CanReplay)return;
+        Select(Pose.Breakthrough,5);
+        replayRealm=index;
     }
     void SetupTray(){
         var menu=new Forms.ContextMenuStrip();
@@ -139,14 +147,14 @@ public partial class Pet
         Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Top+work.Height*.35,Pose.Fly));
         Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
         Add("Thi triển pháp thuật",()=>Select(Pose.Magic,CastSeconds));
-        menu.Items.Add(foundationEffect);
-        foundationEffect.Click+=(_,_)=>{
-            if(!CanReplay)return;
-            Select(Pose.Breakthrough,5);
-            replayingFoundation=true;
-        };
-        menu.Opening+=(_,_)=>UpdateFoundationMenu();
-        UpdateFoundationMenu();
+        foreach(int index in Enumerable.Range(1,Stage.All.Length-1)){
+            var item=new Forms.ToolStripMenuItem("Hiệu ứng đột phá "+Stage.All[index].Name);
+            item.Click+=(_,_)=>ReplayRealm(index);
+            realmItems.Add(item);
+            menu.Items.Add(item);
+        }
+        menu.Opening+=(_,_)=>UpdateRealmMenu();
+        UpdateRealmMenu();
         menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",Close);
         tray.Icon=System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
