@@ -32,6 +32,7 @@ public partial class Pet
         if(perch!=0)throw new InvalidOperationException("Detach");
     }
     async Task CheckRewards(){
+        if(foundationEffect.Available)throw new InvalidOperationException("Early unlock");
         Select(Pose.Meditation,9);
         long extra=Stage.All[1].Hours*3600000L-450-p.Total;
         p.Total+=extra;
@@ -51,5 +52,15 @@ public partial class Pet
         if(db.Load().Dress!=1)throw new InvalidOperationException("Wardrobe");
         await Task.Delay(4650);
         if(pose!=Pose.Happy||db.Load().History.Count!=1)throw new InvalidOperationException("After breakthrough");
+        UpdateFoundationMenu();
+        if(!foundationEffect.Available||!foundationEffect.Enabled)throw new InvalidOperationException("Missing replay");
+        long beforeReplay=p.Total;
+        foundationEffect.PerformClick();
+        if(!replayingFoundation||pose!=Pose.Breakthrough)throw new InvalidOperationException("Replay start");
+        await Task.Delay(4800);
+        if(p.Total!=beforeReplay||p.History.Count!=1)throw new InvalidOperationException("Replay credit");
+        await Task.Delay(650);
+        if(replayingFoundation||pose!=Pose.Happy||reward!=null||db.Load().History.Count!=1)
+            throw new InvalidOperationException("Replay end");
     }
 }

@@ -109,6 +109,14 @@ public partial class Pet
         viewer.Show();
     }
 #endif
+    readonly Forms.ToolStripMenuItem foundationEffect=new("Hiệu ứng đột phá Trúc Cơ");
+    bool FoundationUnlocked=>Stage.At(p.Total).Index>=1;
+    bool CanReplay=>FoundationUnlocked&&IsVisible&&!hidden&&!full&&!locked&&!asleep&&!dark&&
+        !drag&&!PreviewActive()&&reward==null&&pose is not (Pose.Breakthrough or Pose.Celebration);
+    void UpdateFoundationMenu(){
+        foundationEffect.Available=FoundationUnlocked;
+        foundationEffect.Enabled=CanReplay;
+    }
     void SetupTray(){
         var menu=new Forms.ContextMenuStrip();
         void Add(string text,Action run)=>menu.Items.Add(text,null,(_,_)=>run());
@@ -131,6 +139,14 @@ public partial class Pet
         Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Top+work.Height*.35,Pose.Fly));
         Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
         Add("Thi triển pháp thuật",()=>Select(Pose.Magic,CastSeconds));
+        menu.Items.Add(foundationEffect);
+        foundationEffect.Click+=(_,_)=>{
+            if(!CanReplay)return;
+            Select(Pose.Breakthrough,5);
+            replayingFoundation=true;
+        };
+        menu.Opening+=(_,_)=>UpdateFoundationMenu();
+        UpdateFoundationMenu();
         menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",Close);
         tray.Icon=System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
