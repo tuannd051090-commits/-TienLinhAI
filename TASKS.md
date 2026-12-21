@@ -396,7 +396,7 @@ Công việc:
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-202 | TESTING | Program.cs, WindowCheck.cs | Release đạt | Vượt mốc thử, lưu một lần, Happy sau 5 giây | 6a525b0 | Chưa kiểm tra chuyển toàn màn hình giữa hiệu ứng
+P0 | TASK-202 | TESTING | Profile.cs, Program.cs, WindowCheck.cs | Release x64 đạt | 47/47 và EXE thử ẩn ở Luyện Khí, mở khóa Trúc Cơ, phát lại 5 giây không cộng tu vi hoặc lịch sử | 76cb416 | Dùng hiệu ứng đột phá hiện có
 
 - [x] Phát hiện đủ điều kiện đột phá.
 - [ ] Tìm vị trí thích hợp.

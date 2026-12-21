@@ -9,7 +9,7 @@
   "108": "IN_PROGRESS | Profile.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | chưa chạy cùng Windows, hỏi đáp chờ giai đoạn 3",
   "201": "TESTING | Progress.cs, Program.cs, VfxCheck.cs | Release đạt | Dừng tính khi ẩn, xem thử và nhận tín hiệu preview riêng | 6a525b0 | Chưa thử khóa và ngủ thật",
   "202": "TESTING | Progress.cs, realms.json | Release đạt | xUnit đạt | 1e0987f | cần kiểm thử phiên dài",
-  "203": "TESTING | Program.cs, WindowCheck.cs | Release đạt | Vượt mốc thử, lưu một lần, Happy sau 5 giây | 6a525b0 | Chưa kiểm tra chuyển toàn màn hình giữa hiệu ứng",
+  "203": "TESTING | Profile.cs, Program.cs, WindowCheck.cs | Release x64 đạt | 47/47 và EXE thử ẩn ở Luyện Khí, mở khóa Trúc Cơ, phát lại 5 giây không cộng tu vi hoặc lịch sử | 76cb416 | Dùng hiệu ứng đột phá hiện có",
   "204": "IN_PROGRESS | Profile.cs, Fairy.xaml.cs | Release đạt | Đọc lại trang bị sau đột phá | a53569f | Bốn màu và họa tiết, chưa nhập gói",
   "205": "TESTING | FlightRibbon.cs, VfxEngine.cs, Route.cs, Program.cs, MotionTests.cs | Release đạt | 47/47, 4 hướng chéo, WPF đi chạy và 2 chuyến chéo, EXE và Preview đạt | d09252d | Chưa đo khung vật lý khi tải cao",
   "206": "TESTING | CharacterRenderer.cs, VfxEngine.cs, FlightRibbon.cs, animations.json | Release đạt | 47/47, EXE và Preview đạt, 2 chu kỳ tay, 27,33–27,48 cập nhật/s, giảm alpha vệt kiếm 18% | 59eaef1 | P95 62–63 ms, còn chậm khi tải cao",
