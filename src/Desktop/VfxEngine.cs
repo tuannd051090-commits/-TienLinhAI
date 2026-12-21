@@ -38,7 +38,9 @@ internal sealed class VfxEngine
             else if(pose!=Pose.Landing)ribbonEnd=0;
             previous=pose;started=due=now;lastTime=now;last=sample;emitted.Clear();
         }
-        if(now<due)return due-now;
+        bool followSword=pose==Pose.Fly&&!reduced&&options.Trail&&options.Density>0&&
+            (sample.Foot-last.Foot).LengthSquared>=.25&&now-lastTime>=15;
+        if(now<due&&!followSword)return due-now;
         var profile=pack.Profiles[pose.ToString()];
         double t=now-started;
         if(profile.Loop&&pose!=Pose.Magic)t%=profile.CycleMs;
@@ -85,7 +87,15 @@ internal sealed class VfxEngine
                 for(int i=0;i<Count;i++)if(pool[i].Layer==layer)n++;
                 if(n>=layer.MaxInstances)continue;
                 double angle=Math.Atan2(delta.Y,Math.Abs(delta.X))*180/Math.PI;
-                pool[Count++]=new(layer,sample with {Angle=angle},now,double.PositiveInfinity);
+                var source=sample with {Angle=angle};
+                if(pose==Pose.Fly&&Ribbon.Count>0){
+                    // Cancel the horizontal offset from the original profile. Anchor
+                    // the particle at a recorded point, even on steep ascents.
+                    var point=Ribbon.Behind(.24*sample.Height);
+                    var offset=new Vector(layer.OffsetH[0]*sample.Direction,layer.OffsetH[1])*sample.Height;
+                    source=source with {Foot=point-offset};
+                }
+                pool[Count++]=new(layer,source,now,double.PositiveInfinity);
                 emitted[layer]=now;
                 continue;
             }
@@ -98,6 +108,25 @@ internal sealed class VfxEngine
         for(int i=0;i<Count;i++){
             var p=pool[i];
             Draw(p.Layer,p.Source,(now-p.Born)/p.Layer.LifetimeMs,Math.Min(1,1-(now-p.FadeAt)/250));
+        }
+        if(pose==Pose.Magic&&!reduced&&density>0&&t<profile.CycleMs&&
+           q.MaxAttachedLayers>=6&&pack.Images.TryGetValue("gold-glint",out var glint)){
+            // Two rings of sparks outside the face, timed to the existing waves.
+            double phase=(t-(t<3000?400:3010))/2600;
+            if(phase>0&&phase<1){
+                double pulse=Math.Sin(Math.PI*phase);
+                int sparks=(int)Math.Ceiling(density*(q.MaxAttachedLayers>=8?16:9));
+                for(int i=0;i<sparks;i++){
+                    double angle=2*Math.PI*i/sparks+phase*(t<3000?2.6:-2.6);
+                    double radius=sample.Height*(.43+.63*Route.Ease(phase));
+                    double size=sample.Height*(.065+.06*Math.Pow(Math.Cos(angle*3+phase*5),2));
+                    Point center=sample.Foot+new Vector(sample.Direction*radius*Math.Cos(angle),
+                        -.36*sample.Height+.77*radius*Math.Sin(angle));
+                    back.PushOpacity(.84*light*pulse);
+                    back.DrawImage(glint,new Rect(center.X-size/2,center.Y-size/2,size,size));
+                    back.Pop();
+                }
+            }
         }
         lastTime=now;last=sample;
         return interval;

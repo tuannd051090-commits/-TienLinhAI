@@ -72,7 +72,7 @@ public partial class Pet
             if(fxDue!=0)StopEffects();
             return 500;
         }
-        if(now<fxDue)return fxDue-now;
+        if(now<fxDue&&pose!=Pose.Fly)return fxDue-now;
         var stage=Stage.At(p.Total);
         double start=Stage.All[stage.Index].Hours*3600000d;
         var foot=pose==Pose.Fly?new Point(x+W/2,y+H*736/840):new Point((int)x+W/2,(int)y+H*736/840);

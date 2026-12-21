@@ -198,7 +198,7 @@ public partial class Pet:Window
         swordTrip=state==Pose.Fly||((state is Pose.Jump or Pose.Run)&&Route.NeedsSword(distance,H));
         flightHeight=H;
         if(swordTrip)state=Pose.Jump;
-        if(state is Pose.Fly or Pose.Jump){
+        if(state is Pose.Fly or Pose.Jump or Pose.Walk or Pose.Run){
             frame=Environment.TickCount64;
 #if NET10_0_OR_GREATER
             fxDue=0;
@@ -207,7 +207,9 @@ public partial class Pet:Window
         Detach();startX=x;originY=y;tx=a;ty=b;flip=a<x;arrival=end;elapsed=0;
         duration=swordTrip?SwordPath.Duration(distance,H):state==Pose.Jump
             ?Math.Clamp(distance/H*.55,.45,.68)
-            :Math.Clamp(distance/(state==Pose.Walk?70:230),.5,7);
+            :state is Pose.Walk or Pose.Run
+                ?Math.Clamp(distance/(H*(state==Pose.Walk?.42:1.2)),.38,7)
+                :Math.Clamp(distance/230,.5,7);
         pose=state;
     }
     readonly Routine routine=new();
@@ -310,7 +312,7 @@ public partial class Pet:Window
             Follow(now);
             if(duration>0){
                 elapsed+=dt;double f=Math.Min(1,elapsed/duration);
-                var u=pose==Pose.Fly?Route.Flight(f):pose==Pose.Jump?Route.Ease(f):f;
+                var u=pose is Pose.Walk or Pose.Run?Route.Ground(f):pose==Pose.Jump?Route.Ease(f):f;
                 if(swordTrip){
                     var path=SwordPath.Sample(elapsed,duration);
                     var stage=elapsed<SwordPath.Mount?Pose.Jump:duration-elapsed<=SwordPath.Dismount?Pose.Fall:Pose.Fly;
@@ -352,7 +354,7 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
         delay=Math.Min(delay,Effects(renderTime));
 #endif
-        if((duration>0&&!paused)||drag)delay=Math.Min(delay,swordTrip&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
+        if((duration>0&&!paused)||drag)delay=Math.Min(delay,(swordTrip||pose is Pose.Walk or Pose.Run)&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
         if(perch!=0)delay=Math.Min(delay,80);
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
         delay=Math.Min(delay,check-renderTime);

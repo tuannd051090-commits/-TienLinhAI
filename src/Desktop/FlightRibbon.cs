@@ -36,6 +36,18 @@ internal sealed class FlightRibbon
         path[(head+Count++)%path.Length]=new(point,now,s.Height*(.014+.065*speed),start);
     }
 
+    internal Point Behind(double distance){
+        var headPoint=At(Count-1).Position;
+        for(int i=Count-1;i>0&&!At(i).Start;i--){
+            var segment=At(i-1).Position-headPoint;
+            double length=segment.Length;
+            if(length>0&&distance<=length)return headPoint+segment*(distance/length);
+            headPoint=At(i-1).Position;
+            distance-=length;
+        }
+        return headPoint;
+    }
+
     static SolidColorBrush Glow(byte alpha,byte r,byte g,byte b){
         var brush=new SolidColorBrush(Color.FromArgb(alpha,r,g,b));brush.Freeze();return brush;
     }
@@ -63,7 +75,7 @@ internal sealed class FlightRibbon
             for(int side=1;side>=-1;side-=2){
                 for(int i=side==1?first+1:end;i>first&&i<=end;i+=side){
                     var k=At(i);
-                    var tangent=At(Math.Min(end,i+1)).Position-At(i-1).Position;
+                    var tangent=At(Math.Min(end,i+2)).Position-At(Math.Max(first,i-2)).Position;
                     if(tangent.LengthSquared<.01)continue;
                     tangent.Normalize();
                     double fade=Route.Ease(Math.Clamp(1-(now-k.Time)/Lifetime,0,1));

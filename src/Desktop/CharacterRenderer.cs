@@ -46,7 +46,9 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
 #if NET10_0_OR_GREATER
     readonly Image outgoing=new(){Stretch=Stretch.Fill,Opacity=0,IsHitTestVisible=false};
     void BlendFlight(Pose from,Pose to){
-        bool blend=(from,to) is (Pose.Jump,Pose.Fly) or (Pose.Fly,Pose.Fall) or (Pose.Fall,Pose.Landing);
+        bool blend=(from,to) is (Pose.Walk or Pose.Run,Pose.Jump or Pose.Landing) or
+            (Pose.Idle or Pose.Sit,Pose.Walk or Pose.Run or Pose.Jump) or
+            (Pose.Walk,Pose.Run) or (Pose.Run,Pose.Walk) or (Pose.Jump,Pose.Fly) or (Pose.Fly,Pose.Fall) or (Pose.Fall,Pose.Landing);
         if(!blend||image.Source==null){
             outgoing.BeginAnimation(OpacityProperty,null);image.BeginAnimation(OpacityProperty,null);
             outgoing.Source=null;return;
@@ -77,11 +79,11 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     }
     readonly Playback playback=new();
     void RenderFrame(Pose pose,double seconds,bool lookLeft,bool silent,bool live){
-        left=lookLeft;quiet=silent;last=seconds;
+        bool lastFacing=left;left=lookLeft;quiet=silent;last=seconds;
 #if NET10_0_OR_GREATER
         if(Assets.Shared.Pack is SpritePack pack){
             if(active==null||current!=pose||!ReferenceEquals(owner,pack)||outfit!=(dress,sword)){
-                if(current!=pose)BlendFlight(current,live&&!silent?pose:Pose.Idle);
+                if(current!=pose)BlendFlight(current,live&&!silent&&lookLeft==lastFacing?pose:Pose.Idle);
                 active=pack.Resolve(pose,dress,sword);owner=pack;outfit=(dress,sword);start=seconds;
                 playback.Reset(seconds,active.Fps);
             }
