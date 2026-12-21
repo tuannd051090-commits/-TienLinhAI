@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | TESTING | Route.cs, Program.cs, SwordRangeTests.cs | Release đạt | 38/38, nhảy 100 px, đích 610 px bật 24 px rồi ngự kiếm, EXE đậu icon và cửa sổ | c9a1679 | Ngưỡng 1,2 lần chiều cao, chưa thử nhiều màn hình
+P0 | TASK-204 | TESTING | SwordPath.cs, FlightRibbon.cs, CharacterRenderer.cs, Program.cs | Release x64 đạt | 42/42, EXE và Preview đạt, bay 610 px hai chiều trong 1,95 giây, 3858 mẫu tĩnh sau khi hạ kiếm, phép 6 giây | 042ad2b | Chưa thử nhiều màn hình vật lý
 
 - [x] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
