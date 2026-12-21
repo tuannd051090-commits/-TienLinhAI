@@ -83,7 +83,8 @@ public partial class Pet:Window
         signal.Dispose();return true;
     }
     Pose arrival;
-    bool launching;
+    bool swordTrip,settling;
+    double flightHeight;
     const double CastSeconds=6;
     public Pet(Store storage)
     {
@@ -187,13 +188,16 @@ public partial class Pet:Window
         if(pose==state&&state==Pose.Magic)StopEffects();
         fxDue=0;
 #endif
+        swordTrip=settling=false;
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
     }
     void Move(Pose state,double a,double b,Pose end){
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         double distance=Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2));
-        launching=(state is Pose.Jump or Pose.Fly or Pose.Run)&&Route.NeedsSword(distance,H);
-        if(launching)state=Pose.Jump;
+        settling=false;
+        swordTrip=state==Pose.Fly||((state is Pose.Jump or Pose.Run)&&Route.NeedsSword(distance,H));
+        flightHeight=H;
+        if(swordTrip)state=Pose.Jump;
         if(state is Pose.Fly or Pose.Jump){
             frame=Environment.TickCount64;
 #if NET10_0_OR_GREATER
@@ -201,8 +205,8 @@ public partial class Pet:Window
 #endif
         }
         Detach();startX=x;originY=y;tx=a;ty=b;flip=a<x;arrival=end;elapsed=0;
-        duration=state==Pose.Jump
-            ?(launching?.28:Math.Clamp(distance/H*.55,.45,.68))
+        duration=swordTrip?SwordPath.Duration(distance,H):state==Pose.Jump
+            ?Math.Clamp(distance/H*.55,.45,.68)
             :Math.Clamp(distance/(state==Pose.Walk?70:230),.5,7);
         pose=state;
     }
@@ -307,31 +311,39 @@ public partial class Pet:Window
             if(duration>0){
                 elapsed+=dt;double f=Math.Min(1,elapsed/duration);
                 var u=pose==Pose.Fly?Route.Flight(f):pose==Pose.Jump?Route.Ease(f):f;
-                if(launching){
-                    // Lift locally. Keep the actual destination and icon/window binding for flight.
-                    x=startX+Math.Clamp(tx-startX,-H*.12,H*.12)*u;
-                    y=originY-Math.Clamp(originY-work.Top,0,H*.34)*u;
+                if(swordTrip){
+                    var path=SwordPath.Sample(elapsed,duration);
+                    var stage=elapsed<SwordPath.Mount?Pose.Jump:duration-elapsed<=SwordPath.Dismount?Pose.Fall:Pose.Fly;
+                    if(pose!=stage){
+                        pose=stage;
+#if NET10_0_OR_GREATER
+                        fxDue=0;
+#endif
+                    }
+                    x=startX+(tx-startX)*path.Progress;
+                    double baseline=originY+(ty-originY)*path.Progress;
+                    double lift=flightHeight*(p.Effects.ReduceMotion?.12:.34);
+                    double room=Math.Max(0,baseline-work.Top);
+                    y=baseline-path.Lift*lift*(1-Math.Exp(-room/lift));
                 }else{
                     x=startX+(tx-startX)*u;
                     y=originY+(ty-originY)*(pose==Pose.Fall?f*f:u)-(pose==Pose.Jump?Route.Arc(f,Math.Min(H*.28,Math.Min(originY,ty)-work.Top)):0);
                 }
                 Place();
-                if(f>=1&&launching){
-                    launching=false;pose=Pose.Fly;startX=x;originY=y;elapsed=0;
-                    duration=Math.Clamp(Math.Sqrt(Math.Pow(tx-x,2)+Math.Pow(ty-y,2))/(H*1.65),.5,5);
+                if(f>=1){
+                    bool landOnIcon=target!=null&&arrival==Pose.Sit;
+                    if(swordTrip&&arrival==Pose.Fly)arrival=Pose.Idle;
+                    settling=(swordTrip||landOnIcon)&&arrival!=Pose.Landing;
+                    pose=settling?Pose.Landing:arrival;
+                    next=now+(settling?(arrival==Pose.Sit?140:240):arrival==Pose.Landing?800:5000);
+                    swordTrip=false;duration=0;
 #if NET10_0_OR_GREATER
                     fxDue=0;
 #endif
-                }else if(f>=1){
-                    bool landOnIcon=target!=null&&arrival==Pose.Sit;
-                    duration=0;
-                    pose=landOnIcon?Pose.Landing:arrival;
-                    next=now+(landOnIcon?125:arrival==Pose.Landing?800:5000);
                 }
             }else if(now>=next){
-                if(pose==Pose.Landing&&target!=null&&arrival==Pose.Sit){
-                    // Keep the icon attachment while settling into the seated pose.
-                    pose=Pose.Sit;next=now+5000;
+                if(pose==Pose.Landing&&settling){
+                    settling=false;pose=arrival;next=now+5000;
                 }else AfterPose(now,Native.Inactive());
             }
         }
@@ -340,7 +352,7 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
         delay=Math.Min(delay,Effects(renderTime));
 #endif
-        if((duration>0&&!paused)||drag)delay=Math.Min(delay,pose==Pose.Fly&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
+        if((duration>0&&!paused)||drag)delay=Math.Min(delay,swordTrip&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
         if(perch!=0)delay=Math.Min(delay,80);
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
         delay=Math.Min(delay,check-renderTime);

@@ -75,7 +75,7 @@ public partial class Pet
         if(now<fxDue)return fxDue-now;
         var stage=Stage.At(p.Total);
         double start=Stage.All[stage.Index].Hours*3600000d;
-        var foot=new Point((int)x+W/2,(int)y+H*736/840);
+        var foot=pose==Pose.Fly?new Point(x+W/2,y+H*736/840):new Point((int)x+W/2,(int)y+H*736/840);
         double wait=fx.Update(VfxPack.Shared,pose,now,new(foot,H,flip?-1:1),p.Effects,
             stage.Goal==0?1:(p.Total-start)/(stage.Goal-start),p.Quiet||p.Effects.AutoReduce&&immersive);
         fxDue=now+wait;

@@ -17,7 +17,7 @@ internal sealed class VfxEngine
     internal readonly FlightRibbon Ribbon=new();
     Pose? previous;
     Sample last;
-    double lastTime,started,due;
+    double lastTime,started,due,ribbonEnd;
     VfxPack? loaded;
     public void Clear(){
         Ribbon.Clear();
@@ -34,6 +34,8 @@ internal sealed class VfxEngine
         var q=pack.Quality[reduced?"low":options.Quality is "high" or "low"?options.Quality:"balanced"];
         if(previous!=pose||now<lastTime){
             for(int i=0;i<Count;i++)pool[i].FadeAt=Math.Min(pool[i].FadeAt,now);
+            if(previous==Pose.Fly&&pose==Pose.Fall)ribbonEnd=now+350;
+            else if(pose!=Pose.Landing)ribbonEnd=0;
             previous=pose;started=due=now;lastTime=now;last=sample;emitted.Clear();
         }
         if(now<due)return due-now;
@@ -67,6 +69,8 @@ internal sealed class VfxEngine
         if(pose==Pose.Fly&&!reduced&&options.Trail&&density>0){
             Ribbon.Track(now,sample);
             Ribbon.Paint(back,now,light*density,q.MaxTrailInstances);
+        }else if(pose is (Pose.Fall or Pose.Landing)&&now<ribbonEnd&&!reduced&&options.Trail){
+            Ribbon.Paint(back,now,light*density*Route.Ease(Math.Clamp((ribbonEnd-now)/350,0,1)),q.MaxTrailInstances);
         }else if(Ribbon.Count>0)Ribbon.Clear();
         int attached=0;
         foreach(var layer in profile.Layers){

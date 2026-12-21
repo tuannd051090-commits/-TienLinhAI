@@ -26,7 +26,7 @@ internal sealed class FlightRibbon
             if(dt<=0||distance<.75)return;
             start=dt>220||distance>s.Height*1.4;
             if(!start){
-                double target=Math.Clamp(distance*1000/(dt*s.Height*2.4),0,1);
+                double target=Route.Ease(Math.Clamp(distance*1000/(dt*s.Height*2.65),0,1));
                 speed+=(target-speed)*(1-Math.Exp(-dt/85));
             }
         }
@@ -66,8 +66,8 @@ internal sealed class FlightRibbon
                     var tangent=At(Math.Min(end,i+1)).Position-At(i-1).Position;
                     if(tangent.LengthSquared<.01)continue;
                     tangent.Normalize();
-                    double fade=Math.Clamp(1-(now-k.Time)/Lifetime,0,1);
-                    double taper=Math.Min(1,(k.Time-At(first).Time)/180);
+                    double fade=Route.Ease(Math.Clamp(1-(now-k.Time)/Lifetime,0,1));
+                    double taper=Route.Ease(Math.Min(1,(k.Time-At(first).Time)/150));
                     var normal=new Vector(-tangent.Y,tangent.X);
                     pen.LineTo(k.Position+normal*(side*scale*k.Radius*fade*taper),true,false);
                 }

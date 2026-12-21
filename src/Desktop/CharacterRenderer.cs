@@ -30,6 +30,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
         VerticalContentAlignment=VerticalAlignment.Stretch;
         Content=fallback;
 #if NET10_0_OR_GREATER
+        canvas.Children.Add(outgoing);
         canvas.Children.Add(image);
         box.Child=canvas;
         Loaded+=(_,_)=>{Assets.Shared.Changed+=Refresh;Refresh();};
@@ -43,6 +44,20 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
         Refresh();
     }
 #if NET10_0_OR_GREATER
+    readonly Image outgoing=new(){Stretch=Stretch.Fill,Opacity=0,IsHitTestVisible=false};
+    void BlendFlight(Pose from,Pose to){
+        bool blend=(from,to) is (Pose.Jump,Pose.Fly) or (Pose.Fly,Pose.Fall) or (Pose.Fall,Pose.Landing);
+        if(!blend||image.Source==null){
+            outgoing.BeginAnimation(OpacityProperty,null);image.BeginAnimation(OpacityProperty,null);
+            outgoing.Source=null;return;
+        }
+        outgoing.Width=image.Width;outgoing.Height=image.Height;
+        Canvas.SetLeft(outgoing,Canvas.GetLeft(image));Canvas.SetTop(outgoing,Canvas.GetTop(image));
+        outgoing.Source=image.Source;
+        var span=new Duration(TimeSpan.FromMilliseconds(to==Pose.Landing?55:85));
+        outgoing.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(1,0,span));
+        image.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,span));
+    }
     readonly Image image=new(){Stretch=Stretch.Fill};
     readonly Canvas canvas=new(){Width=720,Height=840,ClipToBounds=true};
     readonly Viewbox box=new();
@@ -66,6 +81,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
 #if NET10_0_OR_GREATER
         if(Assets.Shared.Pack is SpritePack pack){
             if(active==null||current!=pose||!ReferenceEquals(owner,pack)||outfit!=(dress,sword)){
+                if(current!=pose)BlendFlight(current,live&&!silent?pose:Pose.Idle);
                 active=pack.Resolve(pose,dress,sword);owner=pack;outfit=(dress,sword);start=seconds;
                 playback.Reset(seconds,active.Fps);
             }
