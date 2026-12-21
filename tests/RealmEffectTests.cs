@@ -16,9 +16,9 @@ public class RealmEffectTests
             Assert.True(themes.Add(theme));
             Assert.True(pack.Images.ContainsKey(theme.Crest)&&pack.Images.ContainsKey(theme.Satellite));
             var fx=new VfxEngine();
-            foreach(int t in new[]{0,1250,2500,3750,5000}){
+            foreach(int t in new[]{0,2000,4000,6000,8000}){
                 fx.Update(pack,Pose.Breakthrough,t,new(new Point(0,200),200,1),new(),realm:i);
-                Assert.Equal(t==0||t==5000,fx.Back.Bounds.IsEmpty);
+                Assert.Equal(t==0||t==8000,fx.Back.Bounds.IsEmpty);
             }
         }
     }

@@ -8096,8 +8096,8 @@
     },
     "Breakthrough": {
       "title": "Đột phá cảnh giới",
-      "description": "Linh lực hội tụ → pháp trận mở → thiên lôi → trụ kim quang → hoa sen và sóng vàng tan dần. Một lần trong 5 giây.",
-      "cycleMs": 5000,
+      "description": "Hội tụ linh lực, mở trận, thiên lôi, kim quang và sóng sen vàng trong 8 giây.",
+      "cycleMs": 8000,
       "loop": false,
       "layers": [
         {
@@ -8107,14 +8107,14 @@
           "widthH": 1.5,
           "offsetH": [
             0,
-            -0.44
+            -0.42
           ],
           "pivot": [
-            0.5,
-            0.5
+            0.5213178294573644,
+            0.4634615384615385
           ],
           "startMs": 0,
-          "durationMs": 4900,
+          "durationMs": 7840,
           "mirrorWithFacing": true,
           "keyframes": [
             {
@@ -8176,14 +8176,14 @@
           "widthH": 1.67,
           "offsetH": [
             0,
-            0.015
+            0
           ],
           "pivot": [
             0.5,
-            0.5
+            0.5528169014084507
           ],
-          "startMs": 1000,
-          "durationMs": 3500,
+          "startMs": 1600,
+          "durationMs": 5600,
           "mirrorWithFacing": true,
           "keyframes": [
             {
@@ -8241,8 +8241,8 @@
             0.5,
             0.5
           ],
-          "startMs": 500,
-          "durationMs": 1700,
+          "startMs": 800,
+          "durationMs": 2720,
           "mirrorWithFacing": true,
           "keyframes": [
             {
@@ -8300,8 +8300,8 @@
             0.5,
             0.5
           ],
-          "startMs": 2400,
-          "durationMs": 800,
+          "startMs": 3840,
+          "durationMs": 1280,
           "mirrorWithFacing": true,
           "keyframes": [
             {
@@ -8359,8 +8359,8 @@
             0.5,
             0.5
           ],
-          "startMs": 2800,
-          "durationMs": 1700,
+          "startMs": 4480,
+          "durationMs": 2720,
           "mirrorWithFacing": true,
           "keyframes": [
             {
@@ -8412,14 +8412,14 @@
           "widthH": 2.05,
           "offsetH": [
             0,
-            -0.32
+            -0.42
           ],
           "pivot": [
-            0.5,
-            0.5
+            0.49101796407185627,
+            0.4959677419354839
           ],
-          "startMs": 3060,
-          "durationMs": 1820,
+          "startMs": 4896,
+          "durationMs": 2912,
           "mirrorWithFacing": true,
           "keyframes": [
             {
@@ -8477,8 +8477,8 @@
             0.5,
             0.82
           ],
-          "startMs": 3280,
-          "durationMs": 1720,
+          "startMs": 5248,
+          "durationMs": 2752,
           "mirrorWithFacing": true,
           "keyframes": [
             {
@@ -8536,8 +8536,8 @@
             0.5,
             0.5
           ],
-          "startMs": 3600,
-          "durationMs": 1400,
+          "startMs": 5760,
+          "durationMs": 2240,
           "mirrorWithFacing": true,
           "keyframes": [
             {

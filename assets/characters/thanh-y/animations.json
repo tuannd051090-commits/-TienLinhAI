@@ -379,7 +379,7 @@
       }
     },
     "Breakthrough": {
-      "fps": 2,
+      "fps": 1.25,
       "loop": false,
       "facing": "right",
       "frameCount": 10,

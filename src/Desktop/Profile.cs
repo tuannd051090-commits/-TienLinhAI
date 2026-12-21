@@ -122,7 +122,7 @@ public partial class Pet
     }
     void ReplayRealm(int index){
         if(index<1||index>Stage.At(p.Total).Index||!CanReplay)return;
-        Select(Pose.Breakthrough,5);
+        Select(Pose.Breakthrough,BreakthroughSeconds);
         replayRealm=index;
     }
     void SetupTray(){

@@ -87,6 +87,11 @@ public partial class Pet
             rear=new Rect(foot.X-2*H,foot.Y-2.4*H,4*H,4*H);
             front=new Rect(foot.X-1.6*H,foot.Y-1.2*H,3.2*H,2.3*H);
         }
+        if(pose==Pose.Breakthrough){
+            // Reserve the full rotating halo and orbit for the entire sequence.
+            rear=new Rect(foot.X-1.68*H,foot.Y-2.1*H,3.36*H,3.36*H);
+            front=new Rect(foot.X-.85*H,foot.Y-1.25*H,1.7*H,1.55*H);
+        }
         (below??=new()).Paint(fx.Back,handle,false,Topmost,rear);
         (above??=new()).Paint(fx.Front,handle,true,Topmost,front);
         return wait;

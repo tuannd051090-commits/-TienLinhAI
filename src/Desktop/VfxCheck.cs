@@ -59,7 +59,7 @@ public sealed partial class AnimationPreview
             left.IsChecked=(int)pose%2==1;
             Reset();
             var profile=VfxPack.Shared!.Profiles[pose.ToString()];
-            int end=pose switch{Pose.Breakthrough=>3850,Pose.Magic=>4250,Pose.Fly=>2700,_=>profile.CycleMs/2};
+            int end=pose switch{Pose.Breakthrough=>6160,Pose.Magic=>4250,Pose.Fly=>2700,_=>profile.CycleMs/2};
             for(int i=0;i<=end;i+=50){time=i*.001;Render();}
             actor.Draw(pose,time,left.IsChecked==true,false);
             await Task.Delay(65);

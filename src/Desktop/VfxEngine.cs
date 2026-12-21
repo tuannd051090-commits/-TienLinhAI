@@ -47,7 +47,7 @@ internal sealed class VfxEngine
         double interval=1000d/Math.Min(q.MaxFPS,reduced?12:pose==Pose.Idle?15:60);
         // Anchor deadlines to the start of the sequence. A late tick advances
         // to the next slot without shifting every subsequent frame.
-        if(pose is Pose.Meditation or Pose.Sleep or Pose.Magic or Pose.Fly){
+        if(pose is Pose.Meditation or Pose.Sleep or Pose.Magic or Pose.Fly or Pose.Breakthrough){
             double age=now-started;
             double nextSlot=Math.Floor(age/interval+1e-9)+1;
             interval=nextSlot*interval-age;

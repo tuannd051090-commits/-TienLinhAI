@@ -85,7 +85,7 @@ public partial class Pet:Window
     Pose arrival;
     bool swordTrip,settling;
     double flightHeight;
-    const double CastSeconds=6;
+    const double CastSeconds=6, BreakthroughSeconds=8;
     public Pet(Store storage)
     {
         db=storage;p=db.Load();
@@ -304,7 +304,7 @@ public partial class Pet:Window
         }
         if(rest){timer.Interval=TimeSpan.FromMilliseconds(500);return;}
         if(!drag&&reason=="Đang tích lũy"&&reward.HasValue){
-            var levelPose=reward.Value;reward=null;Select(levelPose,levelPose==Pose.Breakthrough?5:3);
+            var levelPose=reward.Value;reward=null;Select(levelPose,levelPose==Pose.Breakthrough?BreakthroughSeconds:3);
         }else if(notifyError&&!p.Quiet&&!drag&&!paused&&pose is Pose.Idle or Pose.Thinking){
             notifyError=false;Select(Pose.Error,2);
         }

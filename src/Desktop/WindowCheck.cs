@@ -50,7 +50,7 @@ public partial class Pet
         fairy.Equip(p.Dress,p.Sword);
         Save();
         if(db.Load().Dress!=1)throw new InvalidOperationException("Wardrobe");
-        await Task.Delay(4650);
+        await Task.Delay((int)(BreakthroughSeconds*1000)-350);
         if(pose!=Pose.Happy||db.Load().History.Count!=1)throw new InvalidOperationException("After breakthrough");
         UpdateRealmMenu();
         if(!realmItems[0].Available||!realmItems[0].Enabled)throw new InvalidOperationException("Missing replay");
@@ -58,7 +58,7 @@ public partial class Pet
         long beforeReplay=p.Total;
         realmItems[0].PerformClick();
         if(!replayingRealm||pose!=Pose.Breakthrough)throw new InvalidOperationException("Replay start");
-        await Task.Delay(4800);
+        await Task.Delay((int)(BreakthroughSeconds*1000)-200);
         if(p.Total!=beforeReplay||p.History.Count!=1)throw new InvalidOperationException("Replay credit");
         await Task.Delay(650);
         if(replayingRealm||pose!=Pose.Happy||reward!=null||db.Load().History.Count!=1)

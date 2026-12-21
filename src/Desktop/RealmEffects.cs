@@ -5,7 +5,7 @@ namespace TienLinh;
 
 internal static class RealmEffects
 {
-    // Trúc Cơ keeps the original five-second composition. Higher realms
+    // Trúc Cơ keeps the original composition. Higher realms
     // add an animated crest and an orbit behind the same character.
     internal record Theme(string Crest,string Satellite,int Count,double Turns,double Radius,double Tilt);
     internal static Theme? For(int index)=>Stage.All[index].Name switch{
@@ -35,7 +35,16 @@ internal static class RealmEffects
             if(!pack.Images.TryGetValue(id,out var image))return;
             double width=h*size,height=width*image.PixelHeight/image.PixelWidth;
             dc.PushOpacity(opacity*pulse*light);
-            dc.DrawImage(image,new Rect(at.X-width/2,at.Y-height/2,width,height));
+            // The visible rings are not centered in their transparent PNGs.
+            var (u,v)=id switch{
+                "celestial-halo"=>(269d/516,241d/520),
+                "gold-formation"=>(.5,157d/284),
+                "lotus-halo"=>(238d/472,229d/471),
+                "lotus-ground-ring"=>(.5,113d/231),
+                "magic-seal"=>(.5,230d/480),
+                _=>(.5,.5)
+            };
+            dc.DrawImage(image,new Rect(at.X-width*u,at.Y-height*v,width,height));
             dc.Pop();
         }
         Stamp(theme.Crest,center,reduced?1.15:1.18+.48*pulse,.72);
