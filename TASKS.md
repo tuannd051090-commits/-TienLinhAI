@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | TESTING | FlightRibbon.cs, Program.cs, VfxEngine.cs | Release x64 đạt | Fly 29,49–30,03 cập nhật/s, 2 tư thế ổn định | e96cdab | Chưa kiểm tra nhiều màn hình vật lý
+P0 | TASK-204 | TESTING | Route.cs, Program.cs, SwordRangeTests.cs | Release đạt | 38/38, nhảy 100 px, đích 610 px bật 24 px rồi ngự kiếm, EXE đậu icon và cửa sổ | c9a1679 | Ngưỡng 1,2 lần chiều cao, chưa thử nhiều màn hình
 
 - [x] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
@@ -459,7 +459,7 @@ P0 | TASK-204 | TESTING | FlightRibbon.cs, Program.cs, VfxEngine.cs | Release x6
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-205 | TESTING | VfxOverlay.cs, VfxCheck.cs, scripts/SmoothCheck | Release x64 đạt | Magic 29,49–29,87 cập nhật/s, tải chậm đạt, 3/3 EXE | e96cdab | Chưa có kho phép độc lập
+P0 | TASK-205 | TESTING | effects.json, Profile.cs, Program.cs | Release đạt | 2 đợt sóng, đo 5,999 giây, EXE và Preview đạt | c9a1679 | Dùng lại texture băng liên
 
 - [ ] Kiếm khí.
 - [ ] Băng liên thuật.
