@@ -1,7 +1,7 @@
 {
   "101": "TESTING | assets/characters/thanh-y | Release đạt | 23 sheet, 95 khung hai hướng | 1270ceb | Bố cục bất đối xứng có thể lệch tâm khi lật",
   "102": "TESTING | Program.cs | Release đạt | smoke chung, còn thử tay | 1e0987f | DPI hỗn hợp, xuyên chuột cần thử",
-  "103": "TESTING | Playback.cs, CharacterRenderer.cs | Release đạt | 23 tư thế và 95 cặp ảnh, không ghi nhận nhảy khung Run/Magic trong bài đo | 8695038, 5e89700 | Chưa thử kéo dài và DPI hỗn hợp",
+  "103": "TESTING | VfxEngine.cs, animations.json, effects.json, docs/StaticPose.md | Release x64 đạt | 30/30, smoke, Meditation và Sleep tĩnh qua 2 vòng mỗi trạng thái | c76d1e9 | Chưa thử toàn màn hình và DPI hỗn hợp",
   "104": "TESTING | Native.cs | Release đạt | Đọc 58 icon | a53569f | Chưa thử nhiều desktop ảo",
   "105": "IN_PROGRESS | Interaction.cs, Route.cs | Release đạt | 5 ca xUnit và cửa sổ thật | a53569f | Chưa thử icon bị đổi tên và leo nhiều DPI",
   "106": "IN_PROGRESS | Routine.cs, Program.cs | Release đạt | xUnit, chuyển trạng thái trong EXE | 5e89700 | Chưa có tùy chỉnh tính cách và tần suất",

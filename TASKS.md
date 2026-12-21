@@ -125,7 +125,7 @@ P0 | TASK-101 | TESTING | Program.cs | Release đạt | smoke chung, còn thử 
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-102 | TESTING | Playback.cs, CharacterRenderer.cs | Release đạt | 23 tư thế và 95 cặp ảnh, không ghi nhận nhảy khung Run/Magic trong bài đo | 8695038, 5e89700 | Chưa thử kéo dài và DPI hỗn hợp
+P0 | TASK-102 | TESTING | VfxEngine.cs, animations.json, effects.json, docs/StaticPose.md | Release x64 đạt | 30/30, smoke, Meditation và Sleep tĩnh qua 2 vòng mỗi trạng thái | c76d1e9 | Chưa thử toàn màn hình và DPI hỗn hợp
 
 Triển khai các trạng thái:
 
