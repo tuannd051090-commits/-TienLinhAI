@@ -13,6 +13,7 @@ using RectI=System.Drawing.Rectangle;
 namespace TienLinh;
 static class Program
 {
+    internal const string PreviewSignal=@"Local\TienLinhAI.Preview";
     internal static string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TienLinhAI");
     internal static void Log(Exception ex){
         try{File.AppendAllText(Path.Combine(Folder,"events.jsonl"),JsonSerializer.Serialize(new{time=DateTime.UtcNow,error=ex.GetType().Name,ex.StackTrace})+"\n");}catch{}
@@ -33,6 +34,7 @@ static class Program
             if(smoke&&previewOnly)Assets.IsolatePreviewTest();
             if(previewOnly)app.Startup+=(_,_)=>{Assets.Shared.SetDisplayHeight(840);Assets.Shared.Start();};
             if(previewOnly){
+                using var signal=smoke?null:new EventWaitHandle(true,EventResetMode.ManualReset,PreviewSignal);
                 var preview=new AnimationPreview();
                 if(smoke)preview.Loaded+=async (_,_)=>await preview.VerifyAsync();
                 return app.Run(preview);
@@ -73,11 +75,23 @@ public partial class Pet:Window
     IconSpot[] icons=[];
     RectI work,active;
     double x,y,tx,ty,originY,startX,elapsed,duration;
-    bool flip;
+    bool flip,immersive,previewing;
+    string SignalName=>Testing?Program.PreviewSignal+"."+Environment.ProcessId:Program.PreviewSignal;
+    bool PreviewActive(){
+        if(previewing)return true;
+        if(!EventWaitHandle.TryOpenExisting(SignalName,out var signal))return false;
+        signal.Dispose();return true;
+    }
     Pose arrival;
     public Pet(Store storage)
     {
         db=storage;p=db.Load();
+#if NET10_0_OR_GREATER
+        p.Effects??=new();
+        IsVisibleChanged+=(_,_)=>{if(!IsVisible)StopEffects();};
+        Closed+=(_,_)=>{below?.Close();above?.Close();};
+        _=VfxPack.Reload();
+#endif
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
         AllowsTransparency=true;Background=Brushes.Transparent;ShowInTaskbar=false;ShowActivated=false;
         Topmost=p.Top;Opacity=Math.Clamp(p.Alpha,.25,1);
@@ -105,7 +119,8 @@ public partial class Pet:Window
         };
         fairy.View.MouseLeftButtonDown+=(_,e)=>{
             if(e.ClickCount==2){Profile();return;}
-            if(pose is Pose.Breakthrough or Pose.Celebration)reward=pose;
+            if(pose==Pose.Breakthrough)return;
+            if(pose==Pose.Celebration)reward=pose;
             drag=true;Select(Pose.Dragged,10);
             var a=Forms.Cursor.Position;startX=a.X-x;originY=a.Y-y;
             fairy.View.CaptureMouse();
@@ -135,6 +150,9 @@ public partial class Pet:Window
         p.X=x;p.Y=y;db.Save(p);save=Environment.TickCount64+30000;
     }
     void ResetClock(){
+#if NET10_0_OR_GREATER
+        if(dark||locked||asleep||hidden)StopEffects();
+#endif
         p.Tick(Environment.TickCount64,false,DateTime.Now);check=0;Save();
     }
     void Session(object sender,SessionSwitchEventArgs e)=>Dispatcher.InvokeAsync(()=>{
@@ -154,7 +172,7 @@ public partial class Pet:Window
     double Scale=>VisualTreeHelper.GetDpi(this).DpiScaleX;
     double W=>Width*Scale;
     double H=>Height*Scale;
-    [DllImport("user32")] static extern bool SetWindowPos(nint h,nint after,int x,int y,int cx,int cy,int flags);
+    [DllImport("user32")] internal static extern bool SetWindowPos(nint h,nint after,int x,int y,int cx,int cy,int flags);
     void Place(){
         work=Forms.Screen.FromPoint(new((int)(x+W/2),(int)(y+H/2))).WorkingArea;
         x=Math.Clamp(x,work.Left,Math.Max(work.Left,work.Right-W));
@@ -163,6 +181,10 @@ public partial class Pet:Window
     }
     void Select(Pose state,double seconds=5){
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
+#if NET10_0_OR_GREATER
+        if(pose==state&&state==Pose.Magic)StopEffects();
+        fxDue=0;
+#endif
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
     }
     void Move(Pose state,double a,double b,Pose end){
@@ -205,10 +227,10 @@ public partial class Pet:Window
         switch(pose){
             case Pose.Thinking:Explore();break;
             case Pose.Angry:Select(Pose.Sad,1.6);break;
-            case Pose.Working:Select(Pose.Magic,2.4);break;
+            case Pose.Working:Select(Pose.Magic,3);break;
             case Pose.Magic:Select(Pose.Happy,1.5);break;
             case Pose.Landing:Select(Pose.Idle,2);break;
-            case Pose.Idle when routine.Blink(now):Select(Pose.Blink,.19);break;
+            case Pose.Idle when routine.Blink(now):Select(Pose.Blink,.34);break;
             default:Choose();break;
         }
     }
@@ -231,9 +253,10 @@ public partial class Pet:Window
             }else activeSince=0;
             var screen=Forms.Screen.FromHandle(handle);
             full=active.Contains(screen.Bounds);
+            immersive=full||(!active.IsEmpty&&Forms.Screen.AllScreens.Any(s=>active.Contains(s.Bounds)));
             if((hidden||full)==IsVisible){if(IsVisible)Hide();else Show();}
             string old=reason;
-            reason=hidden?"Đã ẩn":full?"Toàn màn hình":locked?"Khóa máy":dark?"Tắt màn hình":asleep?"Ngủ":
+            reason=PreviewActive()?"Xem trước":hidden?"Đã ẩn":full?"Toàn màn hình":locked?"Khóa máy":dark?"Tắt màn hình":asleep?"Ngủ":
                 !IsVisible||!Native.Bounds(handle).IntersectsWith(screen.Bounds)?"Ngoài màn hình":
                 Native.Covered(handle,Native.Bounds(handle))?"Bị che":"Đang tích lũy";
             var before=Stage.At(p.Total);
@@ -241,7 +264,7 @@ public partial class Pet:Window
             if(up||before.Level!=Stage.At(p.Total).Level){
                 if(up||reward==null)reward=up?Pose.Breakthrough:Pose.Celebration;
                 
-                if(!p.Quiet&&!Testing)tray.ShowBalloonTip(4000,"Tiểu Thanh Y",Stage.At(p.Total).ToString(),Forms.ToolTipIcon.Info);
+                if(!up&&!p.Quiet&&!Testing)tray.ShowBalloonTip(4000,"Tiểu Thanh Y",Stage.At(p.Total).ToString(),Forms.ToolTipIcon.Info);
                 Save();
             }
             if(old!=reason||now>=save)Save();
@@ -257,10 +280,15 @@ public partial class Pet:Window
         }
         if(rest){timer.Interval=TimeSpan.FromMilliseconds(500);return;}
         if(!drag&&reason=="Đang tích lũy"&&reward.HasValue){
-            var levelPose=reward.Value;reward=null;Select(levelPose,levelPose==Pose.Breakthrough?5.45:3);
+            var levelPose=reward.Value;reward=null;Select(levelPose,levelPose==Pose.Breakthrough?5:3);
         }else if(notifyError&&!p.Quiet&&!drag&&!paused&&pose is Pose.Idle or Pose.Thinking){
             notifyError=false;Select(Pose.Error,2);
         }
+        if(pose==Pose.Breakthrough&&now>=next){
+            if(!p.Quiet&&!Testing)tray.ShowBalloonTip(4000,"Đột phá thành công",Stage.At(p.Total).ToString(),Forms.ToolTipIcon.Info);
+            Select(Pose.Happy,2.4);
+        }
+        if(paused&&pose==Pose.Magic&&now>=next)Select(Pose.Happy,2);
         if(!paused&&!drag){
             Follow(now);
             if(duration>0){
@@ -271,7 +299,7 @@ public partial class Pet:Window
                 Place();
                 if(f>=1){
                     duration=0;pose=arrival;
-                    next=now+(arrival==Pose.Landing?600:5000);
+                    next=now+(arrival==Pose.Landing?800:5000);
                 }
             }else if(now>=next){
                 AfterPose(now,Native.Inactive());
@@ -279,6 +307,9 @@ public partial class Pet:Window
         }
         long renderTime=Environment.TickCount64;
         double delay=fairy.DrawLive(pose,renderTime/1000d,flip,p.Quiet);
+#if NET10_0_OR_GREATER
+        delay=Math.Min(delay,Effects(renderTime));
+#endif
         if((duration>0&&!paused)||drag)delay=Math.Min(delay,30);
         if(perch!=0)delay=Math.Min(delay,80);
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
@@ -310,6 +341,9 @@ public partial class Pet:Window
         hidden=false;Show();ResetClock();
         await Task.Delay(1600);
         if(p.Total<=initial)throw new InvalidOperationException("Visible time missing");
+#if NET10_0_OR_GREATER
+        await CheckEffects();
+#endif
         Explore();
         bool found=target!=null;
         if(found){

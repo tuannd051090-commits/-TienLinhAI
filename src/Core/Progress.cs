@@ -21,6 +21,7 @@ public record Stage(int Index,int Level,long Next,long Goal)
 }
 public class Progress
 {
+    public VfxOptions Effects {get;set;}=new();
     public long Total {get;set;}
     public long Session {get;set;}
     public Dictionary<string,long> Days {get;set;}=new();
@@ -64,3 +65,4 @@ public class Progress
         return after>before;
     }
 }
+

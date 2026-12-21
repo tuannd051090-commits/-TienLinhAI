@@ -10,7 +10,7 @@ internal static class Native
     struct Box { public int L,T,R,B; }
     [DllImport("user32")] static extern bool GetWindowRect(nint h,out Box b);
     [DllImport("user32")] internal static extern nint GetForegroundWindow();
-    [DllImport("user32")] static extern nint GetWindow(nint h,int direction);
+    [DllImport("user32")] internal static extern nint GetWindow(nint h,int direction);
     [DllImport("user32")] static extern bool IsWindowVisible(nint h);
     [DllImport("user32")] static extern bool IsIconic(nint h);
     [DllImport("user32")] static extern int GetWindowLong(nint h,int index);
@@ -77,4 +77,3 @@ internal static class Native
         return [];
     }
 }
-

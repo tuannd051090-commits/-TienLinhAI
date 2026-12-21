@@ -6,7 +6,17 @@ namespace TienLinh;
 public sealed class Assets
 {
     public static Assets Shared {get;private set;}=new(Locate());
-    internal static void IsolatePreviewTest()=>Shared=new(Path.Combine(Program.Folder,"fixture"));
+    internal static void IsolatePreviewTest(){
+        var fixture=Path.Combine(Program.Folder,"fixture");
+        var source=Path.Combine(Locate(),"vfx");
+        if(Directory.Exists(source)){
+            Directory.CreateDirectory(Path.Combine(fixture,"vfx","textures"));
+            File.Copy(Path.Combine(source,"effects.json"),Path.Combine(fixture,"vfx","effects.json"));
+            foreach(var file in Directory.EnumerateFiles(Path.Combine(source,"textures"),"*.png"))
+                File.Copy(file,Path.Combine(fixture,"vfx","textures",Path.GetFileName(file)));
+        }
+        Shared=new(fixture);
+    }
     public bool LoadFailed{get;private set;}
     public string Root{get;}
     public SpritePack? Pack{get;private set;}

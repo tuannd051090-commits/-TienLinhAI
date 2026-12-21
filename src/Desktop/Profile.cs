@@ -70,6 +70,26 @@ public partial class Pet
         }
         SliderRow("Chiều cao",120,340,Height,v=>{Height=p.Size=v;Width=v*180/210;Place();});
         SliderRow("Độ rõ",.25,1,Opacity,v=>Opacity=p.Alpha=v);
+#if NET10_0_OR_GREATER
+        Title("Hiệu ứng linh lực");
+        var v=p.Effects;
+        void Switch(string label,bool value,Action<bool> apply){
+            var item=new CheckBox{Content=label,IsChecked=value,Margin=new Thickness(0,5,0,5)};
+            item.Click+=(_,_)=>{apply(item.IsChecked==true);StopEffects();Save();};
+            stack.Children.Add(item);
+        }
+        Switch("Bật hiệu ứng",v.Enabled,b=>v.Enabled=b);
+        string[] levels=["low","balanced","high"];
+        var quality=new ComboBox{ItemsSource=new[]{"Thấp","Trung bình","Cao"},SelectedIndex=Array.IndexOf(levels,v.Quality),Padding=new Thickness(6)};
+        quality.SelectionChanged+=(_,_)=>{v.Quality=levels[quality.SelectedIndex];Save();};
+        stack.Children.Add(quality);
+        SliderRow("Độ sáng hiệu ứng",0,1,v.Brightness,n=>v.Brightness=n);
+        SliderRow("Mật độ hạt linh khí",0,1,v.Density,n=>v.Density=n);
+        Switch("Vệt ngự kiếm",v.Trail,b=>v.Trail=b);
+        Switch("Thiên lôi",v.Lightning,b=>v.Lightning=b);
+        Switch("Giảm chuyển động",v.ReduceMotion,b=>v.ReduceMotion=b);
+        Switch("Giảm hiệu ứng khi ứng dụng toàn màn hình trên màn hình khác",v.AutoReduce,b=>v.AutoReduce=b);
+#endif
         Title("Lịch sử đột phá");
         stack.Children.Add(history);
         panel.Closing+=(_,_)=>Save();RefreshProfile();panel.Show();
@@ -79,6 +99,16 @@ public partial class Pet
         try{Save();db.Backup(file);MessageBox.Show("Đã sao lưu tại "+file);}
         catch(Exception e){Program.Log(e);MessageBox.Show("Không thể sao lưu. Hãy kiểm tra thư mục dữ liệu.");}
     }
+#if NET10_0_OR_GREATER
+    AnimationPreview? viewer;
+    void OpenPreview(){
+        if(viewer!=null){viewer.Activate();return;}
+        viewer=new AnimationPreview();
+        previewing=true;ResetClock();
+        viewer.Closed+=(_,_)=>{viewer=null;previewing=false;ResetClock();};
+        viewer.Show();
+    }
+#endif
     void SetupTray(){
         var menu=new Forms.ContextMenuStrip();
         void Add(string text,Action run)=>menu.Items.Add(text,null,(_,_)=>run());
@@ -88,8 +118,8 @@ public partial class Pet
         }
         Add("Tiểu Thanh Y  •  Hồ sơ và cài đặt",Profile);
 #if NET10_0_OR_GREATER
-        Add("Xem trước hoạt ảnh",()=>new AnimationPreview().Show());
-        Add("Tải lại tài nguyên",()=>_=Assets.Shared.Reload());
+        Add("Xem trước hoạt ảnh",()=>OpenPreview());
+        Add("Tải lại tài nguyên",async ()=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload()));
 #endif
         Toggle("Ẩn nhân vật",false,b=>{hidden=b;if(b)Hide();else if(!full)Show();ResetClock();});
         Toggle("Tạm dừng di chuyển",false,b=>paused=b);
@@ -100,14 +130,9 @@ public partial class Pet
         Add("Ghé con trỏ",CursorTrip);Add("Thăm biểu tượng",Explore);Add("Đậu trên cửa sổ",Edge);
         Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Top+work.Height*.35,Pose.Fly));
         Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
-        Add("Thi triển pháp thuật",()=>Select(Pose.Magic,5));
+        Add("Thi triển pháp thuật",()=>Select(Pose.Magic,3));
         menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",Close);
         tray.Icon=System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
     }
 }
-
-
-
-
-

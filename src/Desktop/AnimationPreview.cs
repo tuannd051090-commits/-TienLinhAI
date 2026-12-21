@@ -19,6 +19,13 @@ public sealed partial class AnimationPreview:Window
     readonly ComboBox outfit=new(){Width=108,SelectedIndex=0};
     readonly ComboBox sword=new(){Width=124,SelectedIndex=0};
     readonly Border stage=new(){Background=Brushes.MidnightBlue,CornerRadius=new CornerRadius(10)};
+    sealed class Plane(DrawingGroup drawing):FrameworkElement{
+        protected override void OnRender(DrawingContext dc)=>dc.DrawDrawing(drawing);
+    }
+    readonly VfxEngine fx=new();
+    readonly VfxOptions options=new(){Quality="high"};
+    readonly Slider size=new(){Minimum=80,Maximum=340,Value=155,Width=102};
+    readonly CheckBox effects=new(){Content="VFX",IsChecked=true};
     double time,previous;
     bool playing=true;
     public AnimationPreview(){
@@ -46,9 +53,15 @@ public sealed partial class AnimationPreview:Window
         outfit.SelectedIndex=sword.SelectedIndex=0;
         Add(outfit);Add(sword);
         ButtonFor("Đổi nền").Click+=(_,_)=>stage.Background=stage.Background==Brushes.MidnightBlue?Brushes.White:Brushes.MidnightBlue;
-        ButtonFor("Tải lại").Click+=async (_,_)=>await Assets.Shared.Reload();
+        ButtonFor("Tải lại").Click+=async (_,_)=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload());
+        Add(effects);Add(new TextBlock{Text="Cỡ"});Add(size);
+        effects.Click+=(_,_)=>{options.Enabled=effects.IsChecked==true;fx.Clear();Render();};
+        size.ValueChanged+=(_,_)=>{fx.Clear();Render();};
         Top(counter);
-        stage.Child=actor;body.Children.Add(stage);
+        stage.ClipToBounds=true;
+        stage.Child=new Grid{Children={new Plane(fx.Back),actor,new Plane(fx.Front)}};
+        Loaded+=async (_,_)=>{if(VfxPack.Shared==null)await VfxPack.Reload();Reset();};
+        stage.SizeChanged+=(_,_)=>{fx.Clear();Render();};body.Children.Add(stage);
         action.SelectionChanged+=(_,_)=>Reset();
         outfit.SelectionChanged+=(_,_)=>Reset();
         sword.SelectionChanged+=(_,_)=>Reset();
@@ -61,7 +74,7 @@ public sealed partial class AnimationPreview:Window
     void Reset(){
         status.Text=Assets.Shared.Status;
         actor.Equip(outfit.SelectedIndex,sword.SelectedIndex);
-        actor.Restart();time=0;previous=watch.Elapsed.TotalSeconds;
+        fx.Clear();actor.Restart();time=0;previous=watch.Elapsed.TotalSeconds;
         Render();
     }
     void Render(){
@@ -70,6 +83,22 @@ public sealed partial class AnimationPreview:Window
         previous=now;
         var pose=(Pose)action.SelectedItem;
         var wait=actor.DrawLive(pose,time,left.IsChecked==true,false);
+        double h=size.Value;
+        if(pose is Pose.Magic or Pose.Breakthrough&&stage.ActualHeight>0)
+            h=Math.Min(h,Math.Min(stage.ActualHeight,stage.ActualWidth)/3.35);
+        actor.Height=h;actor.Width=h*720/840;
+        int d=left.IsChecked==true?-1:1;
+        double dx=0,dy=0;
+        if(pose is Pose.Fly or Pose.Run){
+            double phase=time%4/4;
+            if(phase<.01)fx.Clear();
+            dx=d*(phase-.5)*Math.Max(0,stage.ActualWidth-h);
+            dy=pose==Pose.Fly?Math.Sin(phase*2*Math.PI)*h*.25:0;
+        }
+        actor.RenderTransform=new TranslateTransform(dx,dy);
+        var foot=new Point(stage.ActualWidth/2+dx,stage.ActualHeight/2+dy+h*(736d/840-.5));
+        wait=Math.Min(wait,fx.Update(VfxPack.Shared,pose,time*1000,new(foot,h,d),options,.8));
+        if(pose is Pose.Fly or Pose.Run)wait=Math.Min(wait,25);
         clock.Interval=TimeSpan.FromMilliseconds(Math.Clamp(wait/(double)speed.SelectedItem,4,500));
         var pack=Assets.Shared.Pack;
         var clip=pack?.Resolve(pose,outfit.SelectedIndex,sword.SelectedIndex);

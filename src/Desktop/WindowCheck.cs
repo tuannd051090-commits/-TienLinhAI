@@ -49,6 +49,7 @@ public partial class Pet
         fairy.Equip(p.Dress,p.Sword);
         Save();
         if(db.Load().Dress!=1)throw new InvalidOperationException("Wardrobe");
-        await Task.Delay(1800);
+        await Task.Delay(4650);
+        if(pose!=Pose.Happy||db.Load().History.Count!=1)throw new InvalidOperationException("After breakthrough");
     }
 }
