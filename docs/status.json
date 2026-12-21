@@ -11,7 +11,7 @@
   "202": "TESTING | Progress.cs, realms.json | Release đạt | xUnit đạt | 1e0987f | cần kiểm thử phiên dài",
   "203": "TESTING | Program.cs, WindowCheck.cs | Release đạt | Vượt mốc thử, lưu một lần, Happy sau 5 giây | 6a525b0 | Chưa kiểm tra chuyển toàn màn hình giữa hiệu ứng",
   "204": "IN_PROGRESS | Profile.cs, Fairy.xaml.cs | Release đạt | Đọc lại trang bị sau đột phá | a53569f | Bốn màu và họa tiết, chưa nhập gói",
-  "205": "IN_PROGRESS | VfxEngine.cs | Release đạt | Vệt kiếm giữ tọa độ cũ, đổi hướng và tan khi dừng | 6a525b0 | Chưa có pháp bảo ngoài kiếm",
+  "205": "TESTING | FlightRibbon.cs, Route.cs, docs/FlightRibbon.md | Release x64 đạt | 32/32, bay hai hướng, về hai tư thế tĩnh và kiểm tra EXE | 16fcdf6 | Dựng lại do thiếu V2 gốc, CheckEffects lỗi lần đầu rồi đạt khi chạy lại",
   "206": "IN_PROGRESS | VfxEngine.cs, effects.json | Release đạt | Magic 3 giây, sóng gần 3H | 6a525b0 | Chưa có kho phép độc lập",
   "207": "TESTING | Profile.cs | Release đạt | Mở hồ sơ khi vượt mốc | a53569f | Cần kiểm tra bố cục DPI cao",
   "208": "IN_PROGRESS | Store.cs | Release đạt | xUnit đạt | 1e0987f | chưa có giao diện khôi phục",

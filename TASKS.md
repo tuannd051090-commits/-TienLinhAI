@@ -440,7 +440,7 @@ Trang phục phải giữ nguyên nhận diện nhân vật.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-204 | IN_PROGRESS | VfxEngine.cs | Release đạt | Vệt kiếm giữ tọa độ cũ, đổi hướng và tan khi dừng | 6a525b0 | Chưa có pháp bảo ngoài kiếm
+P0 | TASK-204 | TESTING | FlightRibbon.cs, Route.cs, docs/FlightRibbon.md | Release x64 đạt | 32/32, bay hai hướng, về hai tư thế tĩnh và kiểm tra EXE | 16fcdf6 | Dựng lại do thiếu V2 gốc, CheckEffects lỗi lần đầu rồi đạt khi chạy lại
 
 - [x] Linh kiếm cơ bản.
 - [ ] Linh kiếm cao cấp.
