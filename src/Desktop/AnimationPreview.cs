@@ -92,6 +92,7 @@ public sealed partial class AnimationPreview:Window
         if(pose is Pose.Fly or Pose.Run){
             double phase=time%4/4;
             if(phase<.01)fx.Clear();
+            if(pose==Pose.Fly)phase=Route.Flight(phase);
             dx=d*(phase-.5)*Math.Max(0,stage.ActualWidth-h);
             dy=pose==Pose.Fly?Math.Sin(phase*2*Math.PI)*h*.25:0;
         }

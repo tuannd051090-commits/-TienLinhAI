@@ -14,11 +14,13 @@ internal sealed class VfxEngine
     readonly Dictionary<FxLayer,double> emitted=new();
     internal int Count {get;private set;}
     internal Particle First=>pool[0];
+    internal readonly FlightRibbon Ribbon=new();
     Pose? previous;
     Sample last;
     double lastTime,started,due;
     VfxPack? loaded;
     public void Clear(){
+        Ribbon.Clear();
         Count=0;previous=null;loaded=null;emitted.Clear();
         Back.Children.Clear();Front.Children.Clear();
     }
@@ -62,11 +64,16 @@ internal sealed class VfxEngine
         Count=alive;
         Vector delta=sample.Foot-last.Foot;
         double dt=now-lastTime;
+        if(pose==Pose.Fly&&!reduced&&options.Trail&&density>0){
+            Ribbon.Track(now,sample);
+            Ribbon.Paint(back,now,light*density,q.MaxTrailInstances);
+        }else if(Ribbon.Count>0)Ribbon.Clear();
         int attached=0;
         foreach(var layer in profile.Layers){
             double phase=(t-layer.StartMs)/layer.DurationMs;
             if(phase<0||phase>=1)continue;
             if(layer.Mode=="worldTrail"){
+                if(pose==Pose.Fly&&layer.Texture is "sword-ribbon" or "sword-comet")continue;
                 if(reduced||!options.Trail&&pose==Pose.Fly||Count>=limit||dt<=0||dt>400||delta.Length<.5||
                    delta.Length*1000<layer.MinSpeedHPerSecond*sample.Height*dt||
                    emitted.TryGetValue(layer,out var birth)&&now-birth<layer.EmitIntervalMs/density)continue;

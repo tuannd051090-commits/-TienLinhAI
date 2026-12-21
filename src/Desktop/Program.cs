@@ -293,7 +293,7 @@ public partial class Pet:Window
             Follow(now);
             if(duration>0){
                 elapsed+=dt;double f=Math.Min(1,elapsed/duration);
-                var u=pose is Pose.Fly or Pose.Jump?Route.Ease(f):f;
+                var u=pose==Pose.Fly?Route.Flight(f):pose==Pose.Jump?Route.Ease(f):f;
                 x=startX+(tx-startX)*u;
                 y=originY+(ty-originY)*(pose==Pose.Fall?f*f:u)-(pose==Pose.Jump?Route.Arc(f,Math.Min(originY,ty)-work.Top):0);
                 Place();
