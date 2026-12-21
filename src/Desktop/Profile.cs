@@ -130,7 +130,7 @@ public partial class Pet
         Add("Ghé con trỏ",CursorTrip);Add("Thăm biểu tượng",Explore);Add("Đậu trên cửa sổ",Edge);
         Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Top+work.Height*.35,Pose.Fly));
         Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
-        Add("Thi triển pháp thuật",()=>Select(Pose.Magic,3));
+        Add("Thi triển pháp thuật",()=>Select(Pose.Magic,CastSeconds));
         menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",Close);
         tray.Icon=System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;

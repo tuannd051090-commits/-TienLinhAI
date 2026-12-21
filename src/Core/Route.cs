@@ -12,6 +12,7 @@ public static class Route
     }
     // Zero speed and acceleration at takeoff and landing.
     public static double Flight(double t)=>t*t*t*(10+t*(6*t-15));
+    public static bool NeedsSword(double distance,double height)=>distance>1.2*height;
     public static double Ease(double t)=>t*t*(3-2*t);
     public static double Arc(double t,double headroom)=>4*t*(1-t)*Math.Clamp(headroom,0,92);
 }

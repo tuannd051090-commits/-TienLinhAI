@@ -83,6 +83,8 @@ public partial class Pet:Window
         signal.Dispose();return true;
     }
     Pose arrival;
+    bool launching;
+    const double CastSeconds=6;
     public Pet(Store storage)
     {
         db=storage;p=db.Load();
@@ -189,6 +191,9 @@ public partial class Pet:Window
     }
     void Move(Pose state,double a,double b,Pose end){
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
+        double distance=Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2));
+        launching=(state is Pose.Jump or Pose.Fly or Pose.Run)&&Route.NeedsSword(distance,H);
+        if(launching)state=Pose.Jump;
         if(state is Pose.Fly or Pose.Jump){
             frame=Environment.TickCount64;
 #if NET10_0_OR_GREATER
@@ -196,7 +201,9 @@ public partial class Pet:Window
 #endif
         }
         Detach();startX=x;originY=y;tx=a;ty=b;flip=a<x;arrival=end;elapsed=0;
-        duration=Math.Clamp(Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2))/(state==Pose.Walk?70:230),.5,7);
+        duration=state==Pose.Jump
+            ?(launching?.28:Math.Clamp(distance/H*.55,.45,.68))
+            :Math.Clamp(distance/(state==Pose.Walk?70:230),.5,7);
         pose=state;
     }
     readonly Routine routine=new();
@@ -220,10 +227,10 @@ public partial class Pet:Window
             case Intent.Perch:Edge();break;
             case Intent.Glide:Move(Pose.Fly,a,work.Top+rng.NextDouble()*(work.Height-H),Pose.Meditation);break;
             case Intent.Cursor:CursorTrip();break;
-            case Intent.Cast:Select(Pose.Magic,3);break;
+            case Intent.Cast:Select(Pose.Magic,CastSeconds);break;
             default:
                 if(Math.Abs(y-b)>20)FallFromEdge();
-                else Move(Math.Abs(a-x)>Math.Max(2*W,work.Width*.36)?Pose.Run:Pose.Walk,a,b,Pose.Landing);
+                else Move(Math.Abs(a-x)>.8*H?Pose.Run:Pose.Walk,a,b,Pose.Landing);
                 break;
         }
     }
@@ -233,7 +240,7 @@ public partial class Pet:Window
         switch(pose){
             case Pose.Thinking:Explore();break;
             case Pose.Angry:Select(Pose.Sad,1.6);break;
-            case Pose.Working:Select(Pose.Magic,3);break;
+            case Pose.Working:Select(Pose.Magic,CastSeconds);break;
             case Pose.Magic:Select(Pose.Happy,1.5);break;
             case Pose.Landing:Select(Pose.Idle,2);break;
             case Pose.Idle when routine.Blink(now):Select(Pose.Blink,.34);break;
@@ -300,11 +307,23 @@ public partial class Pet:Window
             if(duration>0){
                 elapsed+=dt;double f=Math.Min(1,elapsed/duration);
                 var u=pose==Pose.Fly?Route.Flight(f):pose==Pose.Jump?Route.Ease(f):f;
-                x=startX+(tx-startX)*u;
-                y=originY+(ty-originY)*(pose==Pose.Fall?f*f:u)-(pose==Pose.Jump?Route.Arc(f,Math.Min(originY,ty)-work.Top):0);
+                if(launching){
+                    // Lift locally. Keep the actual destination and icon/window binding for flight.
+                    x=startX+Math.Clamp(tx-startX,-H*.12,H*.12)*u;
+                    y=originY-Math.Clamp(originY-work.Top,0,H*.34)*u;
+                }else{
+                    x=startX+(tx-startX)*u;
+                    y=originY+(ty-originY)*(pose==Pose.Fall?f*f:u)-(pose==Pose.Jump?Route.Arc(f,Math.Min(H*.28,Math.Min(originY,ty)-work.Top)):0);
+                }
                 Place();
-                if(f>=1){
-                    bool landOnIcon=pose==Pose.Jump&&arrival==Pose.Sit;
+                if(f>=1&&launching){
+                    launching=false;pose=Pose.Fly;startX=x;originY=y;elapsed=0;
+                    duration=Math.Clamp(Math.Sqrt(Math.Pow(tx-x,2)+Math.Pow(ty-y,2))/(H*1.65),.5,5);
+#if NET10_0_OR_GREATER
+                    fxDue=0;
+#endif
+                }else if(f>=1){
+                    bool landOnIcon=target!=null&&arrival==Pose.Sit;
                     duration=0;
                     pose=landOnIcon?Pose.Landing:arrival;
                     next=now+(landOnIcon?125:arrival==Pose.Landing?800:5000);
@@ -333,7 +352,7 @@ public partial class Pet:Window
         Select(Pose.Working,7);
         AfterPose(now,false);
         if(pose!=Pose.Magic)throw new InvalidOperationException("Working transition");
-        AfterPose(now+2400,false);
+        AfterPose(now+(long)(CastSeconds*1000),false);
         if(pose!=Pose.Happy)throw new InvalidOperationException("Magic transition");
         Select(Pose.Angry,2);
         AfterPose(now+4500,false);
@@ -358,8 +377,8 @@ public partial class Pet:Window
         Explore();
         bool found=target!=null;
         if(found){
-            duration=.6;
-            await Task.Delay(1100);
+            long deadline=Environment.TickCount64+8000;
+            while(target!=null&&pose!=Pose.Sit&&Environment.TickCount64<deadline)await Task.Delay(30);
             if(target==null||pose!=Pose.Sit)throw new InvalidOperationException("Icon");
         }
         await CheckWindow();

@@ -17,7 +17,9 @@ public class SmoothTests
         if(pose==Pose.Magic){
             At(1600);
             Assert.True(fx.Front.Bounds.Width>200&&fx.Back.Bounds.Width>200);
-            At(3000);
+            At(4250);
+            Assert.True(fx.Front.Bounds.Width>200&&fx.Back.Bounds.Width>200);
+            At(6000);
             Assert.True(fx.Front.Bounds.IsEmpty&&fx.Back.Bounds.IsEmpty);
         }
     }

@@ -23,7 +23,7 @@ public partial class Pet
         await WaitFor("VFX readiness",()=>Assets.Shared.Pack!=null&&VfxPack.Shared!=null,15000);
         if(VfxPack.Shared!.Images.Count!=30)throw new InvalidDataException("VFX load");
         x=work.Left+work.Width*.5-W/2;y=work.Top+work.Height*.45-H/2;Place();
-        Select(Pose.Magic,3);
+        Select(Pose.Magic,CastSeconds);
         // Observe actual Magic frames, including the expanding shockwave, not stale windows.
         await WaitFor("Magic render",()=>pose==Pose.Magic&&fx.Front.Bounds.Width>H&&fx.Back.Bounds.Width>H&&
             above?.IsVisible==true&&below?.IsVisible==true&&
@@ -59,7 +59,7 @@ public sealed partial class AnimationPreview
             left.IsChecked=(int)pose%2==1;
             Reset();
             var profile=VfxPack.Shared!.Profiles[pose.ToString()];
-            int end=pose switch{Pose.Breakthrough=>3850,Pose.Magic=>1700,Pose.Fly=>2700,_=>profile.CycleMs/2};
+            int end=pose switch{Pose.Breakthrough=>3850,Pose.Magic=>4250,Pose.Fly=>2700,_=>profile.CycleMs/2};
             for(int i=0;i<=end;i+=50){time=i*.001;Render();}
             actor.Draw(pose,time,left.IsChecked==true,false);
             await Task.Delay(65);

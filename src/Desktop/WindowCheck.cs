@@ -16,8 +16,8 @@ public partial class Pet
             SetWindowPos(test,0,left,top,(int)W+150,140,20);
             await Task.Delay(300);
             if(!Attach(test))throw new InvalidOperationException("Attach");
-            duration=.4;
-            await Task.Delay(950);
+            long deadline=Environment.TickCount64+8000;
+            while(perch!=0&&pose!=Pose.Sit&&Environment.TickCount64<deadline)await Task.Delay(30);
             if(perch!=test||pose!=Pose.Sit)throw new InvalidOperationException("Land");
             double previousX=x,previousY=y;
             SetWindowPos(test,0,left+64,top+38,0,0,21);

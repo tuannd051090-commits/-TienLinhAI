@@ -31,6 +31,9 @@ class SmoothCheck {
                         Set("paused",false);
                         var target=(double)Get(pet,"x")>500?35d:920d;
                         typeof(Pet).GetMethod("Move",flags)!.Invoke(pet,[pose,target,280d,Pose.Idle]);
+                        long timeout=Environment.TickCount64+2500;
+                        while((Pose)Get(pet,"pose")==Pose.Jump&&Environment.TickCount64<timeout)await Task.Delay(10);
+                        if((Pose)Get(pet,"pose")!=Pose.Fly)throw new InvalidOperationException("Sword launch");
                     }else{Set("paused",true);Select(pose);}
                     var watch=Stopwatch.StartNew();
                     double last=-1;int moves=0;double oldX=-1;
@@ -61,5 +64,4 @@ class SmoothCheck {
         };
         return app.Run(pet);
     }
-}
-
+}
