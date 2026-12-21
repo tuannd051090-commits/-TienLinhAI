@@ -16,7 +16,7 @@ static class Program
     internal const string PreviewSignal=@"Local\TienLinhAI.Preview";
     internal static string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TienLinhAI");
     internal static void Log(Exception ex){
-        try{File.AppendAllText(Path.Combine(Folder,"events.jsonl"),JsonSerializer.Serialize(new{time=DateTime.UtcNow,error=ex.GetType().Name,ex.StackTrace})+"\n");}catch{}
+        try{File.AppendAllText(Path.Combine(Folder,"events.jsonl"),JsonSerializer.Serialize(new{time=DateTime.UtcNow,error=ex.GetType().Name,detail=ex is InvalidOperationException&&ex.StackTrace?.Contains("CheckEffects")==true?ex.Message:null,ex.StackTrace})+"\n");}catch{}
     }
     [STAThread] static int Main(string[] args)
     {
@@ -189,6 +189,12 @@ public partial class Pet:Window
     }
     void Move(Pose state,double a,double b,Pose end){
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
+        if(state==Pose.Fly){
+            frame=Environment.TickCount64;
+#if NET10_0_OR_GREATER
+            fxDue=0;
+#endif
+        }
         Detach();startX=x;originY=y;tx=a;ty=b;flip=a<x;arrival=end;elapsed=0;
         duration=Math.Clamp(Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2))/(state==Pose.Walk?70:230),.5,7);
         pose=state;
@@ -310,7 +316,7 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
         delay=Math.Min(delay,Effects(renderTime));
 #endif
-        if((duration>0&&!paused)||drag)delay=Math.Min(delay,30);
+        if((duration>0&&!paused)||drag)delay=Math.Min(delay,pose==Pose.Fly&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
         if(perch!=0)delay=Math.Min(delay,80);
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
         delay=Math.Min(delay,check-renderTime);
