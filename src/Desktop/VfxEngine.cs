@@ -34,7 +34,7 @@ internal sealed class VfxEngine
         var q=pack.Quality[reduced?"low":options.Quality is "high" or "low"?options.Quality:"balanced"];
         if(previous!=pose||now<lastTime){
             for(int i=0;i<Count;i++)pool[i].FadeAt=Math.Min(pool[i].FadeAt,now);
-            if(previous==Pose.Fly&&pose==Pose.Fall)ribbonEnd=now+350;
+            if(previous==Pose.Fly&&pose is Pose.Fall or Pose.Landing)ribbonEnd=now+350;
             else if(pose!=Pose.Landing)ribbonEnd=0;
             previous=pose;started=due=now;lastTime=now;last=sample;emitted.Clear();
         }

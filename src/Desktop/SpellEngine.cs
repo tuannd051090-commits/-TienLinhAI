@@ -1,0 +1,260 @@
+#if NET10_0_OR_GREATER
+using System.Windows;
+using System.Windows.Media;
+
+namespace TienLinh;
+
+public enum SpellId { WanJian, ZiXiao, FaXiang }
+
+internal sealed class SpellEngine
+{
+    internal readonly DrawingGroup Back=new(),Front=new();
+
+    const double Tau=Math.PI*2;
+    static double Clamp(double x,double a=0,double b=1)=>Math.Min(b,Math.Max(a,x));
+    static double Mix(double a,double b,double t)=>a+(b-a)*t;
+    static double Smooth(double x){x=Clamp(x);return x*x*(3-2*x);}
+    static double Ramp(double t,double a,double b)=>Smooth((t-a)/(b-a));
+    static double Env(double t,double a,double b,double c,double d)=>Ramp(t,a,b)*(1-Ramp(t,c,d));
+    static double Fract(double x)=>x-Math.Floor(x);
+    static double Rand(int i)=>Fract(Math.Sin((i+1)*127.1+91.13)*43758.5453);
+    static double LerpAngle(double a,double b,double t)=>a+(((b-a+Math.PI)%Tau+Tau)%Tau-Math.PI)*t;
+
+    static readonly SolidColorBrush SparkGold=FrozenBrush(255,255,237,198);
+    static readonly SolidColorBrush SparkIce=FrozenBrush(255,217,237,255);
+    static readonly Color RayStart=Color.FromArgb(0,151,172,255);
+    static readonly Color RayMid=Color.FromArgb(102,152,191,255);
+    static readonly Color RayEnd=Color.FromRgb(230,251,255);
+
+    static SolidColorBrush FrozenBrush(byte a,byte r,byte g,byte b){
+        var br=new SolidColorBrush(Color.FromArgb(a,r,g,b));
+        br.Freeze();
+        return br;
+    }
+
+    public void Clear(){
+        Back.Children.Clear();
+        Front.Children.Clear();
+    }
+
+    public bool Render(SpellPack? pack,SpellId id,double elapsedMs,Point foot,double H,int direction,double opacity,bool reduced,bool hidden){
+        if(pack==null||hidden||!(H>0)||!pack.Spells.TryGetValue(id.ToString(),out var p)){
+            Clear();return false;
+        }
+        if(elapsedMs<0||elapsedMs>=p.DurationMs){
+            Clear();return false;
+        }
+        int dir=direction<0?-1:1;
+        double alphaScale=Clamp(opacity);
+        using var back=Back.Open();
+        using var front=Front.Open();
+
+        void PaintLayer(DrawingContext dc,bool isBack){
+            dc.PushTransform(new TranslateTransform(foot.X,foot.Y));
+            dc.PushTransform(new ScaleTransform(H*dir,H));
+
+            void Tex(string texId,double x,double y,double? w=null,double? h=null,double scale=1,double rot=0,double alpha=1,double px=.5,double py=.5){
+                if(alpha<=.001||!pack.Images.TryGetValue(texId,out var im))return;
+                double ww=w??(h!.Value*im.PixelWidth/im.PixelHeight);
+                double hh=h??(ww*im.PixelHeight/im.PixelWidth);
+                ww*=scale;hh*=scale;
+                dc.PushOpacity(Clamp(alpha*alphaScale));
+                dc.PushTransform(new TranslateTransform(x,y));
+                if(rot!=0)dc.PushTransform(new RotateTransform(rot*180/Math.PI));
+                dc.DrawImage(im,new Rect(-ww*px,-hh*py,ww,hh));
+                if(rot!=0)dc.Pop();
+                dc.Pop();
+                dc.Pop();
+            }
+
+            void Ray(double x0,double y0,double x1,double y1,double w,double alpha){
+                double dx=x1-x0,dy=y1-y0,d=Math.Sqrt(dx*dx+dy*dy);
+                if(alpha<=.001||d<.002)return;
+                double nx=-(y1-y0)/d,ny=(x1-x0)/d;
+                var grad=new LinearGradientBrush{
+                    MappingMode=BrushMappingMode.Absolute,
+                    StartPoint=new Point(x0,y0),
+                    EndPoint=new Point(x1,y1)
+                };
+                grad.GradientStops.Add(new GradientStop(RayStart,0));
+                grad.GradientStops.Add(new GradientStop(RayMid,.58));
+                grad.GradientStops.Add(new GradientStop(RayEnd,1));
+                grad.Freeze();
+                var geo=new StreamGeometry();
+                using(var gc=geo.Open()){
+                    gc.BeginFigure(new Point(x0,y0),true,true);
+                    gc.LineTo(new Point(x1+nx*w/2,y1+ny*w/2),true,false);
+                    gc.LineTo(new Point(x1-nx*w/2,y1-ny*w/2),true,false);
+                }
+                geo.Freeze();
+                dc.PushOpacity(Clamp(alpha*alphaScale));
+                dc.DrawGeometry(grad,null,geo);
+                dc.Pop();
+            }
+
+            void Spark(double x,double y,double size,double alpha,bool gold=false){
+                if(alpha<.003)return;
+                var geo=new StreamGeometry();
+                using(var gc=geo.Open()){
+                    gc.BeginFigure(new Point(x,y-size),true,true);
+                    gc.QuadraticBezierTo(new Point(x+size*.16,y-size*.13),new Point(x+size*.68,y),true,false);
+                    gc.QuadraticBezierTo(new Point(x+size*.12,y+size*.10),new Point(x,y+size),true,false);
+                    gc.QuadraticBezierTo(new Point(x-size*.11,y+size*.11),new Point(x-size*.68,y),true,false);
+                    gc.QuadraticBezierTo(new Point(x-size*.17,y-size*.13),new Point(x,y-size),true,false);
+                }
+                geo.Freeze();
+                dc.PushOpacity(Clamp(alpha*alphaScale));
+                dc.DrawGeometry(gold?SparkGold:SparkIce,null,geo);
+                dc.Pop();
+            }
+
+            switch(id){
+                case SpellId.WanJian:
+                    RenderWanJian(isBack,elapsedMs,p,reduced,Tex,Ray,Spark);
+                    break;
+                case SpellId.ZiXiao:
+                    RenderZiXiao(isBack,elapsedMs,p,reduced,Tex,Spark);
+                    break;
+                case SpellId.FaXiang:
+                    RenderFaXiang(isBack,elapsedMs,p,reduced,Tex,Spark);
+                    break;
+            }
+
+            dc.Pop();
+            dc.Pop();
+        }
+
+        PaintLayer(back,true);
+        PaintLayer(front,false);
+        return true;
+    }
+
+    delegate void TexFn(string id,double x,double y,double? w=null,double? h=null,double scale=1,double rot=0,double alpha=1,double px=.5,double py=.5);
+    delegate void RayFn(double x0,double y0,double x1,double y1,double w,double alpha);
+    delegate void SparkFn(double x,double y,double size,double alpha,bool gold=false);
+
+    readonly record struct SwordSample(double X,double Y,double Rot,double Alpha,double Size,double Phase,double Rel);
+
+    static SwordSample? SampleSword(int i,int n,double t,SpellDef p){
+        double born=620+i*52,rel=p.ReleaseStartMs+(n-1-i)*p.ReleaseIntervalMs,flight=p.ProjectileFlightMs;
+        double slot=(double)i/(n-1);
+        (double X,double Y,double Rot) Orbit(double at){
+            double a=Mix(-2.91,-.23,slot)+.045*Math.Sin(at/540+i*.32),r=1.07+(i%2)*.085;
+            return (r*Math.Cos(a),-.49+r*.94*Math.Sin(a),a+Math.PI/2);
+        }
+        var cur=Orbit(Math.Min(t,rel));
+        double vis=Ramp(t,born,born+490),size=Mix(.27,.52,vis),phase=(t-rel)/flight;
+        if(t<born||phase>=1)return null;
+        if(phase>=0){
+            double u=Clamp(phase),turn=Smooth(u/.24),e=.14*u+.86*u*u,endpoint=p.ProjectileRangeH-.07*(i%3);
+            cur=(Mix(cur.X,endpoint,e),Mix(cur.Y,-.39-(slot-.5)*.76,Smooth(u))-.09*Math.Sin(Math.PI*u),LerpAngle(cur.Rot,Math.PI/2,turn));
+            vis*=1-Ramp(u,.73,1);
+            size*=1-.05*u;
+        }else{
+            double k=Mix(.36,1,vis);
+            cur=(cur.X*k,-.47+(cur.Y+.47)*k,cur.Rot);
+        }
+        return new(cur.X,cur.Y,cur.Rot,vis,size,phase,rel);
+    }
+
+    static void RenderWanJian(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,RayFn ray,SparkFn spark){
+        int n=reduced?p.ReducedSwordCount:p.SwordCount;
+        double charge=Env(t,0,800,3300,5100),seal=Env(t,310,950,3000,4950);
+        if(isBack){
+            tex("gold-formation",0,.035,w:1.9,h:.57,scale:.9+.12*charge,alpha:.75*charge);
+            tex("sword-seal",0,-.58,w:1.64,rot:t/7600*Tau,alpha:.54*seal);
+            for(int i=0;i<n;i++){
+                var q=SampleSword(i,n,t,p);
+                if(q is not SwordSample s)continue;
+                if(s.Phase>=0){
+                    var prev=SampleSword(i,n,Math.Max(s.Rel,t-195),p);
+                    if(prev is SwordSample pr){
+                        double x=s.X-Math.Sin(s.Rot)*s.Size*.26,y=s.Y+Math.Cos(s.Rot)*s.Size*.26;
+                        ray(pr.X-Math.Sin(pr.Rot)*pr.Size*.26,pr.Y+Math.Cos(pr.Rot)*pr.Size*.26,x,y,.07,.30*s.Alpha);
+                        ray(pr.X,pr.Y,x,y,.021,.88*s.Alpha);
+                    }
+                }
+                tex("immortal-sword",s.X,s.Y,h:s.Size,rot:s.Rot,alpha:s.Alpha);
+            }
+        }else{
+            tex("gold-glint",.32,-.43,w:.19,alpha:.85*Env(t,40,400,2400,2700),rot:t/1250);
+            tex("magic-ribbon",0,-.27,w:1.30,rot:.11*Math.Sin(t/1150),alpha:.24*Env(t,650,1350,2500,3300));
+            double hit=Env(t,3450,3800,4100,5150);
+            tex("gold-shockwave",2.64,-.45,w:.65+1.05*Ramp(t,3450,5000),h:.48+.42*Ramp(t,3450,5000),alpha:.38*hit);
+            if(!reduced){
+                for(int i=0;i<22;i++){
+                    double b=800+i*146,p0=(t-b)/1600;
+                    if(p0<0||p0>1)continue;
+                    double angle=Tau*Rand(i),rr=.25+.85*p0;
+                    double x=rr*Math.Cos(angle)+(.4+1.2*Ramp(t,2500,4500))*p0,y=-.57+rr*.7*Math.Sin(angle);
+                    spark(x,y,.011+.012*Rand(i+80),Math.Sin(Math.PI*p0)*.5,true);
+                }
+            }
+        }
+    }
+
+    static void RenderZiXiao(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,SparkFn spark){
+        double x=p.StrikeOffsetH![0],y=p.StrikeOffsetH[1],hit=p.StrikeAtMs;
+        double cloud=Env(t,400,1370,3180,4700),target=Env(t,550,1580,3450,4800);
+        double bolt=Env(t,hit,hit+165,hit+490,hit+1080),after=Ramp(t,hit,hit+1450);
+        double shock=Env(t,hit+90,hit+260,hit+590,hit+1600);
+        if(isBack){
+            tex("gold-formation",0,.02,w:1.28,h:.44,alpha:.46*Env(t,0,750,2600,4600));
+            tex("sword-seal",x,y+.01,w:1.03+.14*Ramp(t,600,1800),h:.35,rot:0,alpha:.74*target);
+            tex("thunder-cloud",x,-1.79+.035*Math.Sin(t/690),w:1.6,scale:.78+.24*cloud,alpha:.86*cloud);
+            if(!reduced){
+                tex("thunder-bolt",x+.02,-1.65,h:1.67,py:0,alpha:.94*bolt);
+                tex("thunder-bolt",x-.22,-1.30,h:1.31,rot:-.12,py:0,alpha:.22*bolt);
+            }else{
+                tex("gold-pillar",x,-.84,h:1.58,alpha:.46*bolt);
+            }
+            tex("ground-ripple",x,y,w:.55+2.05*after,h:.16+.52*after,alpha:shock*.78);
+        }else{
+            tex("gold-glint",.33,-.44,w:.22,alpha:.77*Env(t,320,900,1840,2450),rot:t/1300);
+            tex("magic-ribbon",x,-.12,w:.92,alpha:.21*Env(t,hit,hit+250,hit+720,hit+1400),rot:.06);
+            tex("gold-glint",x,y-.10,w:.36+.36*after,alpha:.80*Env(t,hit+120,hit+250,hit+410,hit+940));
+            if(!reduced){
+                for(int i=0;i<28;i++){
+                    double u=(t-hit-(i%4)*65)/(900+350*Rand(i));
+                    if(u<0||u>1)continue;
+                    double angle=Tau*Rand(i+10),r=(.14+.84*Rand(i+30))*u;
+                    spark(x+Math.Cos(angle)*r,y-.07-.42*Math.Sin(Math.PI*u)*Rand(i+55)+Math.Sin(angle)*r*.19,
+                        .008+.016*Rand(i+25),.75*Math.Sin(Math.PI*u),i%3==0);
+                }
+            }
+        }
+    }
+
+    static void RenderFaXiang(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,SparkFn spark){
+        double h=reduced?p.ReducedAvatarHeightH:p.AvatarHeightH;
+        double show=Env(t,750,2480,5480,7150),glow=Env(t,0,1580,5660,7310);
+        double lift=.025*Math.Sin(t/1150),peak=Env(t,2600,3450,5300,6550);
+        if(isBack){
+            tex("gold-pillar",0,-h*.48,h:h*.98,w:1.20,alpha:.18*glow);
+            tex("celestial-halo",0,-h*.51-.24,w:2.31,rot:reduced?0:t/18000*Tau,alpha:.68*show);
+            tex("sword-seal",0,-h*.46-.24,w:1.90,rot:reduced?0:-t/22000*Tau,alpha:.24*show);
+            tex("divine-avatar",0,-.25-lift,h:h,px:p.AvatarAnchor![0]/720d,py:p.AvatarAnchor[1]/840d,
+                scale:.94+.06*Ramp(t,750,2500),alpha:p.AvatarMaxOpacity*show);
+            tex("gold-formation",0,.06,w:2.38,h:.68,alpha:.76*glow);
+            tex("divine-lotus",0,.025,w:1.65+.18*peak,alpha:.66*Env(t,3600,4550,5750,7060));
+        }else{
+            tex("spirit-spiral",0,-.16,w:1.12,rot:.06*Math.Sin(t/880),alpha:.27*glow);
+            tex("gold-glint",0,-.70,w:.19,alpha:.55*peak);
+            if(!reduced){
+                for(int i=0;i<p.DissolveParticles;i++){
+                    double baseTime=5450+550*Rand(i+15),u=(t-baseTime)/(1100+400*Rand(i+42));
+                    if(u<0||u>1)continue;
+                    double yy=-.25-h*(.08+.67*Rand(i+8)),width=.69+.32*(1+yy/h),xx=(Rand(i+3)-.5)*width*2;
+                    xx+=Math.Sign(xx==0?1:xx)*(.35+.65*Rand(i+19))*u;
+                    yy-=u*(.14+.43*Rand(i+30));
+                    spark(xx,yy,.008+.014*Rand(i+66),.70*Math.Sin(Math.PI*u),i%4!=0);
+                }
+                for(int i=0;i<18;i++){
+                    double u=Fract(t/2400+Rand(i)),angle=Tau*Rand(i+21)+t/3200,r=.75+.40*Rand(i+4);
+                    spark(r*Math.Cos(angle),-.08-1.6*u+r*.17*Math.Sin(angle),.010+.008*Rand(i+2),.42*Math.Sin(Math.PI*u)*glow,true);
+                }
+            }
+        }
+    }
+}
+#endif

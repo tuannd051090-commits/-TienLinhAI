@@ -112,6 +112,7 @@ public partial class Pet
     readonly List<Forms.ToolStripMenuItem> realmItems=new();
     bool CanReplay=>IsVisible&&!hidden&&!full&&!locked&&!asleep&&!dark&&
         !drag&&!PreviewActive()&&reward==null&&pose is not (Pose.Breakthrough or Pose.Celebration);
+    readonly List<(SpellId Id,string Label,Forms.ToolStripMenuItem Item)> spellItems=new();
     void UpdateRealmMenu(){
         int unlocked=Stage.At(p.Total).Index;
         bool enabled=unlocked>0&&CanReplay;
@@ -119,6 +120,17 @@ public partial class Pet
             realmItems[i].Available=i<unlocked;
             realmItems[i].Enabled=i<unlocked&&enabled;
         }
+#if NET10_0_OR_GREATER
+        long now=Environment.TickCount64;
+        long wait=Math.Max(0,(spellCooldownUntil-now+999)/1000);
+        bool ready=SpellPack.Shared!=null&&p.Effects.Enabled&&activeSpell==null&&!drag&&!hidden&&!full&&wait==0;
+        foreach(var (id,label,item) in spellItems){
+            int req=SpellRealm(id);
+            bool realmOk=Testing||spellTestUnlock||unlocked>=req;
+            item.Enabled=realmOk&&(Testing||spellTestUnlock||ready);
+            item.Text=realmOk?(wait>0&&!Testing&&!spellTestUnlock?$"{label} ({wait}s)":label):$"{label} ({Stage.All[req].Name})";
+        }
+#endif
     }
     void ReplayRealm(int index){
         if(index<1||index>Stage.At(p.Total).Index||!CanReplay)return;
@@ -135,7 +147,7 @@ public partial class Pet
         Add("Tiểu Thanh Y  •  Hồ sơ và cài đặt",Profile);
 #if NET10_0_OR_GREATER
         Add("Xem trước hoạt ảnh",()=>OpenPreview());
-        Add("Tải lại tài nguyên",async ()=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload()));
+        Add("Tải lại tài nguyên",async ()=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload(),SpellPack.Reload()));
 #endif
         Toggle("Ẩn nhân vật",false,b=>{hidden=b;if(b)Hide();else if(!full)Show();ResetClock();});
         Toggle("Tạm dừng di chuyển",false,b=>paused=b);
@@ -144,9 +156,23 @@ public partial class Pet
         Toggle("Cho chuột xuyên qua",false,b=>Native.Style(handle,through=b));
         menu.Items.Add(new Forms.ToolStripSeparator());
         Add("Ghé con trỏ",CursorTrip);Add("Thăm biểu tượng",Explore);Add("Đậu trên cửa sổ",Edge);
-        Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Top+work.Height*.35,Pose.Fly));
+        Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Bottom-H,Pose.Fly));
         Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
         Add("Thi triển pháp thuật",()=>Select(Pose.Magic,CastSeconds));
+#if NET10_0_OR_GREATER
+        var spellsMenu=new Forms.ToolStripMenuItem("Pháp thuật");
+        foreach(var (id,label) in new[]{(SpellId.WanJian,"Vạn Kiếm Quy Tông"),(SpellId.ZiXiao,"Tử Tiêu Thần Lôi"),(SpellId.FaXiang,"Thiên Địa Pháp Tướng")}){
+            var item=new Forms.ToolStripMenuItem(label);
+            item.Click+=(_,_)=>CastSpell(id);
+            spellsMenu.DropDownItems.Add(item);
+            spellItems.Add((id,label,item));
+        }
+        spellsMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
+        var unlockSpells=new Forms.ToolStripMenuItem("Mở khóa thử nghiệm"){CheckOnClick=true};
+        unlockSpells.Click+=(_,_)=>{spellTestUnlock=unlockSpells.Checked;UpdateRealmMenu();};
+        spellsMenu.DropDownItems.Add(unlockSpells);
+        menu.Items.Add(spellsMenu);
+#endif
         foreach(int index in Enumerable.Range(1,Stage.All.Length-1)){
             var item=new Forms.ToolStripMenuItem("Hiệu ứng đột phá "+Stage.All[index].Name);
             item.Click+=(_,_)=>ReplayRealm(index);

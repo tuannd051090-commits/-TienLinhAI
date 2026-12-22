@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "renderer": "spellEngineV1",
+  "units": "H = rendered whole sprite height, milliseconds",
+  "baseAnimationPack": "ThanhY-HD-V3",
+  "textures": {
+    "celestial-halo": {
+      "file": "textures/celestial-halo.png",
+      "width": 516,
+      "height": 520
+    },
+    "divine-avatar": {
+      "file": "textures/divine-avatar.png",
+      "width": 720,
+      "height": 840
+    },
+    "divine-lotus": {
+      "file": "textures/divine-lotus.png",
+      "width": 520,
+      "height": 384
+    },
+    "gold-formation": {
+      "file": "textures/gold-formation.png",
+      "width": 520,
+      "height": 284
+    },
+    "gold-glint": {
+      "file": "textures/gold-glint.png",
+      "width": 309,
+      "height": 323
+    },
+    "gold-pillar": {
+      "file": "textures/gold-pillar.png",
+      "width": 420,
+      "height": 519
+    },
+    "gold-shockwave": {
+      "file": "textures/gold-shockwave.png",
+      "width": 501,
+      "height": 496
+    },
+    "ground-ripple": {
+      "file": "textures/ground-ripple.png",
+      "width": 518,
+      "height": 338
+    },
+    "ice-stars": {
+      "file": "textures/ice-stars.png",
+      "width": 437,
+      "height": 331
+    },
+    "immortal-sword": {
+      "file": "textures/immortal-sword.png",
+      "width": 225,
+      "height": 650
+    },
+    "magic-ribbon": {
+      "file": "textures/magic-ribbon.png",
+      "width": 520,
+      "height": 498
+    },
+    "spirit-spiral": {
+      "file": "textures/spirit-spiral.png",
+      "width": 443,
+      "height": 500
+    },
+    "sword-seal": {
+      "file": "textures/sword-seal.png",
+      "width": 598,
+      "height": 597
+    },
+    "thunder-bolt": {
+      "file": "textures/thunder-bolt.png",
+      "width": 417,
+      "height": 622
+    },
+    "thunder-cloud": {
+      "file": "textures/thunder-cloud.png",
+      "width": 734,
+      "height": 357
+    }
+  },
+  "poses": {
+    "meditation-cast": {
+      "file": "poses/meditation-cast.png",
+      "width": 720,
+      "height": 840,
+      "anchor": [
+        360,
+        736
+      ],
+      "facing": "right"
+    },
+    "standing-cast": {
+      "file": "poses/standing-cast.png",
+      "width": 720,
+      "height": 840,
+      "anchor": [
+        360,
+        736
+      ],
+      "facing": "right"
+    }
+  },
+  "defaults": {
+    "allowAutoCast": false,
+    "globalCooldownMs": 20000,
+    "reducedMotion": false,
+    "maxParticles": 84,
+    "clickThrough": true,
+    "clearOnHide": true
+  },
+  "spells": {
+    "WanJian": {
+      "name": "Vạn Kiếm Quy Tông",
+      "description": "Kiếm trận 13 linh kiếm hội tụ sau lưng, từng kiếm lao tới và tàn quang theo quỹ đạo.",
+      "durationMs": 5400,
+      "pose": "standing-cast",
+      "requiredRealmSuggested": "Đề xuất: Hóa Thần",
+      "boundsH": [
+        -2.0,
+        -2.2,
+        3.7,
+        0.6
+      ],
+      "swordCount": 13,
+      "reducedSwordCount": 7,
+      "releaseStartMs": 2570,
+      "releaseIntervalMs": 95,
+      "projectileFlightMs": 840,
+      "projectileRangeH": 2.95,
+      "phases": [
+        [
+          0,
+          "Kết ấn"
+        ],
+        [
+          700,
+          "Triệu hồi linh kiếm"
+        ],
+        [
+          1600,
+          "Vạn kiếm tụ trận"
+        ],
+        [
+          2570,
+          "Vạn kiếm xuất kích"
+        ],
+        [
+          4500,
+          "Tàn quang"
+        ]
+      ]
+    },
+    "ZiXiao": {
+      "name": "Tử Tiêu Thần Lôi",
+      "description": "Mây lôi tụ ở một điểm bên cạnh, một đợt thiên lôi tím và sóng xung kích lan từ mặt đất.",
+      "durationMs": 4900,
+      "pose": "standing-cast",
+      "requiredRealmSuggested": "Đề xuất: Hợp Thể",
+      "boundsH": [
+        -1.1,
+        -2.6,
+        3.0,
+        0.7
+      ],
+      "strikeOffsetH": [
+        1.28,
+        0.01
+      ],
+      "strikeAtMs": 2060,
+      "reducedMotionNoLightning": true,
+      "phases": [
+        [
+          0,
+          "Dẫn lôi"
+        ],
+        [
+          650,
+          "Mây lôi hội tụ"
+        ],
+        [
+          1600,
+          "Tụ điện"
+        ],
+        [
+          2060,
+          "Thiên lôi giáng thế"
+        ],
+        [
+          3200,
+          "Lôi quang tan dần"
+        ]
+      ]
+    },
+    "FaXiang": {
+      "name": "Thiên Địa Pháp Tướng",
+      "description": "Pháp tướng chibi khổng lồ giống hệt Tiểu Thanh Y gốc; hào quang vàng tím, đại trận sen, linh khí tan dần.",
+      "durationMs": 7400,
+      "pose": "meditation-cast",
+      "requiredRealmSuggested": "Đề xuất: Đại Thừa",
+      "boundsH": [
+        -2.1,
+        -3.65,
+        2.1,
+        0.85
+      ],
+      "avatarHeightH": 3.2,
+      "reducedAvatarHeightH": 2.3,
+      "avatarMaxOpacity": 0.65,
+      "dissolveParticles": 64,
+      "phases": [
+        [
+          0,
+          "Linh lực hội tụ"
+        ],
+        [
+          950,
+          "Pháp tướng hiện thân"
+        ],
+        [
+          2400,
+          "Thiên địa cộng minh"
+        ],
+        [
+          4500,
+          "Kim liên khai nở"
+        ],
+        [
+          5650,
+          "Hóa linh khí"
+        ]
+      ],
+      "avatarAnchor": [
+        360,
+        736
+      ]
+    }
+  }
+}

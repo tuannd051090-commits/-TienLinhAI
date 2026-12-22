@@ -14,6 +14,7 @@ public sealed partial class AnimationPreview:Window
     readonly TextBlock status=new(){TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,8,0,8)};
     readonly TextBlock counter=new(){Margin=new Thickness(0,6,0,6)};
     readonly ComboBox action=new(){ItemsSource=Enum.GetValues<Pose>(),SelectedIndex=0,Width=128};
+    readonly ComboBox spellBox=new(){ItemsSource=new[]{"Hoạt ảnh thường","Vạn Kiếm Quy Tông","Tử Tiêu Thần Lôi","Thiên Địa Pháp Tướng"},SelectedIndex=0,Width=156};
     readonly ComboBox speed=new(){ItemsSource=new[]{.25,.5,1,1.5,2},SelectedIndex=2,Width=62};
     readonly CheckBox left=new(){Content="Nhìn trái",VerticalAlignment=VerticalAlignment.Center};
     readonly ComboBox outfit=new(){Width=108,SelectedIndex=0};
@@ -23,6 +24,7 @@ public sealed partial class AnimationPreview:Window
         protected override void OnRender(DrawingContext dc)=>dc.DrawDrawing(drawing);
     }
     readonly VfxEngine fx=new();
+    readonly SpellEngine spellFx=new();
     readonly VfxOptions options=new(){Quality="high"};
     readonly Slider size=new(){Minimum=80,Maximum=340,Value=155,Width=102};
     readonly CheckBox effects=new(){Content="VFX",IsChecked=true};
@@ -41,7 +43,7 @@ public sealed partial class AnimationPreview:Window
         Top(row);
         void Add(FrameworkElement e){e.Margin=new Thickness(0,4,8,4);row.Children.Add(e);}
         Button ButtonFor(string label){var b=new Button{Content=label,Padding=new Thickness(9,4,9,4)};Add(b);return b;}
-        Add(action);Add(left);
+        Add(action);Add(spellBox);Add(left);
         Add(new TextBlock{Text="Tốc độ ×",VerticalAlignment=VerticalAlignment.Center});Add(speed);
         var play=ButtonFor("Tạm dừng");
         play.Click+=(_,_)=>{playing=!playing;play.Content=playing?"Tạm dừng":"Phát";
@@ -53,16 +55,21 @@ public sealed partial class AnimationPreview:Window
         outfit.SelectedIndex=sword.SelectedIndex=0;
         Add(outfit);Add(sword);
         ButtonFor("Đổi nền").Click+=(_,_)=>stage.Background=stage.Background==Brushes.MidnightBlue?Brushes.White:Brushes.MidnightBlue;
-        ButtonFor("Tải lại").Click+=async (_,_)=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload());
+        ButtonFor("Tải lại").Click+=async (_,_)=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload(),SpellPack.Reload());
         Add(effects);Add(new TextBlock{Text="Cỡ"});Add(size);
-        effects.Click+=(_,_)=>{options.Enabled=effects.IsChecked==true;fx.Clear();Render();};
-        size.ValueChanged+=(_,_)=>{fx.Clear();Render();};
+        effects.Click+=(_,_)=>{options.Enabled=effects.IsChecked==true;fx.Clear();spellFx.Clear();Render();};
+        size.ValueChanged+=(_,_)=>{fx.Clear();spellFx.Clear();Render();};
         Top(counter);
         stage.ClipToBounds=true;
-        stage.Child=new Grid{Children={new Plane(fx.Back),actor,new Plane(fx.Front)}};
-        Loaded+=async (_,_)=>{if(VfxPack.Shared==null)await VfxPack.Reload();Reset();};
-        stage.SizeChanged+=(_,_)=>{fx.Clear();Render();};body.Children.Add(stage);
-        action.SelectionChanged+=(_,_)=>Reset();
+        stage.Child=new Grid{Children={new Plane(fx.Back),new Plane(spellFx.Back),actor,new Plane(fx.Front),new Plane(spellFx.Front)}};
+        Loaded+=async (_,_)=>{
+            if(VfxPack.Shared==null)await VfxPack.Reload();
+            if(SpellPack.Shared==null)await SpellPack.Reload();
+            Reset();
+        };
+        stage.SizeChanged+=(_,_)=>{fx.Clear();spellFx.Clear();Render();};body.Children.Add(stage);
+        action.SelectionChanged+=(_,_)=>{spellBox.SelectedIndex=0;Reset();};
+        spellBox.SelectionChanged+=(_,_)=>Reset();
         outfit.SelectionChanged+=(_,_)=>Reset();
         sword.SelectionChanged+=(_,_)=>Reset();
         left.Click+=(_,_)=>Render();
@@ -74,30 +81,55 @@ public sealed partial class AnimationPreview:Window
     void Reset(){
         status.Text=Assets.Shared.Status;
         actor.Equip(outfit.SelectedIndex,sword.SelectedIndex);
-        fx.Clear();actor.Restart();time=0;previous=watch.Elapsed.TotalSeconds;
+        fx.Clear();spellFx.Clear();actor.Restart();time=0;previous=watch.Elapsed.TotalSeconds;
         Render();
     }
+    SpellId? SelectedSpell=>spellBox.SelectedIndex switch{
+        1=>SpellId.WanJian,
+        2=>SpellId.ZiXiao,
+        3=>SpellId.FaXiang,
+        _=>null
+    };
     void Render(){
         var now=watch.Elapsed.TotalSeconds;
         if(playing)time+=(now-previous)*(double)speed.SelectedItem;
         previous=now;
+        int d=left.IsChecked==true?-1:1;
+        double h=size.Value;
+        if(SelectedSpell is SpellId spId&&SpellPack.Shared is SpellPack sp&&sp.Spells.TryGetValue(spId.ToString(),out var def)){
+            fx.Clear();
+            if(stage.ActualHeight>0)
+                h=Math.Min(h,Math.Min(stage.ActualHeight,stage.ActualWidth)/(spId==SpellId.FaXiang?4.4:3.8));
+            actor.Height=h;actor.Width=h*720/840;
+            actor.RenderTransform=new TranslateTransform(0,spId==SpellId.FaXiang?h*.65:0);
+            actor.SetSpellPose(sp.PoseImages[def.Pose]);
+            var spellPose=spId==SpellId.FaXiang?Pose.Meditation:Pose.Magic;
+            actor.DrawLive(spellPose,time,left.IsChecked==true,false);
+            double dy=spId==SpellId.FaXiang?h*.65:0;
+            var spellFoot=new Point(stage.ActualWidth/2,stage.ActualHeight/2+dy+h*(736d/840-.5));
+            double elapsedMs=(time*1000)%def.DurationMs;
+            spellFx.Render(sp,spId,elapsedMs,spellFoot,h,d,1,false,effects.IsChecked!=true);
+            clock.Interval=TimeSpan.FromMilliseconds(Math.Clamp(16/(double)speed.SelectedItem,4,500));
+            counter.Text=$"{def.Name}   •   {(int)elapsedMs}/{def.DurationMs} ms   •   {def.RequiredRealmSuggested}";
+            return;
+        }
+        actor.SetSpellPose(null);
+        spellFx.Clear();
         var pose=(Pose)action.SelectedItem;
         var wait=actor.DrawLive(pose,time,left.IsChecked==true,false);
-        double h=size.Value;
         if(pose is Pose.Magic or Pose.Breakthrough&&stage.ActualHeight>0)
             h=Math.Min(h,Math.Min(stage.ActualHeight,stage.ActualWidth)/3.35);
         actor.Height=h;actor.Width=h*720/840;
-        int d=left.IsChecked==true?-1:1;
-        double dx=0,dy=0;
+        double dx=0,dy2=0;
         if(pose is Pose.Fly or Pose.Run){
             double phase=time%4/4;
             if(phase<.01)fx.Clear();
             if(pose==Pose.Fly)phase=Route.Flight(phase);
             dx=d*(phase-.5)*Math.Max(0,stage.ActualWidth-h);
-            dy=pose==Pose.Fly?Math.Sin(phase*2*Math.PI)*h*.25:0;
+            dy2=pose==Pose.Fly?Math.Sin(phase*2*Math.PI)*h*.25:0;
         }
-        actor.RenderTransform=new TranslateTransform(dx,dy);
-        var foot=new Point(stage.ActualWidth/2+dx,stage.ActualHeight/2+dy+h*(736d/840-.5));
+        actor.RenderTransform=new TranslateTransform(dx,dy2);
+        var foot=new Point(stage.ActualWidth/2+dx,stage.ActualHeight/2+dy2+h*(736d/840-.5));
         wait=Math.Min(wait,fx.Update(VfxPack.Shared,pose,time*1000,new(foot,h,d),options,.8));
         if(pose is Pose.Fly or Pose.Run)wait=Math.Min(wait,25);
         clock.Interval=TimeSpan.FromMilliseconds(Math.Clamp(wait/(double)speed.SelectedItem,4,500));

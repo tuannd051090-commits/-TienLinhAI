@@ -58,6 +58,7 @@ internal sealed class VfxOverlay:Window
 public partial class Pet
 {
     readonly VfxEngine fx=new();
+    readonly SpellEngine spellFx=new();
     VfxOverlay? below,above;
     double fxDue;
     void StopEffects(){
@@ -65,16 +66,35 @@ public partial class Pet
         if(below?.IsVisible==true)below.Hide();
         if(above?.IsVisible==true)above.Hide();
         fx.Clear();
+        spellFx.Clear();
     }
     double Effects(long now){
-        if(!p.Effects.Enabled||Assets.Shared.Pack==null||VfxPack.Shared==null){
+        if(!p.Effects.Enabled||Assets.Shared.Pack==null){
+            if(fxDue!=0)StopEffects();
+            return 500;
+        }
+        var foot=new Point((int)x+W/2,(int)y+H*736/840);
+        if(activeSpell is SpellId spell&&SpellPack.Shared is SpellPack sp&&sp.Spells.TryGetValue(spell.ToString(),out var def)){
+            bool reduced=p.Quiet||p.Effects.ReduceMotion||p.Effects.AutoReduce&&immersive;
+            double opacity=Math.Clamp(p.Effects.Brightness,0,1)*(p.Quiet?.65:1);
+            if(spellFx.Render(sp,spell,now-spellStart,foot,H,flip?-1:1,opacity,reduced,!IsVisible)){
+                var b=def.BoundsH;
+                double x1=flip?-b[2]:b[0],x2=flip?-b[0]:b[2];
+                var area=new Rect(foot.X+x1*H,foot.Y+b[1]*H,(x2-x1)*H,(b[3]-b[1])*H);
+                (below??=new()).Paint(spellFx.Back,handle,false,Topmost,area);
+                (above??=new()).Paint(spellFx.Front,handle,true,Topmost,area);
+            }else{
+                StopEffects();
+            }
+            return reduced?1000d/30:1000d/60;
+        }
+        if(VfxPack.Shared==null){
             if(fxDue!=0)StopEffects();
             return 500;
         }
         if(now<fxDue&&pose!=Pose.Fly)return fxDue-now;
         var stage=Stage.At(p.Total);
         double start=Stage.All[stage.Index].Hours*3600000d;
-        var foot=pose==Pose.Fly?new Point(x+W/2,y+H*736/840):new Point((int)x+W/2,(int)y+H*736/840);
         double wait=fx.Update(VfxPack.Shared,pose,now,new(foot,H,flip?-1:1),p.Effects,
             stage.Goal==0?1:(p.Total-start)/(stage.Goal-start),p.Quiet||p.Effects.AutoReduce&&immersive,
             replayingRealm?replayRealm:stage.Index);

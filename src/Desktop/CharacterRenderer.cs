@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.IO;
 
 namespace TienLinh;
@@ -32,6 +33,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
 #if NET10_0_OR_GREATER
         canvas.Children.Add(outgoing);
         canvas.Children.Add(image);
+        image.RenderTransform=poseScale;
         box.Child=canvas;
         Loaded+=(_,_)=>{Assets.Shared.Changed+=Refresh;Refresh();};
         Unloaded+=(_,_)=>Assets.Shared.Changed-=Refresh;
@@ -45,41 +47,58 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     }
 #if NET10_0_OR_GREATER
     readonly Image outgoing=new(){Stretch=Stretch.Fill,Opacity=0,IsHitTestVisible=false};
+    readonly ScaleTransform poseScale=new(1,1,360,736);
     bool swordLanding;
     void BlendFlight(Pose from,Pose to,bool castFrame=false,bool enabled=true){
-        bool blend=(swordLanding&&from==Pose.Landing&&to is Pose.Landing or Pose.Idle or Pose.Sit or Pose.Happy)||castFrame||(from,to) is (Pose.Walk or Pose.Run,Pose.Jump or Pose.Landing) or
-            (Pose.Idle or Pose.Sit,Pose.Walk or Pose.Run or Pose.Jump) or
-            (Pose.Walk,Pose.Run) or (Pose.Run,Pose.Walk) or (Pose.Jump,Pose.Fly) or (Pose.Fly,Pose.Fall) or (Pose.Fall,Pose.Landing);
-        if(!enabled||!blend||image.Source==null){
+        if(!enabled||!castFrame||image.Source==null){
             outgoing.BeginAnimation(OpacityProperty,null);image.BeginAnimation(OpacityProperty,null);
-            outgoing.Source=null;return;
+            image.Opacity=1;outgoing.Source=null;
+            AnimateScaleTransition(from,to,enabled&&!castFrame);
+            return;
         }
         outgoing.Width=image.Width;outgoing.Height=image.Height;
         Canvas.SetLeft(outgoing,Canvas.GetLeft(image));Canvas.SetTop(outgoing,Canvas.GetTop(image));
         outgoing.Source=image.Source;
-        if(castFrame){
-            // Keep the opaque center stable while the hand and petals change.
-            var fade=TimeSpan.FromMilliseconds(160);
-
-            var release=new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
-            release.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(1,TimeSpan.Zero));
-            release.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(1,TimeSpan.FromMilliseconds(85)));
-            release.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(0,TimeSpan.FromMilliseconds(245)));
-            outgoing.BeginAnimation(OpacityProperty,release);
-            image.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,fade));
+        // Keep the opaque center stable while the hand and petals change.
+        var fade=TimeSpan.FromMilliseconds(160);
+        var release=new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
+        release.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(1,TimeSpan.Zero));
+        release.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(1,TimeSpan.FromMilliseconds(85)));
+        release.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(0,TimeSpan.FromMilliseconds(245)));
+        outgoing.BeginAnimation(OpacityProperty,release);
+        image.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,fade));
+    }
+    void AnimateScaleTransition(Pose from,Pose to,bool enabled){
+        if(!enabled){
+            poseScale.BeginAnimation(ScaleTransform.ScaleXProperty,null);
+            poseScale.BeginAnimation(ScaleTransform.ScaleYProperty,null);
+            poseScale.ScaleX=1;poseScale.ScaleY=1;
             return;
         }
-        var span=new Duration(TimeSpan.FromMilliseconds(to is Pose.Fly or Pose.Fall?145:swordLanding?90:to==Pose.Landing?55:85));
-        outgoing.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(1,0,span));
-        image.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,span));
+        double sx=1,sy=1,ms=0;
+        if(from==Pose.Jump&&to==Pose.Fly){sx=1.08;sy=1.10;ms=260;}
+        else if(from==Pose.Fly&&to is Pose.Landing or Pose.Sit or Pose.Idle or Pose.Happy or Pose.Meditation){sx=0.86;sy=0.84;ms=380;}
+        else if(from==Pose.Fall&&to==Pose.Landing){sx=1.05;sy=0.92;ms=130;}
+        if(ms<=0){
+            poseScale.BeginAnimation(ScaleTransform.ScaleXProperty,null);
+            poseScale.BeginAnimation(ScaleTransform.ScaleYProperty,null);
+            poseScale.ScaleX=1;poseScale.ScaleY=1;
+            return;
+        }
+        var ease=new System.Windows.Media.Animation.CubicEase{EasingMode=System.Windows.Media.Animation.EasingMode.EaseOut};
+        var dur=new Duration(TimeSpan.FromMilliseconds(ms));
+        poseScale.BeginAnimation(ScaleTransform.ScaleXProperty,new System.Windows.Media.Animation.DoubleAnimation(sx,1,dur){EasingFunction=ease});
+        poseScale.BeginAnimation(ScaleTransform.ScaleYProperty,new System.Windows.Media.Animation.DoubleAnimation(sy,1,dur){EasingFunction=ease});
     }
     readonly Image image=new(){Stretch=Stretch.Fill};
     readonly Canvas canvas=new(){Width=720,Height=840,ClipToBounds=true};
     readonly Viewbox box=new();
     SpriteClip? active;
+    System.Windows.Media.Imaging.BitmapSource? spellPose;
     double start;
     public int FrameIndex{get;private set;}
-    public void Restart(){active=null;}
+    public void Restart(){active=null;spellPose=null;}
+    internal void SetSpellPose(System.Windows.Media.Imaging.BitmapSource? poseImage)=>spellPose=poseImage;
 #endif
     public void Draw(Pose pose,double seconds,bool lookLeft,bool silent)=>
         RenderFrame(pose,seconds,lookLeft,silent,false);
@@ -98,30 +117,47 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     void RenderFrame(Pose pose,double seconds,bool lookLeft,bool silent,bool live){
         bool lastFacing=left;left=lookLeft;quiet=silent;last=seconds;
 #if NET10_0_OR_GREATER
+        if(spellPose!=null){
+            outgoing.BeginAnimation(OpacityProperty,null);image.BeginAnimation(OpacityProperty,null);
+            image.Opacity=1;outgoing.Source=null;
+            poseScale.BeginAnimation(ScaleTransform.ScaleXProperty,null);
+            poseScale.BeginAnimation(ScaleTransform.ScaleYProperty,null);
+            poseScale.ScaleX=1;poseScale.ScaleY=1;
+            image.Width=720;image.Height=840;
+            Canvas.SetLeft(image,0);Canvas.SetTop(image,0);
+            if(!ReferenceEquals(image.Source,spellPose))image.Source=spellPose;
+            canvas.RenderTransform=lookLeft?mirror:Transform.Identity;
+            ApplyAmbientVisuals(pose,silent);
+            if(Content!=box)Content=box;
+            return;
+        }
         if(Assets.Shared.Pack is SpritePack pack){
             bool restart=active==null||current!=pose||!ReferenceEquals(owner,pack)||outfit!=(dress,sword);
             if(restart){
                 if(current!=pose){
+                    bool nextSwordLanding=current is Pose.Fly or Pose.Fall&&pose==Pose.Landing&&live&&!silent;
+                    if(nextSwordLanding)swordLanding=true;
                     BlendFlight(current,pose,enabled:live&&!silent&&lookLeft==lastFacing);
-                    swordLanding=current==Pose.Fall&&pose==Pose.Landing&&live&&!silent;
+                    swordLanding=nextSwordLanding;
                 }
                 active=pack.Resolve(pose,dress,sword);owner=pack;outfit=(dress,sword);start=seconds;
-                playback.Reset(seconds,swordLanding?10:active.Fps);
+                playback.Reset(seconds,swordLanding?7:active.Fps);
             }
             current=pose;
             if(active==null)return;
             // Keep the sword and the rider aligned while the route and trail move independently.
             FrameIndex=live&&pose==Pose.Fall?Math.Min(1,active.Frames.Length-1):live&&pose==Pose.Fly?0:
-                live&&pose!=Pose.Magic?playback.Advance(seconds,swordLanding?10:active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
+                live&&pose!=Pose.Magic?playback.Advance(seconds,swordLanding?7:active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
             var f=active.Frames[FrameIndex];
             if(!ReferenceEquals(image.Source,f.Image)){
-                if(!restart&&swordLanding)BlendFlight(pose,pose);
                 if(live&&!restart&&pose==Pose.Magic&&!silent)BlendFlight(pose,pose,true);
                 image.Width=f.Width;image.Height=f.Height;
+                poseScale.CenterX=f.AnchorX;poseScale.CenterY=f.AnchorY;
                 Canvas.SetLeft(image,360-f.AnchorX);Canvas.SetTop(image,736-f.AnchorY);
                 image.Source=f.Image;
             }
             canvas.RenderTransform=active.Mirror(left)?mirror:Transform.Identity;
+            ApplyAmbientVisuals(pose,silent);
             if(Content!=box)Content=box;
             return;
         }
@@ -135,5 +171,39 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     SpritePack? owner;
     (int,int) outfit;
     readonly ScaleTransform mirror=new(-1,1,360,0);
+    readonly DropShadowEffect ambientEffect=new(){RenderingBias=RenderingBias.Performance};
+    Pose? effectPose;
+    bool effectQuiet;
+    void ApplyAmbientVisuals(Pose pose,bool silent){
+        if(effectPose==pose&&effectQuiet==silent)return;
+        effectPose=pose;effectQuiet=silent;
+        if(silent){
+            image.Effect=null;
+            return;
+        }
+        switch(pose){
+            case Pose.Meditation:
+            case Pose.Working:
+                ambientEffect.Color=Color.FromRgb(94,234,212);
+                ambientEffect.ShadowDepth=0;ambientEffect.BlurRadius=22;ambientEffect.Opacity=0.45;
+                break;
+            case Pose.Happy:
+            case Pose.Celebration:
+            case Pose.Breakthrough:
+            case Pose.Magic:
+                ambientEffect.Color=Color.FromRgb(253,224,71);
+                ambientEffect.ShadowDepth=0;ambientEffect.BlurRadius=24;ambientEffect.Opacity=0.55;
+                break;
+            case Pose.Angry:
+                ambientEffect.Color=Color.FromRgb(248,113,113);
+                ambientEffect.ShadowDepth=0;ambientEffect.BlurRadius=18;ambientEffect.Opacity=0.40;
+                break;
+            default:
+                ambientEffect.Color=Colors.Black;
+                ambientEffect.ShadowDepth=6;ambientEffect.Direction=270;ambientEffect.BlurRadius=12;ambientEffect.Opacity=0.25;
+                break;
+        }
+        if(!ReferenceEquals(image.Effect,ambientEffect))image.Effect=ambientEffect;
+    }
 #endif
 }

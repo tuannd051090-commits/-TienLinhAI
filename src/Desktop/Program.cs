@@ -85,6 +85,10 @@ public partial class Pet:Window
     Pose arrival;
     bool swordTrip,settling;
     double flightHeight;
+    SpellId? activeSpell;
+    long spellStart,spellCooldownUntil;
+    Pose spellReturnPose=Pose.Idle;
+    bool spellTestUnlock;
     const double CastSeconds=6, BreakthroughSeconds=8;
     public Pet(Store storage)
     {
@@ -94,6 +98,7 @@ public partial class Pet:Window
         IsVisibleChanged+=(_,_)=>{if(!IsVisible)StopEffects();};
         Closed+=(_,_)=>{below?.Close();above?.Close();};
         _=VfxPack.Reload();
+        _=SpellPack.Reload();
 #endif
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
         AllowsTransparency=true;Background=Brushes.Transparent;ShowInTaskbar=false;ShowActivated=false;
@@ -154,7 +159,7 @@ public partial class Pet:Window
     }
     void ResetClock(){
 #if NET10_0_OR_GREATER
-        if(dark||locked||asleep||hidden)StopEffects();
+        if(dark||locked||asleep||hidden){CancelSpell(false);StopEffects();}
 #endif
         p.Tick(Environment.TickCount64,false,DateTime.Now);check=0;Save();
     }
@@ -183,6 +188,7 @@ public partial class Pet:Window
         SetWindowPos(handle,0,(int)x,(int)y,0,0,21);
     }
     void Select(Pose state,double seconds=5){
+        CancelSpell(false);
         replayRealm=0;
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
 #if NET10_0_OR_GREATER
@@ -193,6 +199,7 @@ public partial class Pet:Window
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
     }
     void Move(Pose state,double a,double b,Pose end){
+        CancelSpell(false);
         replayRealm=0;
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         double distance=Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2));
@@ -213,6 +220,48 @@ public partial class Pet:Window
                 ?Math.Clamp(distance/(H*(state==Pose.Walk?.42:1.2)),.38,7)
                 :Math.Clamp(distance/230,.5,7);
         pose=state;
+    }
+    internal static int SpellRealm(SpellId id)=>id switch{
+        SpellId.WanJian=>4, // Hóa Thần
+        SpellId.ZiXiao=>6,  // Hợp Thể
+        SpellId.FaXiang=>7, // Đại Thừa
+        _=>0
+    };
+    internal bool CastSpell(SpellId id,bool bypassRealm=false){
+        long now=Environment.TickCount64;
+        if(SpellPack.Shared is not SpellPack sp||!sp.Spells.TryGetValue(id.ToString(),out var def))return false;
+        if(!p.Effects.Enabled||hidden||full||drag||locked||asleep||dark)return false;
+        if(activeSpell!=null)return false;
+        if(!bypassRealm&&!Testing&&!spellTestUnlock){
+            if(Stage.At(p.Total).Index<SpellRealm(id))return false;
+            if(now<spellCooldownUntil)return false;
+        }
+        if(id is SpellId.WanJian or SpellId.ZiXiao){
+            double need=id==SpellId.WanJian?2.6*H:1.8*H;
+            double leftSpace=x+W/2-work.Left,rightSpace=work.Right-(x+W/2);
+            double curSpace=flip?leftSpace:rightSpace,altSpace=flip?rightSpace:leftSpace;
+            if(curSpace<need&&altSpace>curSpace)flip=!flip;
+        }
+        spellReturnPose=pose is Pose.Meditation or Pose.Sit or Pose.Idle?pose:Pose.Idle;
+        Detach();swordTrip=settling=false;duration=0;replayRealm=0;
+        activeSpell=id;spellStart=now;
+        spellCooldownUntil=now+sp.Defaults.GlobalCooldownMs;
+        pose=id==SpellId.FaXiang?Pose.Meditation:Pose.Magic;
+        next=now+def.DurationMs;
+        (fairy as CharacterRenderer)?.SetSpellPose(sp.PoseImages[def.Pose]);
+        fxDue=0;
+        if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
+        return true;
+    }
+    internal void CancelSpell(bool restorePose=true){
+        if(activeSpell==null)return;
+        activeSpell=null;
+        (fairy as CharacterRenderer)?.SetSpellPose(null);
+        StopEffects();
+        if(restorePose&&pose is not (Pose.Breakthrough or Pose.Celebration or Pose.Dragged)){
+            pose=spellReturnPose;
+            next=Environment.TickCount64+3000;
+        }
     }
     readonly Routine routine=new();
     int replayRealm;
@@ -235,7 +284,7 @@ public partial class Pet:Window
             case Intent.Study:Select(Pose.Thinking,1.8);break;
             case Intent.Visit:Explore();break;
             case Intent.Perch:Edge();break;
-            case Intent.Glide:Move(Pose.Fly,a,work.Top+rng.NextDouble()*(work.Height-H),Pose.Meditation);break;
+            case Intent.Glide:Move(Pose.Fly,a,b,Pose.Meditation);break;
             case Intent.Cursor:CursorTrip();break;
             case Intent.Cast:Select(Pose.Magic,CastSeconds);break;
             default:
@@ -313,14 +362,22 @@ public partial class Pet:Window
             Select(Pose.Happy,2.4);
         }
         if(paused&&pose==Pose.Magic&&now>=next)Select(Pose.Happy,2);
-        if(!paused&&!drag){
+        if(activeSpell is SpellId runningSpell){
+            if(!p.Effects.Enabled||hidden||full||drag||locked||asleep||dark||SpellPack.Shared is not SpellPack sp||
+               !sp.Spells.TryGetValue(runningSpell.ToString(),out var def)){
+                CancelSpell(!drag);
+            }else if(now-spellStart>=def.DurationMs){
+                CancelSpell(true);
+            }
+        }
+        if(activeSpell==null&&!paused&&!drag){
             Follow(now);
             if(duration>0){
                 elapsed+=dt;double f=Math.Min(1,elapsed/duration);
                 var u=pose is Pose.Walk or Pose.Run?Route.Ground(f):pose==Pose.Jump?Route.Ease(f):f;
                 if(swordTrip){
                     var path=SwordPath.Sample(elapsed,duration);
-                    var stage=elapsed<SwordPath.Mount?Pose.Jump:duration-elapsed<=SwordPath.Dismount?Pose.Fall:Pose.Fly;
+                    var stage=elapsed<SwordPath.Mount?Pose.Jump:Pose.Fly;
                     if(pose!=stage){
                         pose=stage;
 #if NET10_0_OR_GREATER
@@ -329,7 +386,8 @@ public partial class Pet:Window
                     }
                     x=startX+(tx-startX)*path.Progress;
                     double baseline=originY+(ty-originY)*path.Progress;
-                    double lift=flightHeight*(p.Effects.ReduceMotion?.12:.34);
+                    double spanRatio=work.Width>0?Math.Abs(tx-startX)/work.Width:0;
+                    double lift=flightHeight*(p.Effects.ReduceMotion?.12:Math.Clamp(.34+spanRatio*.55,.34,.85));
                     double room=Math.Max(0,baseline-work.Top);
                     y=baseline-path.Lift*lift*(1-Math.Exp(-room/lift));
                 }else{
@@ -342,7 +400,7 @@ public partial class Pet:Window
                     if(swordTrip&&arrival==Pose.Fly)arrival=Pose.Idle;
                     settling=(swordTrip||landOnIcon)&&arrival!=Pose.Landing;
                     pose=settling?Pose.Landing:arrival;
-                    next=now+(settling?(swordTrip?350:arrival==Pose.Sit?140:240):arrival==Pose.Landing?800:5000);
+                    next=now+(settling?(swordTrip?480:arrival==Pose.Sit?140:240):arrival==Pose.Landing?560:5000);
                     swordTrip=false;duration=0;
 #if NET10_0_OR_GREATER
                     fxDue=0;
@@ -358,8 +416,9 @@ public partial class Pet:Window
         double delay=fairy.DrawLive(pose,renderTime/1000d,flip,p.Quiet);
 #if NET10_0_OR_GREATER
         delay=Math.Min(delay,Effects(renderTime));
+        if(activeSpell!=null)delay=Math.Min(delay,p.Quiet||p.Effects.ReduceMotion?1000d/30:1000d/60);
 #endif
-        if((duration>0&&!paused)||drag)delay=Math.Min(delay,(swordTrip||pose is Pose.Walk or Pose.Run)&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
+        if((duration>0&&!paused)||settling||pose==Pose.Landing||drag)delay=Math.Min(delay,(swordTrip||settling||pose is Pose.Landing or Pose.Walk or Pose.Run)&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
         if(perch!=0)delay=Math.Min(delay,80);
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
         delay=Math.Min(delay,check-renderTime);
