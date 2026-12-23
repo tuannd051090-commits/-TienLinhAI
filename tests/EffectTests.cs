@@ -9,7 +9,7 @@ public class EffectTests
     [Fact] public void AllPosesBothDirectionsAndNegativeCoordinates(){
         var pack=Pack();
         Assert.Equal(32,pack.Images.Count);
-        Assert.Equal(23,pack.Profiles.Count);
+        Assert.Equal(28,pack.Profiles.Count);
         Assert.Equal(28,pack.Profiles.Values.SelectMany(p=>p.Layers).Select(l=>l.Texture).Distinct().Count());
         var fx=new VfxEngine();
         foreach(var pose in Enum.GetValues<Pose>())

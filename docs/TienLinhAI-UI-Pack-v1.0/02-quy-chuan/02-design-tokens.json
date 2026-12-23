@@ -1,0 +1,46 @@
+{
+  "name": "TienLinhAI Purple Gold",
+  "version": "1.0",
+  "units": "DIP (logical Windows pixels); colors sRGB hex; WPF ARGB noted separately",
+  "colors": {
+    "panelOpaqueFallback": "#403557",
+    "panelGradientTop": "#493960",
+    "panelGradientBottom": "#53436F",
+    "card": "#514368",
+    "cardHover": "#61517D",
+    "borderSubtle": "#88749F",
+    "gold": "#F9DB98",
+    "goldBright": "#FFF1C1",
+    "textPrimary": "#FFF9F1",
+    "textSecondary": "#E5D8F1",
+    "textDisabled": "#B6A6C5",
+    "accent": "#B77CEB",
+    "buttonTop": "#8551BD",
+    "buttonBottom": "#633A9B",
+    "selected": "#8654BD",
+    "success": "#C6E8B7",
+    "warning": "#FDD493",
+    "error": "#FFC5CB",
+    "focusRing": "#FFE2A6",
+    "decorationPink": "#ECAED5"
+  },
+  "wpfArgbExamples": {
+    "panelGlassTop": "#F043355B",
+    "panelGlassBottom": "#F24C3E67",
+    "cardGlass": "#CC5A4C77",
+    "borderGold": "#FFF9DB98",
+    "shadowSoft": "#550C061A"
+  },
+  "spacing": {"xs":4,"sm":8,"md":12,"lg":16,"xl":20,"xxl":24},
+  "radius": {"window":22,"card":12,"input":10,"button":22,"pill":999},
+  "type": {
+    "family": "Segoe UI",
+    "title":24,"heading":18,"body":16,"caption":13,"timer":50,
+    "weights": {"regular":400,"medium":500,"semibold":600}
+  },
+  "layout": {"preferredPanelWidth":400,"minPanelWidth":320,"headerHeight":56,"contentPadding":20,"rowMinHeight":40,"buttonMinHeight":44,"mainIconSize":26,"rowIconSize":20,"borderThickness":1.25},
+  "motion": {"hoverMs":120,"openMs":180,"dialogueAutoHideMs":5000,"reduceMotionSupported":true},
+  "chart": {"barColor":"#C49AF1","days":7},
+  "states": ["default","hover","pressed","focused","selected","disabled","loading","empty","error"],
+  "notes": "Suggested design tokens, not measured screenshot colors. Use opaque fallback if blur/transparency is unsupported; validate actual text contrast and focus visibility."
+}

@@ -89,6 +89,26 @@ public partial class Pet:Window
     long spellStart,spellCooldownUntil;
     Pose spellReturnPose=Pose.Idle;
     bool spellTestUnlock;
+#if NET10_0_OR_GREATER
+    ProductivityData prod=null!;
+    SpeechBubble? bubble;
+    FocusWindow? focusWin;
+    NotesWindow? notesWin;
+    AlarmWindow? alarmWin;
+    AlarmRingingWindow? ringWin;
+    CalendarWindow? calWin;
+    TasksWindow? tasksWin;
+    JournalWindow? journalWin;
+    ComboStudioWindow? comboWin;
+    ImmortalMenu? ctxMenu;
+    long bubbleUntil,customPoseUntil,snoozeUntil,nextBellSound;
+    string lastAlarmMinute="",bubbleText="";
+    bool focusActive,bellPatrolling;
+    double bellMinX,bellMaxX;
+    ComboSequence? activeCombo;
+    int comboStepIndex=-1;
+    long comboStepStart,comboStepEnd;
+#endif
     const double CastSeconds=6, BreakthroughSeconds=8;
     public Pet(Store storage)
     {
@@ -96,9 +116,13 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
         p.Effects??=new();
         IsVisibleChanged+=(_,_)=>{if(!IsVisible)StopEffects();};
-        Closed+=(_,_)=>{below?.Close();above?.Close();};
+        Closed+=(_,_)=>{
+            below?.Close();above?.Close();
+            bubble?.Close();focusWin?.Close();notesWin?.Close();alarmWin?.Close();ringWin?.Close();calWin?.Close();comboWin?.Close();ctxMenu?.Close();
+        };
         _=VfxPack.Reload();
         _=SpellPack.Reload();
+        prod=db.LoadProductivity(DateTime.Today);
 #endif
         WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
         AllowsTransparency=true;Background=Brushes.Transparent;ShowInTaskbar=false;ShowActivated=false;
@@ -129,6 +153,8 @@ public partial class Pet:Window
             if(e.ClickCount==2){Profile();return;}
             if(pose==Pose.Breakthrough)return;
             if(pose==Pose.Celebration)reward=pose;
+            StopBellPatrol(false);
+            StopCombo(false);
             drag=true;Select(Pose.Dragged,10);
             var a=Forms.Cursor.Position;startX=a.X-x;originY=a.Y-y;
             fairy.View.CaptureMouse();
@@ -141,7 +167,7 @@ public partial class Pet:Window
         fairy.View.LostMouseCapture+=(_,_)=>{drag=false;
             bool impatient=!p.Quiet&&routine.Impatient(Environment.TickCount64);
             Select(impatient?Pose.Angry:Pose.Happy,2);Save();};
-        fairy.View.MouseRightButtonUp+=(_,_)=>tray.ContextMenuStrip!.Show(Forms.Cursor.Position);
+        fairy.View.MouseRightButtonUp+=(_,_)=>ShowContextMenu();
         Closed+=(_,_)=>{
             #if NET10_0_OR_GREATER
             Assets.Shared.Changed-=OnAssetsChanged;
@@ -189,17 +215,21 @@ public partial class Pet:Window
     }
     void Select(Pose state,double seconds=5){
         CancelSpell(false);
+        ClearCustomPose();
+        if(state!=Pose.RunBell)bellPatrolling=false;
         replayRealm=0;
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
 #if NET10_0_OR_GREATER
         if(pose==state&&state==Pose.Magic)StopEffects();
         fxDue=0;
+        (fairy as CharacterRenderer)?.SetPinnedFrame(null);
 #endif
         swordTrip=settling=false;
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
     }
     void Move(Pose state,double a,double b,Pose end){
         CancelSpell(false);
+        ClearCustomPose();
         replayRealm=0;
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         double distance=Math.Sqrt(Math.Pow(a-x,2)+Math.Pow(b-y,2));
@@ -221,6 +251,309 @@ public partial class Pet:Window
                 :Math.Clamp(distance/230,.5,7);
         pose=state;
     }
+#if NET10_0_OR_GREATER
+    static System.Windows.Media.Imaging.BitmapSource? LoadStaticSprite(string rel){
+        try{
+            string path=Path.Combine(Assets.Locate(),rel);
+            if(!File.Exists(path))return null;
+            using var s=File.OpenRead(path);
+            var png=new System.Windows.Media.Imaging.PngBitmapDecoder(s,System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            var img=png.Frames[0];
+            img.Freeze();
+            return img;
+        }catch{return null;}
+    }
+    void SaveProd()=>db.SaveProductivity(prod);
+    void SyncThemeMode()=>ImmortalUi.UseOpaqueFallback=p.Effects.ReduceMotion||!p.Effects.Enabled;
+    void ShowBubble(string text,double seconds=4,bool allowInFocus=false){
+        if(hidden||full||p.Quiet||(focusActive&&!allowInFocus))return;
+        bubble??=new();
+        bubbleText=text;
+        bubbleUntil=Environment.TickCount64+(long)(seconds*1000);
+        bubble.ShowMessage(text,x+W/2,y,new Rect(work.Left,work.Top,work.Width,work.Height),Topmost);
+    }
+    void ClearCustomPose(){
+        if(customPoseUntil==0)return;
+        customPoseUntil=0;
+        if(activeSpell==null){
+            (fairy as CharacterRenderer)?.SetSpellPose(null);
+            (fairy as CharacterRenderer)?.SetPinnedFrame(null);
+        }
+    }
+    void ShowCustomPose(System.Windows.Media.Imaging.BitmapSource? img,double seconds){
+        if(img==null||activeSpell!=null)return;
+        (fairy as CharacterRenderer)?.SetSpellPose(img);
+        customPoseUntil=Environment.TickCount64+(long)(seconds*1000);
+    }
+    void ShowPanelNearPet(Window w, string panelKey, bool castPose = true)
+    {
+        w.Topmost = Topmost;
+        ImmortalUi.PositionNearMascot(w, x, x + W, y, y + H, new Rect(work.Left, work.Top, work.Width, work.Height), panelKey);
+        var dpi = VisualTreeHelper.GetDpi(this);
+        double petCenterDip = (x + W / 2) / dpi.DpiScaleX;
+        double panelCenterDip = w.Left + (w.Width > 0 ? w.Width : 400) / 2;
+        flip = panelCenterDip < petCenterDip;
+        w.Show();
+        w.Activate();
+        ImmortalUi.PlayOpenEffect(w);
+        if (p.Effects.Enabled && !p.Effects.ReduceMotion && !focusActive)
+        {
+            if (castPose && activeSpell == null) Select(Pose.Magic, 1.5);
+            fxDue = 0;
+        }
+        if (timer.IsEnabled) timer.Interval = TimeSpan.FromMilliseconds(1);
+    }
+    void OpenFocus(){
+        SyncThemeMode();
+        focusWin??=CreateFocusWindow();
+        ShowPanelNearPet(focusWin,"focus");
+    }
+    FocusWindow CreateFocusWindow(){
+        var fw=new FocusWindow{Topmost=Topmost};
+        fw.RunningChanged+=run=>{
+            focusActive=run;
+            if(run){Select(Pose.Meditation,1500);ShowBubble("Thanh Y sẽ giữ yên lặng để đạo hữu tập trung.",4.5,allowInFocus:true);}
+            else if(pose==Pose.Meditation){Select(Pose.Idle,3);}
+        };
+        fw.SessionCompleted+=(sessionId,mins,pts)=>{
+            focusActive=false;
+            if(prod.TryCompleteFocusSession(sessionId,mins,pts,DateTime.Today)){
+                SaveProd();
+                journalWin?.Render();
+                Select(Pose.Happy,3);
+                ShowBubble($"Hoan hô! Đạo hữu thật lợi hại! +{pts} Linh lực!",5,allowInFocus:true);
+            }
+        };
+        return fw;
+    }
+    void OpenNotes(){
+        SyncThemeMode();
+        if(notesWin==null){
+            notesWin=new NotesWindow(prod,SaveProd){Topmost=Topmost};
+            notesWin.NoteTyping+=()=>{
+                if(activeSpell==null&&!focusActive&&!bellPatrolling){
+                    Select(Pose.WriteNotes,4.5);
+                }
+            };
+            notesWin.NoteSaved+=()=>{
+                if(activeSpell==null&&!focusActive&&!bellPatrolling){
+                    Select(Pose.WriteNotes,2.2);
+                    (fairy as CharacterRenderer)?.SetPinnedFrame(3);
+                    customPoseUntil=Environment.TickCount64+2000;
+                    ShowBubble("Đã lưu ghi chú!",3);
+                }
+            };
+            notesWin.NoteSaveFailed+=err=>{
+                if(activeSpell==null&&!bellPatrolling){
+                    Select(Pose.Error,2.5);
+                    ShowBubble("Lưu ghi chú chưa thành công.",3.5);
+                }
+            };
+        }
+        ShowPanelNearPet(notesWin,"notes",castPose:false);
+        if(activeSpell==null&&!focusActive&&!bellPatrolling){
+            Select(Pose.WriteNotes,4.5);
+            ShowBubble("Mình đang ghi chép cùng bạn!",3.5);
+        }
+    }
+    void OpenAlarms(){
+        SyncThemeMode();
+        alarmWin??=CreateAlarmWindow();
+        alarmWin.SetQuietStatus(p.Quiet,CheckMissedAlarms());
+        alarmWin.Render();
+        ShowPanelNearPet(alarmWin,"alarm");
+    }
+    AlarmWindow CreateAlarmWindow(){
+        var aw=new AlarmWindow(prod,SaveProd){Topmost=Topmost};
+        aw.TestRing+=RingAlarm;
+        return aw;
+    }
+    void OpenCalendar(){
+        SyncThemeMode();
+        if(calWin==null){
+            calWin=new CalendarWindow(prod,SaveProd){Topmost=Topmost};
+            calWin.ScheduleChanged+=()=>{
+                if(activeSpell==null&&!focusActive&&!bellPatrolling)TriggerReadCalendar(true);
+            };
+        }
+        calWin.Render();
+        ShowPanelNearPet(calWin,"calendar",castPose:false);
+        if(activeSpell==null&&!focusActive&&!bellPatrolling)TriggerReadCalendar(false);
+    }
+    void TriggerReadCalendar(bool updated){
+        Select(Pose.ReadCalendar,4.5);
+        if(updated){
+            (fairy as CharacterRenderer)?.SetPinnedFrame(2);
+            customPoseUntil=Environment.TickCount64+2500;
+        }
+        string today=DateTime.Today.ToString("yyyy-MM-dd");
+        var todayEvents=prod.Schedules.Where(s=>s.DateYmd==today).OrderBy(s=>s.Time).ToList();
+        string nowHm=DateTime.Now.ToString("HH:mm");
+        var nextEv=todayEvents.FirstOrDefault(s=>string.CompareOrdinal(s.Time,nowHm)>=0)??todayEvents.FirstOrDefault();
+        string msg=todayEvents.Count==0
+            ?"Hôm nay chưa có lịch nào."
+            :nextEv!=null
+                ?$"Hôm nay có {todayEvents.Count} lịch. Sắp tới: {nextEv.Time} {nextEv.Title}"
+                :$"Đạo hữu có {todayEvents.Count} lịch hôm nay.";
+        ShowBubble(msg,4.5);
+    }
+    void OpenComboStudio(){
+        SyncThemeMode();
+        if(comboWin==null){
+            comboWin=new ComboStudioWindow(prod,SaveProd){Topmost=Topmost};
+            comboWin.PlayComboRequested+=seq=>StartCombo(seq);
+        }
+        comboWin.Render();
+        ShowPanelNearPet(comboWin,"combo",castPose:false);
+    }
+    void OpenTasks(){
+        SyncThemeMode();
+        if(tasksWin==null){
+            tasksWin=new TasksWindow(prod,SaveProd){Topmost=Topmost};
+            tasksWin.TaskRewarded+=_=>{
+                journalWin?.Render();
+                Select(Pose.Happy,2.5);
+                ShowBubble("Hoàn thành việc! +5 Linh lực.",3.5);
+            };
+        }
+        tasksWin.Render();
+        ShowPanelNearPet(tasksWin,"tasks");
+    }
+    void OpenJournal(){
+        SyncThemeMode();
+        journalWin??=new JournalWindow(prod,p){Topmost=Topmost};
+        journalWin.Render();
+        ShowPanelNearPet(journalWin,"journal");
+    }
+    string? CheckMissedAlarms(){
+        var dt=DateTime.Now;
+        string todayYmd=dt.ToString("yyyy-MM-dd");
+        int bit=1<<(int)dt.DayOfWeek;
+        var missed=prod.Alarms.Where(a=>a.Enabled&&a.LastFiredYmd!=todayYmd&&a.LastNotifiedMissedYmd!=todayYmd
+            &&(a.DaysMask==0||(a.DaysMask&bit)!=0)
+            &&TimeSpan.TryParse(a.Time,out var ts)&&dt.TimeOfDay>ts+TimeSpan.FromMinutes(1)).ToList();
+        if(missed.Count==0)return null;
+        foreach(var a in missed)a.LastNotifiedMissedYmd=todayYmd;
+        SaveProd();
+        return $"Đã qua giờ báo thức {string.Join(", ",missed.Select(m=>m.Time))} hôm nay.";
+    }
+    void StartBellPatrol(double seconds){
+        if(hidden||full||drag||locked||asleep||dark)return;
+        StopCombo(false);
+        Select(Pose.RunBell,seconds);
+        bellPatrolling=true;
+        double span=Math.Min(work.Width*0.26,3.0*H);
+        double leftBound=work.Left;
+        double rightBound=Math.Max(leftBound,work.Right-W);
+        bellMinX=Math.Clamp(x-span*0.5,leftBound,rightBound);
+        bellMaxX=Math.Clamp(bellMinX+span,leftBound,rightBound);
+        if(bellMaxX-bellMinX<H*0.5){bellMinX=leftBound;bellMaxX=rightBound;}
+        nextBellSound=Environment.TickCount64;
+    }
+    void StopBellPatrol(bool restoreIdle){
+        if(!bellPatrolling)return;
+        bellPatrolling=false;
+        if(restoreIdle&&pose==Pose.RunBell)Select(Pose.Idle,3);
+    }
+    void RingAlarm(AlarmItem item){
+        ringWin??=CreateRingWindow();
+        if(activeSpell==null&&!focusActive)StartBellPatrol(12);
+        ShowBubble($"Đến giờ {item.Time}: {item.Label}",10);
+        ringWin.Ring(item.Time,item.Label,new Rect(work.Left,work.Top,work.Width,work.Height));
+    }
+    AlarmRingingWindow CreateRingWindow(){
+        var rw=new AlarmRingingWindow{Topmost=Topmost};
+        rw.Dismissed+=()=>{StopBellPatrol(true);ClearCustomPose();bubble?.Hide();};
+        rw.Snoozed+=()=>{
+            StopBellPatrol(true);
+            ClearCustomPose();
+            snoozeUntil=Environment.TickCount64+5*60*1000;
+            ShowBubble("Mình sẽ nhắc lại sau 5 phút.",3.5);
+        };
+        return rw;
+    }
+    void CheckAlarms(long now){
+        var dt=DateTime.Now;
+        string hhmm=dt.ToString("HH:mm");
+        string todayYmd=dt.ToString("yyyy-MM-dd");
+        if(snoozeUntil>0&&now>=snoozeUntil){
+            snoozeUntil=0;
+            RingAlarm(new AlarmItem{Time=hhmm,Label="Nhắc lại sau 5 phút"});
+            return;
+        }
+        if(hhmm==lastAlarmMinute)return;
+        lastAlarmMinute=hhmm;
+        int bit=1<<(int)dt.DayOfWeek;
+        var due=prod.Alarms.FirstOrDefault(a=>a.Enabled&&a.Time==hhmm&&a.LastFiredYmd!=todayYmd&&(a.DaysMask==0||(a.DaysMask&bit)!=0));
+        if(due!=null){
+            due.LastFiredYmd=todayYmd;
+            if(due.DaysMask==0)due.Enabled=false;
+            SaveProd();
+            alarmWin?.Render();
+            RingAlarm(due);
+            return;
+        }
+        var rem=prod.Schedules.FirstOrDefault(s=>s.DateYmd==todayYmd&&s.ReminderTime==hhmm&&s.LastRemindedYmd!=todayYmd);
+        if(rem!=null){
+            rem.LastRemindedYmd=todayYmd;
+            SaveProd();
+            if(activeSpell==null&&!focusActive)StartBellPatrol(6);
+            ShowBubble($"Nhắc lịch {rem.Time}: {rem.Title}",6);
+            return;
+        }
+        if(!bellPatrolling&&!focusActive&&activeSpell==null&&activeCombo==null){
+            var dueCombo=prod.Combos.FirstOrDefault(c=>ActionRegistry.IsDueSchedule(c,dt));
+            if(dueCombo!=null){
+                dueCombo.LastRunYmd=todayYmd;
+                SaveProd();
+                StartCombo(dueCombo);
+            }
+        }
+    }
+    void StartCombo(ComboSequence seq){
+        if(seq.Steps.Count==0||hidden||full||drag||locked||asleep||dark||bellPatrolling)return;
+        activeCombo=seq;
+        comboStepIndex=-1;
+        AdvanceCombo(Environment.TickCount64);
+    }
+    void StopCombo(bool restoreIdle){
+        if(activeCombo==null)return;
+        activeCombo=null;
+        comboStepIndex=-1;
+        if(restoreIdle&&activeSpell==null&&!bellPatrolling)Select(Pose.Idle,3);
+    }
+    void AdvanceCombo(long now){
+        if(activeCombo==null)return;
+        comboStepIndex++;
+        if(comboStepIndex>=activeCombo.Steps.Count){
+            StopCombo(true);
+            return;
+        }
+        var step=ActionRegistry.Normalize(activeCombo.Steps[comboStepIndex]);
+        comboStepStart=now;
+        long scaledMs=(long)Math.Max(250,step.DurationMs/step.Speed);
+        comboStepEnd=now+scaledMs;
+        if(Enum.TryParse<SpellId>(step.ActionId,true,out var spId)){
+            if(!CastSpell(spId,true))AdvanceCombo(now);
+            return;
+        }
+        if(Enum.TryParse<Pose>(step.ActionId,true,out var pId)){
+            double sec=scaledMs/1000d;
+            if(pId is Pose.Walk or Pose.Run or Pose.Fly){
+                double dist=step.RangeH*H;
+                double targetX=flip?Math.Max(work.Left,x-dist):Math.Min(work.Right-W,x+dist);
+                if(Math.Abs(targetX-x)<H*0.25)targetX=x>work.Left+work.Width/2?Math.Max(work.Left,x-dist):Math.Min(work.Right-W,x+dist);
+                Move(pId,targetX,work.Bottom-H,Pose.Idle);
+            }else if(pId==Pose.RunBell){
+                StartBellPatrol(sec);
+            }else{
+                Select(pId,sec);
+            }
+        }else{
+            AdvanceCombo(now);
+        }
+    }
+#endif
     internal static int SpellRealm(SpellId id)=>id switch{
         SpellId.WanJian=>4, // Hóa Thần
         SpellId.ZiXiao=>6,  // Hợp Thể
@@ -246,9 +579,15 @@ public partial class Pet:Window
         Detach();swordTrip=settling=false;duration=0;replayRealm=0;
         activeSpell=id;spellStart=now;
         spellCooldownUntil=now+sp.Defaults.GlobalCooldownMs;
-        pose=id==SpellId.FaXiang?Pose.Meditation:Pose.Magic;
+        pose=id==SpellId.FaXiang?Pose.Meditation:id==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal;
         next=now+def.DurationMs;
-        (fairy as CharacterRenderer)?.SetSpellPose(sp.PoseImages[def.Pose]);
+        if(id==SpellId.FaXiang){
+            (fairy as CharacterRenderer)?.SetPinnedFrame(null);
+            (fairy as CharacterRenderer)?.SetSpellPose(sp.PoseImages[def.Pose]);
+        }else{
+            (fairy as CharacterRenderer)?.SetSpellPose(null);
+            (fairy as CharacterRenderer)?.SetPinnedFrame(0);
+        }
         fxDue=0;
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         return true;
@@ -257,6 +596,7 @@ public partial class Pet:Window
         if(activeSpell==null)return;
         activeSpell=null;
         (fairy as CharacterRenderer)?.SetSpellPose(null);
+        (fairy as CharacterRenderer)?.SetPinnedFrame(null);
         StopEffects();
         if(restorePose&&pose is not (Pose.Breakthrough or Pose.Celebration or Pose.Dragged)){
             pose=spellReturnPose;
@@ -344,6 +684,9 @@ public partial class Pet:Window
             if(now>=scan&&!reading&&reason=="Đang tích lũy"&&!paused&&!p.Quiet){scan=now+(target==null?16000:2000);ReadIcons();}
             UpdateRealmMenu();
             RefreshProfile();
+#if NET10_0_OR_GREATER
+            CheckAlarms(now);
+#endif
         }
         var dt=Math.Clamp((now-frame)/1000d,0,.1);frame=now;
         bool rest=!IsVisible||dark||locked||asleep;
@@ -351,7 +694,11 @@ public partial class Pet:Window
             if(!replayingRealm)reward=pose;
             Select(Pose.Idle,2);
         }
-        if(rest){timer.Interval=TimeSpan.FromMilliseconds(500);return;}
+        if(rest){
+            if(bellPatrolling)StopBellPatrol(false);
+            if(activeCombo!=null)StopCombo(false);
+            timer.Interval=TimeSpan.FromMilliseconds(500);return;
+        }
         if(!drag&&reason=="Đang tích lũy"&&reward.HasValue){
             var levelPose=reward.Value;reward=null;Select(levelPose,levelPose==Pose.Breakthrough?BreakthroughSeconds:3);
         }else if(notifyError&&!p.Quiet&&!drag&&!paused&&pose is Pose.Idle or Pose.Thinking){
@@ -362,14 +709,47 @@ public partial class Pet:Window
             Select(Pose.Happy,2.4);
         }
         if(paused&&pose==Pose.Magic&&now>=next)Select(Pose.Happy,2);
+#if NET10_0_OR_GREATER
+        if(customPoseUntil>0&&now>=customPoseUntil)ClearCustomPose();
+        if(bubble?.IsVisible==true){
+            if(now>=bubbleUntil||hidden||full||p.Quiet)bubble.Hide();
+            else bubble.ShowMessage(bubbleText,x+W/2,y,new Rect(work.Left,work.Top,work.Width,work.Height),Topmost);
+        }
+#endif
         if(activeSpell is SpellId runningSpell){
             if(!p.Effects.Enabled||hidden||full||drag||locked||asleep||dark||SpellPack.Shared is not SpellPack sp||
                !sp.Spells.TryGetValue(runningSpell.ToString(),out var def)){
                 CancelSpell(!drag);
             }else if(now-spellStart>=def.DurationMs){
                 CancelSpell(true);
+            }else if(runningSpell is SpellId.WanJian or SpellId.ZiXiao){
+                double u=Math.Clamp((now-spellStart)/(double)def.DurationMs,0,0.999);
+                int kf=runningSpell==SpellId.WanJian
+                    ?(u<0.12?0:u<0.28?1:u<0.47?2:u<0.64?3:u<0.88?4:5)
+                    :Math.Min(5,(int)(u*6));
+                (fairy as CharacterRenderer)?.SetPinnedFrame(kf);
             }
         }
+#if NET10_0_OR_GREATER
+        if(bellPatrolling&&!drag&&!paused&&activeSpell==null){
+            if(pose!=Pose.RunBell||now>=next){
+                StopBellPatrol(true);
+            }else{
+                double speedPx=H*1.05;
+                x+=(flip?-1:1)*speedPx*dt;
+                if(x<=bellMinX){x=bellMinX;flip=false;}
+                else if(x>=bellMaxX){x=bellMaxX;flip=true;}
+                Place();
+                if(!p.Quiet&&now>=nextBellSound){
+                    System.Media.SystemSounds.Asterisk.Play();
+                    nextBellSound=now+1150;
+                }
+            }
+        }
+        if(activeCombo!=null&&!drag&&!paused&&!bellPatrolling){
+            if(now>=comboStepEnd)AdvanceCombo(now);
+        }
+#endif
         if(activeSpell==null&&!paused&&!drag){
             Follow(now);
             if(duration>0){
@@ -418,7 +798,7 @@ public partial class Pet:Window
         delay=Math.Min(delay,Effects(renderTime));
         if(activeSpell!=null)delay=Math.Min(delay,p.Quiet||p.Effects.ReduceMotion?1000d/30:1000d/60);
 #endif
-        if((duration>0&&!paused)||settling||pose==Pose.Landing||drag)delay=Math.Min(delay,(swordTrip||settling||pose is Pose.Landing or Pose.Walk or Pose.Run)&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
+        if((duration>0&&!paused)||settling||pose==Pose.Landing||drag||bellPatrolling)delay=Math.Min(delay,(swordTrip||settling||bellPatrolling||pose is Pose.Landing or Pose.Walk or Pose.Run or Pose.RunBell)&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
         if(perch!=0)delay=Math.Min(delay,80);
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
         delay=Math.Min(delay,check-renderTime);

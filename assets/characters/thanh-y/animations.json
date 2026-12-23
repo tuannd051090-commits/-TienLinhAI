@@ -393,6 +393,86 @@
           736
         ]
       }
+    },
+    "RunBell": {
+      "fps": 9,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/run-bell.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "ReadCalendar": {
+      "fps": 2,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/read-calendar.png",
+        "columns": 2,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "WriteNotes": {
+      "fps": 3,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 4,
+      "sheet": {
+        "file": "sheets/write-notes.png",
+        "columns": 2,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "CastHandSeal": {
+      "fps": 3,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/cast-hand-seal.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "SummonSword": {
+      "fps": 2.2,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 6,
+      "sheet": {
+        "file": "sheets/summon-sword.png",
+        "columns": 3,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
     }
   }
 }

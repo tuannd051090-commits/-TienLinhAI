@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.ComponentModel;
 using Forms=System.Windows.Forms;
@@ -34,64 +35,154 @@ public partial class Pet
         if(shownRealm!=Stage.At(p.Total).Index)reloadRewards?.Invoke();}
     void Profile(){
         if(panel!=null){panel.Activate();return;}
-        var stack=new StackPanel{Margin=new Thickness(24)};
-        panel=new Window{Title="Tiên Linh  •  Hồ sơ",Width=475,Height=Math.Min(740,SystemParameters.WorkArea.Height-40),WindowStartupLocation=WindowStartupLocation.CenterScreen,
-            Background=new SolidColorBrush(Color.FromRgb(249,246,255)),DataContext=model,Content=new ScrollViewer{Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
+        panel=new Window{Title="Tiên Linh  •  Hồ sơ",Width=456,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterScreen,DataContext=model};
+#if NET10_0_OR_GREATER
+        ImmortalUi.CreateCard(panel,"Tiên Linh",out var cardBody,"Hồ sơ & Cài đặt");
+        var titleColor=ImmortalUi.GoldText;
+        var textColor=Brushes.White;
+        var mutedColor=ImmortalUi.MutedText;
+        Border SectionCard(UIElement child,Thickness? margin=null)=>new(){
+            Background=ImmortalUi.ItemBg,BorderBrush=ImmortalUi.ItemBorder,BorderThickness=new Thickness(1),
+            CornerRadius=new CornerRadius(12),Padding=new Thickness(12,10,12,10),
+            Margin=margin??new Thickness(0,0,0,10),Child=child
+        };
+#else
+        var stack=new StackPanel{Margin=new Thickness(10,6,14,10)};
+        var scroller=new ScrollViewer{Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=Math.Min(640,SystemParameters.WorkArea.Height-110)};
+        panel.Background=new SolidColorBrush(Color.FromRgb(249,246,255));
+        panel.Content=scroller;
+        var titleColor=Brushes.Indigo;
+        var textColor=Brushes.Black;
+        var mutedColor=Brushes.DimGray;
+#endif
         panel.Closed+=(_,_)=>{panel=null;reloadRewards=null;shownRealm=-1;};
-        void Title(string text)=>stack.Children.Add(new TextBlock{Text=text,FontSize=19,FontWeight=FontWeights.SemiBold,Foreground=Brushes.Indigo,Margin=new Thickness(0,12,0,9)});
-        var preview=new CharacterRenderer{Height=126};
+        var preview=new CharacterRenderer{Height=104,Width=90};
         preview.Equip(p.Dress,p.Sword);preview.Draw(Pose.Fly,1.15,false,false);
-        stack.Children.Add(preview);
-        Title("Tiểu Thanh Y   ✧   Nhật ký tu luyện");
-        var status=new TextBlock{FontSize=15,LineHeight=23,TextWrapping=TextWrapping.Wrap};
-        status.SetBinding(TextBlock.TextProperty,"Summary");stack.Children.Add(status);
-        var bar=new ProgressBar{Height=8,Margin=new Thickness(0,14,0,8),Foreground=Brushes.MediumPurple};
-        bar.SetBinding(ProgressBar.ValueProperty,new System.Windows.Data.Binding("Percent"){Mode=System.Windows.Data.BindingMode.OneWay});stack.Children.Add(bar);
-        Title("Tiên y và pháp bảo");
-        var choices=new StackPanel();stack.Children.Add(choices);
-        void Choice(string[] items,int selected,Action<int> set){
-            var box=new ComboBox{ItemsSource=items.Take(Stage.At(p.Total).Index+1).ToArray(),SelectedIndex=selected,Padding=new Thickness(7),Margin=new Thickness(0,0,0,6)};
+        var status=new TextBlock{FontSize=13,LineHeight=20,TextWrapping=TextWrapping.Wrap,Foreground=textColor};
+        status.SetBinding(TextBlock.TextProperty,"Summary");
+        var bar=new ProgressBar{Height=7,Margin=new Thickness(0,10,0,2),Foreground=new SolidColorBrush(Color.FromRgb(186,148,255)),Background=new SolidColorBrush(Color.FromArgb(40,255,255,255)),BorderThickness=new Thickness(0)};
+        bar.SetBinding(ProgressBar.ValueProperty,new System.Windows.Data.Binding("Percent"){Mode=System.Windows.Data.BindingMode.OneWay});
+        var choices=new StackPanel();
+        void Choice(string label,string[] items,int selected,Action<int> set){
+            var row=new Grid{Margin=new Thickness(0,0,0,6)};
+            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(86)});
+            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+            var lbl=new TextBlock{Text=label,Foreground=mutedColor,FontSize=12.5,VerticalAlignment=VerticalAlignment.Center};
+            var box=new ComboBox{ItemsSource=items.Take(Stage.At(p.Total).Index+1).ToArray(),SelectedIndex=selected};
             box.SelectionChanged+=(_,_)=>{if(box.SelectedIndex<0)return;set(box.SelectedIndex);fairy.Equip(p.Dress,p.Sword);preview.Equip(p.Dress,p.Sword);Save();};
-            choices.Children.Add(box);
+            Grid.SetColumn(box,1);
+            row.Children.Add(lbl);row.Children.Add(box);
+            choices.Children.Add(row);
         }
-        var history=new TextBlock();
+        var history=new TextBlock{Foreground=mutedColor,TextWrapping=TextWrapping.Wrap,LineHeight=20,FontSize=12.5};
         reloadRewards=()=>{
         shownRealm=Stage.At(p.Total).Index;
         choices.Children.Clear();
         history.Text=p.History.Count==0?"Đang tích lũy cho lần đột phá đầu tiên":string.Join("\n",p.History.AsEnumerable().Reverse());
-        Choice(fairy.Design.costumes,p.Dress,i=>p.Dress=i);
-        Choice(fairy.Design.artifacts,p.Sword,i=>p.Sword=i);
+        Choice("Tiên y",fairy.Design.costumes,p.Dress,i=>p.Dress=i);
+        Choice("Pháp bảo",fairy.Design.artifacts,p.Sword,i=>p.Sword=i);
         };
-        void SliderRow(string label,double min,double max,double current,Action<double> apply){
-            stack.Children.Add(new TextBlock{Text=label,Margin=new Thickness(0,7,0,4)});
-            var control=new Slider{Minimum=min,Maximum=max,Value=current};
+        void SliderRow(Panel target,string label,double min,double max,double current,Action<double> apply){
+            var row=new Grid{Margin=new Thickness(0,4,0,4)};
+            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(136)});
+            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+            var lbl=new TextBlock{Text=label,Foreground=mutedColor,FontSize=12.5,VerticalAlignment=VerticalAlignment.Center};
+            var control=new Slider{Minimum=min,Maximum=max,Value=current,VerticalAlignment=VerticalAlignment.Center};
             control.ValueChanged+=(_,_)=>apply(control.Value);
-            stack.Children.Add(control);
+            Grid.SetColumn(control,1);
+            row.Children.Add(lbl);row.Children.Add(control);
+            target.Children.Add(row);
         }
-        SliderRow("Chiều cao",120,340,Height,v=>{Height=p.Size=v;Width=v*180/210;Place();});
-        SliderRow("Độ rõ",.25,1,Opacity,v=>Opacity=p.Alpha=v);
 #if NET10_0_OR_GREATER
-        Title("Hiệu ứng linh lực");
+        // Top hero card: character + realm summary + progress bar
+        var heroGrid=new Grid();
+        heroGrid.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+        heroGrid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+        preview.Margin=new Thickness(0,0,10,0);
+        heroGrid.Children.Add(preview);
+        var heroInfo=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
+        heroInfo.Children.Add(new TextBlock{Text="Tiểu Thanh Y  ✧  Nhật ký tu luyện",FontSize=14,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,5)});
+        heroInfo.Children.Add(status);
+        Grid.SetColumn(heroInfo,1);
+        heroGrid.Children.Add(heroInfo);
+        var heroStack=new StackPanel();
+        heroStack.Children.Add(heroGrid);
+        heroStack.Children.Add(bar);
+        cardBody.Children.Add(SectionCard(heroStack));
+
+        // Clean 2-tab switcher to prevent vertical clutter
+        var tabProfile=new StackPanel();
+        var tabEffects=new StackPanel{Visibility=Visibility.Collapsed};
+        var tabBar=new UniformGrid{Columns=2,Margin=new Thickness(0,0,0,10)};
+        Button? b1=null,b2=null;
+        void SelectTab(bool profileTab){
+            tabProfile.Visibility=profileTab?Visibility.Visible:Visibility.Collapsed;
+            tabEffects.Visibility=profileTab?Visibility.Collapsed:Visibility.Visible;
+            if(b1!=null){b1.Background=profileTab?ImmortalUi.PillBg:ImmortalUi.OutlineBg;b1.BorderBrush=profileTab?ImmortalUi.GoldBrush:ImmortalUi.ItemBorder;}
+            if(b2!=null){b2.Background=!profileTab?ImmortalUi.PillBg:ImmortalUi.OutlineBg;b2.BorderBrush=!profileTab?ImmortalUi.GoldBrush:ImmortalUi.ItemBorder;}
+        }
+        b1=ImmortalUi.PillButton("Tiên y & Hiển thị",true,(_, _)=>SelectTab(true),12);
+        b2=ImmortalUi.PillButton("Hiệu ứng & Lịch sử",false,(_, _)=>SelectTab(false),12);
+        b1.Margin=new Thickness(0,0,4,0);b2.Margin=new Thickness(4,0,0,0);
+        tabBar.Children.Add(b1);tabBar.Children.Add(b2);
+        cardBody.Children.Add(tabBar);
+
+        // Tab 1: Costume, Artifact, Size, Opacity
+        var gearStack=new StackPanel();
+        gearStack.Children.Add(new TextBlock{Text="Tiên y & Pháp bảo",FontSize=13.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,8)});
+        gearStack.Children.Add(choices);
+        tabProfile.Children.Add(SectionCard(gearStack));
+
+        var displayStack=new StackPanel();
+        displayStack.Children.Add(new TextBlock{Text="Hiển thị nhân vật",FontSize=13.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,6)});
+        SliderRow(displayStack,"Chiều cao",120,340,Height,v=>{Height=p.Size=v;Width=v*180/210;Place();});
+        SliderRow(displayStack,"Độ rõ",.25,1,Opacity,v=>Opacity=p.Alpha=v);
+        tabProfile.Children.Add(SectionCard(displayStack,new Thickness(0)));
+
+        // Tab 2: VFX & Breakthrough History
         var v=p.Effects;
+        var vfxStack=new StackPanel();
+        vfxStack.Children.Add(new TextBlock{Text="Hiệu ứng linh lực",FontSize=13.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,8)});
         void Switch(string label,bool value,Action<bool> apply){
-            var item=new CheckBox{Content=label,IsChecked=value,Margin=new Thickness(0,5,0,5)};
+            var item=new CheckBox{Content=label,IsChecked=value,Foreground=textColor,Margin=new Thickness(0,4,0,4)};
             item.Click+=(_,_)=>{apply(item.IsChecked==true);StopEffects();Save();};
-            stack.Children.Add(item);
+            vfxStack.Children.Add(item);
         }
         Switch("Bật hiệu ứng",v.Enabled,b=>v.Enabled=b);
         string[] levels=["low","balanced","high"];
-        var quality=new ComboBox{ItemsSource=new[]{"Thấp","Trung bình","Cao"},SelectedIndex=Array.IndexOf(levels,v.Quality),Padding=new Thickness(6)};
+        var qRow=new Grid{Margin=new Thickness(0,4,0,6)};
+        qRow.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(136)});
+        qRow.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+        qRow.Children.Add(new TextBlock{Text="Chất lượng",Foreground=mutedColor,FontSize=12.5,VerticalAlignment=VerticalAlignment.Center});
+        var quality=new ComboBox{ItemsSource=new[]{"Thấp","Trung bình","Cao"},SelectedIndex=Array.IndexOf(levels,v.Quality)};
         quality.SelectionChanged+=(_,_)=>{v.Quality=levels[quality.SelectedIndex];Save();};
-        stack.Children.Add(quality);
-        SliderRow("Độ sáng hiệu ứng",0,1,v.Brightness,n=>v.Brightness=n);
-        SliderRow("Mật độ hạt linh khí",0,1,v.Density,n=>v.Density=n);
+        Grid.SetColumn(quality,1);qRow.Children.Add(quality);
+        vfxStack.Children.Add(qRow);
+        SliderRow(vfxStack,"Độ sáng hiệu ứng",0,1,v.Brightness,n=>v.Brightness=n);
+        SliderRow(vfxStack,"Mật độ linh khí",0,1,v.Density,n=>v.Density=n);
         Switch("Vệt ngự kiếm",v.Trail,b=>v.Trail=b);
         Switch("Thiên lôi",v.Lightning,b=>v.Lightning=b);
         Switch("Giảm chuyển động",v.ReduceMotion,b=>v.ReduceMotion=b);
-        Switch("Giảm hiệu ứng khi ứng dụng toàn màn hình trên màn hình khác",v.AutoReduce,b=>v.AutoReduce=b);
+        Switch("Tự giảm khi toàn màn hình",v.AutoReduce,b=>v.AutoReduce=b);
+        tabEffects.Children.Add(SectionCard(vfxStack));
+
+        var histStack=new StackPanel();
+        histStack.Children.Add(new TextBlock{Text="Lịch sử đột phá",FontSize=13.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,6)});
+        histStack.Children.Add(new ScrollViewer{Content=history,MaxHeight=90,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
+        tabEffects.Children.Add(SectionCard(histStack,new Thickness(0)));
+
+        cardBody.Children.Add(tabProfile);
+        cardBody.Children.Add(tabEffects);
+#else
+        void Title(string text)=>stack.Children.Add(new TextBlock{Text=text,FontSize=15.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,4,0,8)});
+        stack.Children.Add(preview);
+        Title("Tiểu Thanh Y   ✧   Nhật ký tu luyện");
+        stack.Children.Add(status);stack.Children.Add(bar);
+        Title("Tiên y và pháp bảo");stack.Children.Add(choices);
+        SliderRow(stack,"Chiều cao",120,340,Height,v=>{Height=p.Size=v;Width=v*180/210;Place();});
+        SliderRow(stack,"Độ rõ",.25,1,Opacity,v=>Opacity=p.Alpha=v);
+        Title("Lịch sử đột phá");stack.Children.Add(history);
 #endif
-        Title("Lịch sử đột phá");
-        stack.Children.Add(history);
         panel.Closing+=(_,_)=>Save();RefreshProfile();panel.Show();
     }
     void Backup(){
@@ -138,7 +229,12 @@ public partial class Pet
         replayRealm=index;
     }
     void SetupTray(){
-        var menu=new Forms.ContextMenuStrip();
+        var menu=new Forms.ContextMenuStrip{
+            Renderer=new ImmortalMenuRenderer(),
+            ShowImageMargin=true,
+            BackColor=System.Drawing.Color.FromArgb(41,33,70),
+            ForeColor=System.Drawing.Color.FromArgb(245,240,255)
+        };
         void Add(string text,Action run)=>menu.Items.Add(text,null,(_,_)=>run());
         void Toggle(string text,bool value,Action<bool> run){
             var item=new Forms.ToolStripMenuItem(text){Checked=value,CheckOnClick=true};
@@ -146,6 +242,14 @@ public partial class Pet
         }
         Add("Tiểu Thanh Y  •  Hồ sơ và cài đặt",Profile);
 #if NET10_0_OR_GREATER
+        Add("Linh Lịch",OpenCalendar);
+        Add("Việc hôm nay",OpenTasks);
+        Add("Đả tọa tập trung",OpenFocus);
+        Add("Linh Chung",OpenAlarms);
+        Add("Ghi chú",OpenNotes);
+        Add("Nhật ký tu luyện",OpenJournal);
+        Add("Combo Studio",OpenComboStudio);
+        menu.Items.Add(new Forms.ToolStripSeparator());
         Add("Xem trước hoạt ảnh",()=>OpenPreview());
         Add("Tải lại tài nguyên",async ()=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload(),SpellPack.Reload()));
 #endif
@@ -155,7 +259,6 @@ public partial class Pet
         Toggle("Luôn trên cùng",p.Top,b=>Topmost=p.Top=b);
         Toggle("Cho chuột xuyên qua",false,b=>Native.Style(handle,through=b));
         menu.Items.Add(new Forms.ToolStripSeparator());
-        Add("Ghé con trỏ",CursorTrip);Add("Thăm biểu tượng",Explore);Add("Đậu trên cửa sổ",Edge);
         Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Bottom-H,Pose.Fly));
         Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
         Add("Thi triển pháp thuật",()=>Select(Pose.Magic,CastSeconds));
@@ -184,5 +287,57 @@ public partial class Pet
         menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",Close);
         tray.Icon=System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
+    }
+
+    void ShowContextMenu(){
+#if NET10_0_OR_GREATER
+        ctxMenu??=new ImmortalMenu(tray.ContextMenuStrip!);
+        ctxMenu.ShowAt(Forms.Cursor.Position,UpdateRealmMenu);
+#else
+        tray.ContextMenuStrip!.Show(Forms.Cursor.Position);
+#endif
+    }
+
+    sealed class ImmortalColorTable:Forms.ProfessionalColorTable
+    {
+        static readonly System.Drawing.Color Bg=System.Drawing.Color.FromArgb(41,33,70);
+        static readonly System.Drawing.Color Hover=System.Drawing.Color.FromArgb(116,86,232);
+        static readonly System.Drawing.Color Gold=System.Drawing.Color.FromArgb(235,200,128);
+        public override System.Drawing.Color MenuBorder=>Gold;
+        public override System.Drawing.Color ToolStripDropDownBackground=>Bg;
+        public override System.Drawing.Color ImageMarginGradientBegin=>Bg;
+        public override System.Drawing.Color ImageMarginGradientMiddle=>Bg;
+        public override System.Drawing.Color ImageMarginGradientEnd=>Bg;
+        public override System.Drawing.Color MenuItemSelected=>Hover;
+        public override System.Drawing.Color MenuItemSelectedGradientBegin=>Hover;
+        public override System.Drawing.Color MenuItemSelectedGradientEnd=>Hover;
+        public override System.Drawing.Color MenuItemBorder=>Gold;
+        public override System.Drawing.Color SeparatorDark=>System.Drawing.Color.FromArgb(85,235,200,128);
+        public override System.Drawing.Color SeparatorLight=>System.Drawing.Color.Transparent;
+        public override System.Drawing.Color CheckBackground=>System.Drawing.Color.FromArgb(140,116,86,232);
+        public override System.Drawing.Color CheckSelectedBackground=>Hover;
+    }
+
+    sealed class ImmortalMenuRenderer():Forms.ToolStripProfessionalRenderer(new ImmortalColorTable())
+    {
+        protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e){
+            e.TextColor=e.Item.Enabled
+                ?System.Drawing.Color.FromArgb(248,244,255)
+                :System.Drawing.Color.FromArgb(135,125,165);
+            base.OnRenderItemText(e);
+        }
+        protected override void OnRenderArrow(Forms.ToolStripArrowRenderEventArgs e){
+            e.ArrowColor=System.Drawing.Color.FromArgb(235,200,128);
+            base.OnRenderArrow(e);
+        }
+        protected override void OnRenderItemCheck(Forms.ToolStripItemImageRenderEventArgs e){
+            var r=e.ImageRectangle;
+            using var pen=new System.Drawing.Pen(System.Drawing.Color.FromArgb(235,200,128),2f);
+            e.Graphics.DrawLines(pen,[
+                new System.Drawing.Point(r.Left+3,r.Top+r.Height/2),
+                new System.Drawing.Point(r.Left+r.Width/2-1,r.Bottom-4),
+                new System.Drawing.Point(r.Right-3,r.Top+4)
+            ]);
+        }
     }
 }

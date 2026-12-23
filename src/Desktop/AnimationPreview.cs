@@ -31,20 +31,22 @@ public sealed partial class AnimationPreview:Window
     double time,previous;
     bool playing=true;
     public AnimationPreview(){
-        Title="Tiểu Thanh Y • Xem trước hoạt ảnh";Width=655;Height=Math.Min(790,SystemParameters.WorkArea.Height-25);
-        MinWidth=460;MinHeight=460;Background=Brushes.GhostWhite;
-        var body=new DockPanel{Margin=new Thickness(18)};
-        Content=body;
+        Title="Tiểu Thanh Y • Xem trước hoạt ảnh";Width=680;SizeToContent=SizeToContent.Height;
+        MinWidth=460;
+        ImmortalUi.CreateCard(this,"Xem trước hoạt ảnh",out var cardBody,"Tiểu Thanh Y",panelKey:"preview");
+        var body=new DockPanel{Height=Math.Min(650,SystemParameters.WorkArea.Height-140)};
+        cardBody.Children.Add(body);
         void Top(UIElement e){DockPanel.SetDock(e,Dock.Top);body.Children.Add(e);}
-        Top(new TextBlock{Text="Xem trước hoạt ảnh",FontSize=22,Foreground=Brushes.Indigo,FontWeight=FontWeights.SemiBold});
-        Top(new TextBox{Text=Assets.Shared.Root,IsReadOnly=true,BorderThickness=new Thickness(0),Background=Brushes.Transparent,TextWrapping=TextWrapping.Wrap});
+        status.Foreground=ImmortalUi.MutedText;
+        counter.Foreground=ImmortalUi.GoldText;
+        Top(new TextBlock{Text=Assets.Shared.Root,Foreground=ImmortalUi.MutedText,FontSize=11.5,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,4)});
         Top(status);
         var row=new WrapPanel();
         Top(row);
         void Add(FrameworkElement e){e.Margin=new Thickness(0,4,8,4);row.Children.Add(e);}
-        Button ButtonFor(string label){var b=new Button{Content=label,Padding=new Thickness(9,4,9,4)};Add(b);return b;}
+        Button ButtonFor(string label){var b=ImmortalUi.PillButton(label,false,(_, _)=>{},12);b.MinHeight=30;b.Padding=new Thickness(10,4,10,4);Add(b);return b;}
         Add(action);Add(spellBox);Add(left);
-        Add(new TextBlock{Text="Tốc độ ×",VerticalAlignment=VerticalAlignment.Center});Add(speed);
+        Add(new TextBlock{Text="Tốc độ ×",Foreground=ImmortalUi.MutedText,VerticalAlignment=VerticalAlignment.Center});Add(speed);
         var play=ButtonFor("Tạm dừng");
         play.Click+=(_,_)=>{playing=!playing;play.Content=playing?"Tạm dừng":"Phát";
             previous=watch.Elapsed.TotalSeconds;
@@ -56,7 +58,7 @@ public sealed partial class AnimationPreview:Window
         Add(outfit);Add(sword);
         ButtonFor("Đổi nền").Click+=(_,_)=>stage.Background=stage.Background==Brushes.MidnightBlue?Brushes.White:Brushes.MidnightBlue;
         ButtonFor("Tải lại").Click+=async (_,_)=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload(),SpellPack.Reload());
-        Add(effects);Add(new TextBlock{Text="Cỡ"});Add(size);
+        Add(effects);Add(new TextBlock{Text="Cỡ",Foreground=ImmortalUi.MutedText,VerticalAlignment=VerticalAlignment.Center});Add(size);
         effects.Click+=(_,_)=>{options.Enabled=effects.IsChecked==true;fx.Clear();spellFx.Clear();Render();};
         size.ValueChanged+=(_,_)=>{fx.Clear();spellFx.Clear();Render();};
         Top(counter);
@@ -90,6 +92,12 @@ public sealed partial class AnimationPreview:Window
         3=>SpellId.FaXiang,
         _=>null
     };
+    static int SpellKeyframe(SpellId id,double elapsedMs,int durationMs){
+        double u=Math.Clamp(elapsedMs/Math.Max(1,durationMs),0,0.999);
+        if(id==SpellId.WanJian)
+            return u<0.12?0:u<0.28?1:u<0.47?2:u<0.64?3:u<0.88?4:5;
+        return Math.Min(5,(int)(u*6));
+    }
     void Render(){
         var now=watch.Elapsed.TotalSeconds;
         if(playing)time+=(now-previous)*(double)speed.SelectedItem;
@@ -102,26 +110,34 @@ public sealed partial class AnimationPreview:Window
                 h=Math.Min(h,Math.Min(stage.ActualHeight,stage.ActualWidth)/(spId==SpellId.FaXiang?4.4:3.8));
             actor.Height=h;actor.Width=h*720/840;
             actor.RenderTransform=new TranslateTransform(0,spId==SpellId.FaXiang?h*.65:0);
-            actor.SetSpellPose(sp.PoseImages[def.Pose]);
-            var spellPose=spId==SpellId.FaXiang?Pose.Meditation:Pose.Magic;
-            actor.DrawLive(spellPose,time,left.IsChecked==true,false);
+            double elapsedMs=(time*1000)%def.DurationMs;
+            if(spId==SpellId.FaXiang){
+                actor.SetPinnedFrame(null);
+                actor.SetSpellPose(sp.PoseImages[def.Pose]);
+                actor.DrawLive(Pose.Meditation,time,left.IsChecked==true,false);
+            }else{
+                actor.SetSpellPose(null);
+                var animPose=spId==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal;
+                actor.SetPinnedFrame(SpellKeyframe(spId,elapsedMs,def.DurationMs));
+                actor.DrawLive(animPose,time,left.IsChecked==true,false);
+            }
             double dy=spId==SpellId.FaXiang?h*.65:0;
             var spellFoot=new Point(stage.ActualWidth/2,stage.ActualHeight/2+dy+h*(736d/840-.5));
-            double elapsedMs=(time*1000)%def.DurationMs;
             spellFx.Render(sp,spId,elapsedMs,spellFoot,h,d,1,false,effects.IsChecked!=true);
             clock.Interval=TimeSpan.FromMilliseconds(Math.Clamp(16/(double)speed.SelectedItem,4,500));
             counter.Text=$"{def.Name}   •   {(int)elapsedMs}/{def.DurationMs} ms   •   {def.RequiredRealmSuggested}";
             return;
         }
         actor.SetSpellPose(null);
+        actor.SetPinnedFrame(null);
         spellFx.Clear();
         var pose=(Pose)action.SelectedItem;
         var wait=actor.DrawLive(pose,time,left.IsChecked==true,false);
-        if(pose is Pose.Magic or Pose.Breakthrough&&stage.ActualHeight>0)
+        if(pose is Pose.Magic or Pose.Breakthrough or Pose.CastHandSeal or Pose.SummonSword&&stage.ActualHeight>0)
             h=Math.Min(h,Math.Min(stage.ActualHeight,stage.ActualWidth)/3.35);
         actor.Height=h;actor.Width=h*720/840;
         double dx=0,dy2=0;
-        if(pose is Pose.Fly or Pose.Run){
+        if(pose is Pose.Fly or Pose.Run or Pose.RunBell){
             double phase=time%4/4;
             if(phase<.01)fx.Clear();
             if(pose==Pose.Fly)phase=Route.Flight(phase);
@@ -131,7 +147,7 @@ public sealed partial class AnimationPreview:Window
         actor.RenderTransform=new TranslateTransform(dx,dy2);
         var foot=new Point(stage.ActualWidth/2+dx,stage.ActualHeight/2+dy2+h*(736d/840-.5));
         wait=Math.Min(wait,fx.Update(VfxPack.Shared,pose,time*1000,new(foot,h,d),options,.8));
-        if(pose is Pose.Fly or Pose.Run)wait=Math.Min(wait,25);
+        if(pose is Pose.Fly or Pose.Run or Pose.RunBell)wait=Math.Min(wait,25);
         clock.Interval=TimeSpan.FromMilliseconds(Math.Clamp(wait/(double)speed.SelectedItem,4,500));
         var pack=Assets.Shared.Pack;
         var clip=pack?.Resolve(pose,outfit.SelectedIndex,sword.SelectedIndex);

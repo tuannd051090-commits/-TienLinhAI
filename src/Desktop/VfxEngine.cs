@@ -68,8 +68,10 @@ internal sealed class VfxEngine
         Count=alive;
         Vector delta=sample.Foot-last.Foot;
         double dt=now-lastTime;
+        bool straightVertical=delta.Length>=.5&&Math.Abs(delta.X)<Math.Abs(delta.Y)*.25;
         if(pose==Pose.Fly&&!reduced&&options.Trail&&density>0){
-            Ribbon.Track(now,sample,pack.Flight);
+            if(!straightVertical)Ribbon.Track(now,sample,pack.Flight);
+            else Ribbon.Clear();
             Ribbon.Paint(pack,back,now,light*density,q.MaxTrailInstances);
         }else if(pose is (Pose.Fall or Pose.Landing)&&now<ribbonEnd&&!reduced&&options.Trail){
             Ribbon.Paint(pack,back,now,light*density*Route.Ease(Math.Clamp((ribbonEnd-now)/350,0,1)),q.MaxTrailInstances);
@@ -79,7 +81,7 @@ internal sealed class VfxEngine
             double phase=(t-layer.StartMs)/layer.DurationMs;
             if(phase<0||phase>=1)continue;
             if(layer.Mode=="worldTrail"){
-                if(reduced||!options.Trail&&pose==Pose.Fly||Count>=limit||dt<=0||dt>400||delta.Length<.5||
+                if(reduced||(pose==Pose.Fly&&(!options.Trail||straightVertical))||Count>=limit||dt<=0||dt>400||delta.Length<.5||
                    delta.Length*1000<layer.MinSpeedHPerSecond*sample.Height*dt||
                    emitted.TryGetValue(layer,out var birth)&&now-birth<layer.EmitIntervalMs/density)continue;
                 int n=0;
@@ -125,10 +127,91 @@ internal sealed class VfxEngine
                 }
             }
         }
+        if(pose==Pose.SummonSword&&t<profile.CycleMs&&SpellPack.Shared is SpellPack sp&&sp.Images.TryGetValue("immortal-sword",out var swordImg))
+            PaintSummonSword(back,front,swordImg,sample,t,light,reduced);
         if(pose==Pose.Breakthrough&&realm>1&&t<profile.CycleMs)
             RealmEffects.Paint(back,pack,realm,sample,t/profile.CycleMs,light,density,reduced,options.Lightning);
         lastTime=now;last=sample;
         return interval;
+
+        void PaintSummonSword(DrawingContext backDc,DrawingContext frontDc,System.Windows.Media.Imaging.BitmapSource swordImg,Sample s,double ms,double lgt,bool red){
+            double Clamp01(double v)=>Math.Clamp(v,0,1);
+            double Smooth(double v){v=Clamp01(v);return v*v*(3-2*v);}
+            double Mix(double a,double b,double u)=>a+(b-a)*u;
+            int count=red?1:3;
+            double H=s.Height;
+            int dir=s.Direction<0?-1:1;
+            for(int i=0;i<count;i++){
+                double born=460+i*120;
+                double rel=1920+i*85;
+                double flight=720;
+                if(ms<born)continue;
+                double uVis=Smooth((ms-born)/360);
+                double phase=(ms-rel)/flight;
+                if(phase>=1.08)continue;
+                double xH,yH,rotRad,alpha=uVis*lgt,sizeH=Mix(0.28,0.44,uVis);
+                if(phase<0){
+                    // Orbit around character and synchronize angle with raised hand
+                    double orbitT=Clamp01((ms-born)/(rel-born));
+                    double a=-2.35+i*0.62+orbitT*1.35;
+                    double r=0.68+0.08*Math.Sin(ms/260.0+i);
+                    xH=0.05+r*Math.Cos(a);
+                    yH=-0.52+r*0.78*Math.Sin(a);
+                    rotRad=a+Math.PI/2;
+                }else{
+                    double u=Clamp01(phase);
+                    double e=0.14*u+0.86*u*u;
+                    double startA=-2.35+i*0.62+1.35;
+                    double startR=0.68+0.08*Math.Sin(rel/260.0+i);
+                    double sx=0.05+startR*Math.Cos(startA),sy=-0.52+startR*0.78*Math.Sin(startA);
+                    double tx=2.45-i*0.18,ty=-0.47+(i-1)*0.16;
+                    xH=Mix(sx,tx,e);
+                    yH=Mix(sy,ty,Smooth(u))-0.05*Math.Sin(Math.PI*u);
+                    rotRad=Math.PI/2;
+                    alpha*=1-Smooth((u-0.68)/0.32);
+
+                    // Tapered soft luminous trail behind launching sword
+                    double prevU=Math.Max(0,u-0.22);
+                    double pe=0.14*prevU+0.86*prevU*prevU;
+                    double pxH=Mix(sx,tx,pe),pyH=Mix(sy,ty,Smooth(prevU))-0.05*Math.Sin(Math.PI*prevU);
+                    Point p0=new(s.Foot.X+dir*pxH*H,s.Foot.Y+pyH*H);
+                    Point p1=new(s.Foot.X+dir*xH*H,s.Foot.Y+yH*H);
+                    Vector seg=p1-p0;
+                    double len=seg.Length;
+                    if(len>2&&alpha>0.01){
+                        Vector n=new(-seg.Y/len,seg.X/len);
+                        double w=0.055*H;
+                        var grad=new LinearGradientBrush{MappingMode=BrushMappingMode.Absolute,StartPoint=p0,EndPoint=p1};
+                        grad.GradientStops.Add(new GradientStop(Color.FromArgb(0,151,191,255),0));
+                        grad.GradientStops.Add(new GradientStop(Color.FromArgb(140,168,216,255),0.6));
+                        grad.GradientStops.Add(new GradientStop(Color.FromRgb(235,252,255),1));
+                        grad.Freeze();
+                        var geo=new StreamGeometry();
+                        using(var gc=geo.Open()){
+                            gc.BeginFigure(p0,true,true);
+                            gc.LineTo(p1+n*(w*0.5),true,false);
+                            gc.LineTo(p1-n*(w*0.5),true,false);
+                        }
+                        geo.Freeze();
+                        frontDc.PushOpacity(alpha*0.85);
+                        frontDc.DrawGeometry(grad,null,geo);
+                        frontDc.Pop();
+                    }
+                }
+                if(alpha<=0.005)continue;
+                double swH=sizeH*H;
+                double swW=swH*swordImg.PixelWidth/swordImg.PixelHeight;
+                var m=Matrix.Identity;
+                m.Rotate(rotRad*180/Math.PI);
+                m.Scale(dir,1);
+                m.Translate(s.Foot.X+dir*xH*H,s.Foot.Y+yH*H);
+                var targetDc=phase>=0?frontDc:backDc;
+                targetDc.PushOpacity(alpha);
+                targetDc.PushTransform(new MatrixTransform(m));
+                targetDc.DrawImage(swordImg,new Rect(-swW*0.5,-swH*0.5,swW,swH));
+                targetDc.Pop();targetDc.Pop();
+            }
+        }
 
         void Draw(FxLayer l,Sample s,double phase,double fade){
             var keys=l.Keyframes;

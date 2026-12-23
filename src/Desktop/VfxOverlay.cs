@@ -95,7 +95,13 @@ public partial class Pet
         if(now<fxDue&&pose!=Pose.Fly)return fxDue-now;
         var stage=Stage.At(p.Total);
         double start=Stage.All[stage.Index].Hours*3600000d;
-        double wait=fx.Update(VfxPack.Shared,pose,now,new(foot,H,flip?-1:1),p.Effects,
+        bool suppressTrail=swordTrip&&(elapsed<SwordPath.Mount+0.18||duration-elapsed<SwordPath.Dismount+0.22);
+        var fxOpts=suppressTrail&&p.Effects.Trail?new VfxOptions{
+            Enabled=p.Effects.Enabled,Quality=p.Effects.Quality,Brightness=p.Effects.Brightness,
+            Density=p.Effects.Density,Trail=false,Lightning=p.Effects.Lightning,
+            ReduceMotion=p.Effects.ReduceMotion,AutoReduce=p.Effects.AutoReduce
+        }:p.Effects;
+        double wait=fx.Update(VfxPack.Shared,pose,now,new(foot,H,flip?-1:1),fxOpts,
             stage.Goal==0?1:(p.Total-start)/(stage.Goal-start),p.Quiet||p.Effects.AutoReduce&&immersive,
             replayingRealm?replayRealm:stage.Index);
         fxDue=now+wait;

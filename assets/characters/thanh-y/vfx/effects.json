@@ -8365,6 +8365,216 @@
           ]
         }
       ]
+    },
+    "RunBell": {
+      "cycleMs": 750,
+      "loop": true,
+      "layers": [
+        {
+          "texture": "gold-glint",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 0.24,
+          "offsetH": [0.28, -0.45],
+          "pivot": [0.5, 0.5],
+          "startMs": 0,
+          "durationMs": 750,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.7, "opacity": 0.2, "rotateDeg": -15, "offsetH": [0, 0]},
+            {"t": 0.25, "scale": 1.05, "opacity": 0.85, "rotateDeg": 15, "offsetH": [0.02, -0.02]},
+            {"t": 0.65, "scale": 0.9, "opacity": 0.6, "rotateDeg": -10, "offsetH": [0, 0.01]},
+            {"t": 1, "scale": 0.7, "opacity": 0.2, "rotateDeg": -15, "offsetH": [0, 0]}
+          ]
+        },
+        {
+          "texture": "cloud-puff",
+          "layer": "back",
+          "mode": "worldTrail",
+          "widthH": 0.34,
+          "offsetH": [-0.08, -0.02],
+          "pivot": [0.5, 0.7],
+          "startMs": 0,
+          "durationMs": 750,
+          "mirrorWithFacing": true,
+          "emitIntervalMs": 190,
+          "lifetimeMs": 420,
+          "maxInstances": 5,
+          "minSpeedHPerSecond": 0.2,
+          "keyframes": [
+            {"t": 0, "scale": 0.65, "opacity": 0.45, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 1, "scale": 1.25, "opacity": 0, "rotateDeg": 0, "offsetH": [-0.12, -0.05]}
+          ]
+        }
+      ]
+    },
+    "ReadCalendar": {
+      "cycleMs": 2400,
+      "loop": false,
+      "layers": [
+        {
+          "texture": "gold-glint",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 0.22,
+          "offsetH": [0.24, -0.48],
+          "pivot": [0.5, 0.5],
+          "startMs": 400,
+          "durationMs": 1800,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.5, "opacity": 0, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.4, "scale": 1.0, "opacity": 0.75, "rotateDeg": 25, "offsetH": [0, -0.02]},
+            {"t": 1, "scale": 0.6, "opacity": 0, "rotateDeg": 45, "offsetH": [0, -0.04]}
+          ]
+        }
+      ]
+    },
+    "WriteNotes": {
+      "cycleMs": 2000,
+      "loop": true,
+      "layers": [
+        {
+          "texture": "thought-orbs",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 0.26,
+          "offsetH": [0.16, -0.78],
+          "pivot": [0.5, 0.5],
+          "startMs": 0,
+          "durationMs": 2000,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.85, "opacity": 0.15, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.5, "scale": 1.0, "opacity": 0.55, "rotateDeg": 0, "offsetH": [0, -0.04]},
+            {"t": 1, "scale": 0.85, "opacity": 0.15, "rotateDeg": 0, "offsetH": [0, 0]}
+          ]
+        }
+      ]
+    },
+    "CastHandSeal": {
+      "cycleMs": 2000,
+      "loop": false,
+      "layers": [
+        {
+          "texture": "lotus-ground-ring",
+          "layer": "back",
+          "mode": "attached",
+          "widthH": 1.45,
+          "offsetH": [0, 0.02],
+          "pivot": [0.5, 0.5],
+          "startMs": 0,
+          "durationMs": 2000,
+          "mirrorWithFacing": false,
+          "keyframes": [
+            {"t": 0, "scale": 0.7, "opacity": 0, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.35, "scale": 1.0, "opacity": 0.68, "rotateDeg": 15, "offsetH": [0, 0]},
+            {"t": 0.8, "scale": 1.08, "opacity": 0.55, "rotateDeg": 35, "offsetH": [0, 0]},
+            {"t": 1, "scale": 1.15, "opacity": 0, "rotateDeg": 45, "offsetH": [0, 0]}
+          ]
+        },
+        {
+          "texture": "magic-seal",
+          "layer": "back",
+          "mode": "attached",
+          "widthH": 1.35,
+          "offsetH": [0, -0.50],
+          "pivot": [0.5, 0.5],
+          "startMs": 300,
+          "durationMs": 1700,
+          "mirrorWithFacing": false,
+          "keyframes": [
+            {"t": 0, "scale": 0.6, "opacity": 0, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.35, "scale": 1.0, "opacity": 0.62, "rotateDeg": 60, "offsetH": [0, 0]},
+            {"t": 1, "scale": 1.12, "opacity": 0, "rotateDeg": 150, "offsetH": [0, 0]}
+          ]
+        },
+        {
+          "texture": "spirit-spiral",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 0.95,
+          "offsetH": [0.06, -0.46],
+          "pivot": [0.5, 0.5],
+          "startMs": 650,
+          "durationMs": 850,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.55, "opacity": 0, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.5, "scale": 0.95, "opacity": 0.72, "rotateDeg": 140, "offsetH": [0, 0]},
+            {"t": 1, "scale": 0.4, "opacity": 0, "rotateDeg": 260, "offsetH": [0, 0]}
+          ]
+        },
+        {
+          "texture": "magic-shockwave",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 1.4,
+          "offsetH": [0.22, -0.45],
+          "pivot": [0.5, 0.5],
+          "startMs": 1350,
+          "durationMs": 650,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.45, "opacity": 0.8, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 1, "scale": 1.35, "opacity": 0, "rotateDeg": 18, "offsetH": [0.18, 0]}
+          ]
+        }
+      ]
+    },
+    "SummonSword": {
+      "cycleMs": 3200,
+      "loop": false,
+      "layers": [
+        {
+          "texture": "gold-formation",
+          "layer": "back",
+          "mode": "attached",
+          "widthH": 1.65,
+          "offsetH": [0, 0.03],
+          "pivot": [0.5, 0.5],
+          "startMs": 0,
+          "durationMs": 3200,
+          "mirrorWithFacing": false,
+          "keyframes": [
+            {"t": 0, "scale": 0.7, "opacity": 0, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.25, "scale": 1.0, "opacity": 0.78, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.85, "scale": 1.05, "opacity": 0.58, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 1, "scale": 1.15, "opacity": 0, "rotateDeg": 0, "offsetH": [0, 0]}
+          ]
+        },
+        {
+          "texture": "magic-seal",
+          "layer": "back",
+          "mode": "attached",
+          "widthH": 1.4,
+          "offsetH": [0, -0.52],
+          "pivot": [0.5, 0.5],
+          "startMs": 200,
+          "durationMs": 2800,
+          "mirrorWithFacing": false,
+          "keyframes": [
+            {"t": 0, "scale": 0.55, "opacity": 0, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.25, "scale": 1.0, "opacity": 0.56, "rotateDeg": 45, "offsetH": [0, 0]},
+            {"t": 1, "scale": 1.1, "opacity": 0, "rotateDeg": 200, "offsetH": [0, 0]}
+          ]
+        },
+        {
+          "texture": "gold-shockwave",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 0.9,
+          "offsetH": [0.35, -0.46],
+          "pivot": [0.5, 0.5],
+          "startMs": 1950,
+          "durationMs": 700,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.4, "opacity": 0.75, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 1, "scale": 1.3, "opacity": 0, "rotateDeg": 15, "offsetH": [0.2, 0]}
+          ]
+        }
+      ]
     }
   },
   "quality": {

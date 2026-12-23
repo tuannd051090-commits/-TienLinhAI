@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text.Json;
 namespace TienLinh;
-public sealed class Store:IDisposable
+public sealed partial class Store:IDisposable
 {
     const string Library="winsqlite3.dll";
     [DllImport(Library,CharSet=CharSet.Unicode,ExactSpelling=true)] static extern int sqlite3_open16(string path,out IntPtr db);
@@ -17,6 +17,7 @@ public sealed class Store:IDisposable
     {
         Check(sqlite3_open16(file,out db));
         Run("CREATE TABLE IF NOT EXISTS checkpoint(id INTEGER PRIMARY KEY, data TEXT NOT NULL)");
+        Run("CREATE TABLE IF NOT EXISTS productivity(id INTEGER PRIMARY KEY, data TEXT NOT NULL)");
         Run("PRAGMA user_version=1");
     }
     string? Run(string sql,string? data=null)

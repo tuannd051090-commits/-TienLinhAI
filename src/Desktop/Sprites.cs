@@ -21,17 +21,63 @@ public record SpriteClip(SpriteFrame[] Frames,double Fps,bool Loop,bool FacesLef
 
 public sealed class SpritePack
 {
+    readonly record struct FrameSpec(string File,int X,int Y,int Width,int Height,int AnchorX,int AnchorY,int Scale);
+    readonly record struct ClipSpec(FrameSpec[] Frames,double Fps,bool Loop,bool FacesLeft);
+    readonly Dictionary<string,ClipSpec> specs=new();
     readonly Dictionary<string,SpriteClip> clips=new();
     readonly Dictionary<string,BitmapSource> sources=new();
+    readonly LinkedList<string> cacheOrder=new();
+    readonly object gate=new();
+    const int MaxCachedClips=10;
     readonly int divisor;
     SpritePack(int divisor){this.divisor=divisor;}
     long pixels;
-    public int Count=>clips.Count;
-    public string KeyOf(SpriteClip clip)=>clips.First(pair=>ReferenceEquals(pair.Value,clip)).Key;
+    public int Count=>specs.Count;
+    public string KeyOf(SpriteClip clip){
+        lock(gate)return clips.First(pair=>ReferenceEquals(pair.Value,clip)).Key;
+    }
     public SpriteClip Resolve(Pose pose,int dress,int sword){
         foreach(var key in new[]{pose+"@"+dress+"-"+sword,pose.ToString(),"Idle@"+dress+"-"+sword,"Idle"})
-            if(clips.TryGetValue(key,out var clip))return clip;
+            if(specs.ContainsKey(key))return Materialize(key);
         throw new InvalidDataException("Thiếu Idle");
+    }
+    SpriteClip Materialize(string key){
+        lock(gate){
+            if(clips.TryGetValue(key,out var existing)){
+                TouchCache(key);
+                return existing;
+            }
+            var spec=specs[key];
+            var frames=new SpriteFrame[spec.Frames.Length];
+            for(int i=0;i<frames.Length;i++){
+                var f=spec.Frames[i];
+                var img=DecodeSource(f.File,f.Scale);
+                frames[i]=Crop(img,f.X,f.Y,f.Width,f.Height,(f.AnchorX,f.AnchorY),f.Scale);
+            }
+            var clip=new SpriteClip(frames,spec.Fps,spec.Loop,spec.FacesLeft);
+            clips[key]=clip;
+            TouchCache(key);
+            EvictCacheIfNeeded();
+            return clip;
+        }
+    }
+    void TouchCache(string key){
+        if(key.StartsWith("Idle",StringComparison.Ordinal))return;
+        cacheOrder.Remove(key);
+        cacheOrder.AddLast(key);
+    }
+    void EvictCacheIfNeeded(){
+        while(cacheOrder.Count>MaxCachedClips){
+            var oldest=cacheOrder.First!.Value;
+            cacheOrder.RemoveFirst();
+            clips.Remove(oldest);
+        }
+        // Keep only source bitmaps referenced by currently cached clips.
+        var needed=new HashSet<string>();
+        foreach(var k in clips.Keys)
+            foreach(var f in specs[k].Frames)needed.Add(f.File+"#"+f.Scale);
+        foreach(var srcKey in sources.Keys.Where(k=>!needed.Contains(k)).ToArray())
+            sources.Remove(srcKey);
     }
     static void Check(bool ok,string error){
         if(!ok)throw new InvalidDataException(error);
@@ -56,11 +102,13 @@ public sealed class SpritePack
     static void Regular(string path){
         Check(!File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint),"Không dùng liên kết: "+path);
     }
-    BitmapSource Source(string root,JsonElement item,int scale=1){
+    readonly Dictionary<string,(int Width,int Height)> headerCache=new();
+    string rootDir="";
+    (int Width,int Height) ValidateHeader(string root,JsonElement item,int scale=1){
         string file=item.GetProperty("file").GetString()??"";
         Check(Regex.IsMatch(file,@"\A(?:sprites|sheets|atlases)/[a-z0-9][a-z0-9_-]{0,79}\.png\z"),"Đường dẫn PNG không hợp lệ: "+file);
         string key=file+"#"+scale;
-        if(sources.TryGetValue(key,out var existing))return existing;
+        if(headerCache.TryGetValue(key,out var cached))return cached;
         string path=Path.Combine(root,file);
         Regular(Path.GetDirectoryName(path)!);Regular(path);
         using var stream=File.OpenRead(path);
@@ -70,11 +118,20 @@ public sealed class SpritePack
         int w=BinaryPrimitives.ReadInt32BigEndian(header[16..]),h=BinaryPrimitives.ReadInt32BigEndian(header[20..]);
         Check(header[..8].SequenceEqual(new byte[]{137,80,78,71,13,10,26,10})&&header[24]==8&&header[25]==6,
             "Cần PNG RGBA 8 bit: "+file);
-        Check(w is >0 and <=4096 && h is >0 and <=4096 && (pixels+=(long)w*h)<=64000000,"Quá giới hạn pixel: "+file);
-        stream.Position=0;
+        Check(w is >0 and <=4096 && h is >0 and <=4096 && (pixels+=(long)w*h)<=128000000,"Quá giới hạn pixel: "+file);
+        if(scale>1)Check(w%scale==0&&h%scale==0,"Lưới PNG không chia hết");
+        headerCache[key]=(w,h);
+        return (w,h);
+    }
+    BitmapSource DecodeSource(string file,int scale=1){
+        string key=file+"#"+scale;
+        if(sources.TryGetValue(key,out var existing))return existing;
+        string path=Path.Combine(rootDir,file);
+        Regular(Path.GetDirectoryName(path)!);Regular(path);
+        using var stream=File.OpenRead(path);
+        var (w,h)=headerCache[key];
         if(scale>1){
-            Check(w%scale==0&&h%scale==0,"Lưới PNG không chia hết");
-            // Decode whole integral grids at display resolution on the loader thread.
+            // Decode whole integral grids at display resolution on demand.
             var reduced=new BitmapImage();
             reduced.BeginInit();
             reduced.CacheOption=BitmapCacheOption.OnLoad;
@@ -100,14 +157,18 @@ public sealed class SpritePack
         crop.Freeze();
         return new(crop,pivot.X,pivot.Y,w,h);
     }
-    SpriteClip Parse(string root,JsonElement item){
+    static void ValidateBounds(int imgW,int imgH,int x,int y,int w,int h,(int X,int Y) pivot){
+        Check(x+w<=imgW&&y+h<=imgH,"Vùng cắt vượt PNG");
+        Check(pivot.X<=360 && w-pivot.X<=360 && pivot.Y<=736 && h-pivot.Y<=104,"Khung vượt canvas 720 × 840 sau khi căn neo");
+    }
+    ClipSpec Parse(string root,JsonElement item){
         Only(item,"fps","loop","facing","frameCount","sheet","frames");
         double fps=item.GetProperty("fps").GetDouble();
         string? facing=item.GetProperty("facing").GetString();
         Check(fps>=1&&fps<=60&&facing is "left" or "right","fps hoặc facing không hợp lệ");
         bool loop=item.GetProperty("loop").GetBoolean();
         int count=Number(item,"frameCount",1,240);
-        var frames=new List<SpriteFrame>();
+        var frames=new List<FrameSpec>();
         bool grid=item.TryGetProperty("sheet",out var sheet);
         Check(grid!=item.TryGetProperty("frames",out var list),"Chọn đúng một trong sheet hoặc frames");
         if(grid){
@@ -115,15 +176,24 @@ public sealed class SpritePack
             int cols=Number(sheet,"columns",1,240),w=Number(sheet,"width",1,720),h=Number(sheet,"height",1,840);
             var anchor=Anchor(sheet,w,h);
             int scale=w==720&&h==840?divisor:1;
-            var image=Source(root,sheet,scale);
-            Check(image.PixelWidth*scale==cols*w && image.PixelHeight*scale==((count+cols-1)/cols)*h,"Kích thước sheet không khớp lưới");
-            for(int i=0;i<count;i++)frames.Add(Crop(image,i%cols*w,i/cols*h,w,h,anchor,scale));
+            var (imgW,imgH)=ValidateHeader(root,sheet,scale);
+            Check(imgW==cols*w && imgH==((count+cols-1)/cols)*h,"Kích thước sheet không khớp lưới");
+            string file=sheet.GetProperty("file").GetString()!;
+            for(int i=0;i<count;i++){
+                int x=i%cols*w,y=i/cols*h;
+                ValidateBounds(imgW,imgH,x,y,w,h,anchor);
+                frames.Add(new(file,x,y,w,h,anchor.Item1,anchor.Item2,scale));
+            }
         }else{
             Check(list.GetArrayLength()==count,"frameCount không khớp frames");
             foreach(var frame in list.EnumerateArray()){
                 Only(frame,"file","x","y","width","height","anchor");
                 int w=Number(frame,"width",1,720),h=Number(frame,"height",1,840);
-                frames.Add(Crop(Source(root,frame),Number(frame,"x",0,4095),Number(frame,"y",0,4095),w,h,Anchor(frame,w,h)));
+                var (imgW,imgH)=ValidateHeader(root,frame);
+                int x=Number(frame,"x",0,4095),y=Number(frame,"y",0,4095);
+                var anchor=Anchor(frame,w,h);
+                ValidateBounds(imgW,imgH,x,y,w,h,anchor);
+                frames.Add(new(frame.GetProperty("file").GetString()!,x,y,w,h,anchor.Item1,anchor.Item2,1));
             }
         }
         return new(frames.ToArray(),fps,loop,facing=="left");
@@ -138,14 +208,15 @@ public sealed class SpritePack
         var obj=doc.RootElement;
         Only(obj,"version","animations");
         Number(obj,"version",1,1);
-        var pack=new SpritePack(divisor);
+        var pack=new SpritePack(divisor){rootDir=root};
         foreach(var pair in obj.GetProperty("animations").EnumerateObject()){
             var pose=pair.Name.Split('@')[0];
-            Check(Enum.GetNames<Pose>().Contains(pose)&&Regex.IsMatch(pair.Name,@"\A[A-Za-z]+(@[0-3]-[0-3])?\z")&&!pack.clips.ContainsKey(pair.Name),"Tên hoạt ảnh sai hoặc lặp: "+pair.Name);
-            try{pack.clips.Add(pair.Name,pack.Parse(root,pair.Value));}
+            Check(Enum.GetNames<Pose>().Contains(pose)&&Regex.IsMatch(pair.Name,@"\A[A-Za-z]+(@[0-3]-[0-3])?\z")&&!pack.specs.ContainsKey(pair.Name),"Tên hoạt ảnh sai hoặc lặp: "+pair.Name);
+            try{pack.specs.Add(pair.Name,pack.Parse(root,pair.Value));}
             catch(Exception e){throw new InvalidDataException(pair.Name+" • "+e.Message,e);}
         }
-        Check(pack.clips.ContainsKey("Idle"),"Thiếu Idle");
+        Check(pack.specs.ContainsKey("Idle"),"Thiếu Idle");
+        pack.Materialize("Idle");
         return pack;
     }
 }

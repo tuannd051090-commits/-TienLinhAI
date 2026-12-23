@@ -6,7 +6,7 @@ using System.IO;
 
 namespace TienLinh;
 
-public enum Pose { Idle,Blink,Walk,Run,Jump,Fall,Landing,Fly,Sit,Climb,Meditation,Sleep,Magic,Happy,Angry,Sad,Thinking,Talking,Dragged,Working,Celebration,Error,Breakthrough }
+public enum Pose { Idle,Blink,Walk,Run,Jump,Fall,Landing,Fly,Sit,Climb,Meditation,Sleep,Magic,Happy,Angry,Sad,Thinking,Talking,Dragged,Working,Celebration,Error,Breakthrough,RunBell,ReadCalendar,WriteNotes,CastHandSeal,SummonSword }
 
 public interface ICharacterRenderer
 {
@@ -33,7 +33,10 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
 #if NET10_0_OR_GREATER
         canvas.Children.Add(outgoing);
         canvas.Children.Add(image);
-        image.RenderTransform=poseScale;
+        var tg=new TransformGroup();
+        tg.Children.Add(poseScale);
+        tg.Children.Add(poseRotate);
+        image.RenderTransform=tg;
         box.Child=canvas;
         Loaded+=(_,_)=>{Assets.Shared.Changed+=Refresh;Refresh();};
         Unloaded+=(_,_)=>Assets.Shared.Changed-=Refresh;
@@ -48,6 +51,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
 #if NET10_0_OR_GREATER
     readonly Image outgoing=new(){Stretch=Stretch.Fill,Opacity=0,IsHitTestVisible=false};
     readonly ScaleTransform poseScale=new(1,1,360,736);
+    readonly RotateTransform poseRotate=new(0,360,736);
     bool swordLanding;
     void BlendFlight(Pose from,Pose to,bool castFrame=false,bool enabled=true){
         if(!enabled||!castFrame||image.Source==null){
@@ -95,16 +99,19 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     readonly Viewbox box=new();
     SpriteClip? active;
     System.Windows.Media.Imaging.BitmapSource? spellPose;
+    int? pinnedFrame;
     double start;
     public int FrameIndex{get;private set;}
-    public void Restart(){active=null;spellPose=null;}
+    public void Restart(){active=null;spellPose=null;pinnedFrame=null;}
     internal void SetSpellPose(System.Windows.Media.Imaging.BitmapSource? poseImage)=>spellPose=poseImage;
+    internal void SetPinnedFrame(int? frameIndex)=>pinnedFrame=frameIndex;
 #endif
     public void Draw(Pose pose,double seconds,bool lookLeft,bool silent)=>
         RenderFrame(pose,seconds,lookLeft,silent,false);
     public double DrawLive(Pose pose,double seconds,bool left,bool quiet){
         RenderFrame(pose,seconds,left,quiet,true);
 #if NET10_0_OR_GREATER
+        if(spellPose!=null)return pose==Pose.Working&&!quiet?35:75;
         if(active!=null&&pose==Pose.Magic){
             double phase=Math.Max(0,seconds-start)*active.Fps;
             return Math.Clamp((1-phase%1)*1000/active.Fps,1,500);
@@ -122,15 +129,27 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
             image.Opacity=1;outgoing.Source=null;
             poseScale.BeginAnimation(ScaleTransform.ScaleXProperty,null);
             poseScale.BeginAnimation(ScaleTransform.ScaleYProperty,null);
-            poseScale.ScaleX=1;poseScale.ScaleY=1;
+            if(live&&pose==Pose.Working&&!silent){
+                double bob=Math.Sin(seconds*7.2);
+                double breathe=Math.Sin(seconds*4.5);
+                poseScale.ScaleX=1-0.01*breathe;
+                poseScale.ScaleY=1+0.018*breathe;
+                poseRotate.Angle=2.1*bob;
+                Canvas.SetLeft(image,bob*2.5);
+                Canvas.SetTop(image,Math.Abs(bob)*-5.0);
+            }else{
+                poseScale.ScaleX=1;poseScale.ScaleY=1;
+                poseRotate.Angle=0;
+                Canvas.SetLeft(image,0);Canvas.SetTop(image,0);
+            }
             image.Width=720;image.Height=840;
-            Canvas.SetLeft(image,0);Canvas.SetTop(image,0);
             if(!ReferenceEquals(image.Source,spellPose))image.Source=spellPose;
             canvas.RenderTransform=lookLeft?mirror:Transform.Identity;
             ApplyAmbientVisuals(pose,silent);
             if(Content!=box)Content=box;
             return;
         }
+        poseRotate.Angle=0;
         if(Assets.Shared.Pack is SpritePack pack){
             bool restart=active==null||current!=pose||!ReferenceEquals(owner,pack)||outfit!=(dress,sword);
             if(restart){
@@ -146,7 +165,8 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
             current=pose;
             if(active==null)return;
             // Keep the sword and the rider aligned while the route and trail move independently.
-            FrameIndex=live&&pose==Pose.Fall?Math.Min(1,active.Frames.Length-1):live&&pose==Pose.Fly?0:
+            FrameIndex=pinnedFrame is int pin?Math.Clamp(pin,0,active.Frames.Length-1):
+                live&&pose==Pose.Fall?Math.Min(1,active.Frames.Length-1):live&&pose==Pose.Fly?0:
                 live&&pose!=Pose.Magic?playback.Advance(seconds,swordLanding?7:active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
             var f=active.Frames[FrameIndex];
             if(!ReferenceEquals(image.Source,f.Image)){
@@ -184,6 +204,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
         switch(pose){
             case Pose.Meditation:
             case Pose.Working:
+            case Pose.WriteNotes:
                 ambientEffect.Color=Color.FromRgb(94,234,212);
                 ambientEffect.ShadowDepth=0;ambientEffect.BlurRadius=22;ambientEffect.Opacity=0.45;
                 break;
@@ -191,8 +212,15 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
             case Pose.Celebration:
             case Pose.Breakthrough:
             case Pose.Magic:
+            case Pose.CastHandSeal:
+            case Pose.SummonSword:
                 ambientEffect.Color=Color.FromRgb(253,224,71);
                 ambientEffect.ShadowDepth=0;ambientEffect.BlurRadius=24;ambientEffect.Opacity=0.55;
+                break;
+            case Pose.RunBell:
+            case Pose.ReadCalendar:
+                ambientEffect.Color=Color.FromRgb(196,181,253);
+                ambientEffect.ShadowDepth=0;ambientEffect.BlurRadius=16;ambientEffect.Opacity=0.35;
                 break;
             case Pose.Angry:
                 ambientEffect.Color=Color.FromRgb(248,113,113);
