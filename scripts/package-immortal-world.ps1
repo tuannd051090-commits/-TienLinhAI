@@ -17,6 +17,13 @@ try {
     Copy-Item "THIRD_PARTY_NOTICES.md" (Join-Path $OutputDir "THIRD_PARTY_NOTICES.md") -Force
     Copy-Item "README.md" (Join-Path $OutputDir "README.md") -Force
 
+    # Ensure full character HD V3 sprites, VFX, spells, and all Immortal Scenes are copied cleanly
+    $destChar = Join-Path $OutputDir "assets\characters\thanh-y"
+    $destScenes = Join-Path $OutputDir "assets\scenes"
+    New-Item -ItemType Directory -Force -Path $destChar, $destScenes | Out-Null
+    Copy-Item "assets\characters\thanh-y\*" $destChar -Recurse -Force
+    Copy-Item "assets\scenes\*" $destScenes -Recurse -Force
+
     # Generate clean startup and uninstall helper scripts
     $installCmd = @"
 @echo off
