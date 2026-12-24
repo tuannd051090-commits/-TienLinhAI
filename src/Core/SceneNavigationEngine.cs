@@ -69,6 +69,36 @@ public sealed class SceneNavigationEngine
         return candidates[rng.Next(candidates.Count)];
     }
 
+    public NormalizedPoint? FindRandomWalkablePoint(SceneDefinition scene, Random rng)
+    {
+        var validPolys = scene.WalkablePolygons.Where(p => p.Points.Count >= 3).ToList();
+        if (validPolys.Count == 0) return null;
+
+        var poly = validPolys[rng.Next(validPolys.Count)];
+        double minX = poly.Points.Min(p => p.X), maxX = poly.Points.Max(p => p.X);
+        double minY = poly.Points.Min(p => p.Y), maxY = poly.Points.Max(p => p.Y);
+
+        for (int attempt = 0; attempt < 24; attempt++)
+        {
+            double rx = minX + rng.NextDouble() * Math.Max(0.01, maxX - minX);
+            double ry = minY + rng.NextDouble() * Math.Max(0.01, maxY - minY);
+            if (IsPointInWalkableArea(scene, rx, ry))
+                return new(rx, ry);
+        }
+
+        // Fallback to polygon centroid
+        double cx = poly.Points.Average(p => p.X);
+        double cy = poly.Points.Average(p => p.Y);
+        return ClampToNearestWalkable(scene, cx, cy);
+    }
+
+    public NormalizedPoint? FindRandomFlightPoint(SceneDefinition scene, Random rng)
+    {
+        var pts = scene.FlightRoutes.SelectMany(r => r.Points).ToList();
+        if (pts.Count == 0) return null;
+        return pts[rng.Next(pts.Count)];
+    }
+
     public SceneMovePlan PlanMove(SceneDefinition scene, double fromNx, double fromNy, double toNx, double toNy, bool allowFlight = true, SceneSpot? spot = null)
     {
         bool startWalkable = IsPointInWalkableArea(scene, fromNx, fromNy);

@@ -543,9 +543,10 @@ public partial class Pet:Window
         SyncThemeMode();
         if(wallpaperWin==null){
             sceneManager.Reload();
-            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,sceneManager,weatherEngine,dayNightEngine,perfManager,OpenSceneEditor,Stage.At(p.Total).Index,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
+            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,sceneManager,weatherEngine,dayNightEngine,perfManager,OpenSceneEditor,vis=>{hidden=!vis;if(hidden)Hide();else if(!full)Show();ResetClock();},Stage.At(p.Total).Index,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
             wallpaperWin.Closed+=(_,_)=>wallpaperWin=null;
         }
+        wallpaperWin.RebuildLibrary();
         wallpaperWin.UpdateLabels();
         ShowPanelNearPet(wallpaperWin,"wallpaper",castPose:false);
     }
@@ -558,6 +559,7 @@ public partial class Pet:Window
                 p.Wallpaper.Enabled=true;
                 Save();
                 await SyncWallpaperLifecycleAsync();
+                wallpaperWin?.RebuildLibrary();
                 wallpaperWin?.UpdateLabels();
             }){Topmost=Topmost};
             sceneEditorWin.Closed+=(_,_)=>sceneEditorWin=null;
@@ -607,6 +609,9 @@ public partial class Pet:Window
         sceneNormX=nearest.X;sceneNormY=nearest.Y;
         (x,y)=SceneNavigationEngine.ToScreenCoordinates(sceneNormX,sceneNormY,work.Left,work.Top,work.Width,work.Height,W,H);
         Place();
+        // Trigger an immediate walk/fly inside the newly applied scene so the user sees Thanh Y move right away
+        if(p.Wallpaper.Enabled && !paused && !drag && !Testing)
+            ChooseInScene(activeScene,Intent.Roam);
     }
     void UpdateWallpaperPlaybackAndSync(long now,bool isFullscreen){
         if(Testing||!p.Wallpaper.Enabled||!wallpaperEngine.IsRunning)return;
@@ -849,10 +854,21 @@ public partial class Pet:Window
             Intent.Study=>sceneNav.FindRandomSpot(scene,SceneSpotKind.Read,rng),
             Intent.Rest=>sceneNav.FindRandomSpot(scene,SceneSpotKind.Sit,rng),
             Intent.Cast=>sceneNav.FindNearestSpot(scene,SceneSpotKind.SpellCast,curNx,curNy),
-            _=>sceneNav.FindRandomSpot(scene,null,rng)
+            _=>null
         };
-        if(spot==null)return false;
-        var plan=sceneNav.PlanMove(scene,curNx,curNy,spot.X,spot.Y,allowFlight:true,spot:spot);
+        double targetNx,targetNy;
+        if(spot!=null){
+            targetNx=spot.X;targetNy=spot.Y;
+        }else if(intent==Intent.Glide && sceneNav.FindRandomFlightPoint(scene,rng) is NormalizedPoint fp){
+            targetNx=fp.X;targetNy=fp.Y;
+        }else if(sceneNav.FindRandomWalkablePoint(scene,rng) is NormalizedPoint wp){
+            targetNx=wp.X;targetNy=wp.Y;
+        }else{
+            var anySpot=sceneNav.FindRandomSpot(scene,null,rng);
+            if(anySpot==null)return false;
+            targetNx=anySpot.X;targetNy=anySpot.Y;spot=anySpot;
+        }
+        var plan=sceneNav.PlanMove(scene,curNx,curNy,targetNx,targetNy,allowFlight:true,spot:spot);
         var (destX,destY)=SceneNavigationEngine.ToScreenCoordinates(plan.TargetNormalizedX,plan.TargetNormalizedY,work.Left,work.Top,work.Width,work.Height,W,H);
         double dist=Math.Sqrt(Math.Pow(destX-x,2)+Math.Pow(destY-y,2));
         Pose endPose=intent switch{
@@ -861,7 +877,7 @@ public partial class Pet:Window
             Intent.Study=>Pose.ReadBook,
             Intent.Rest=>Pose.Sit,
             Intent.Cast=>Pose.Magic,
-            _=>spot.Kind switch{
+            _=>spot?.Kind switch{
                 SceneSpotKind.Meditate=>Pose.Meditation,
                 SceneSpotKind.Sleep=>Pose.Sleep,
                 SceneSpotKind.Read=>Pose.ReadBook,
@@ -870,11 +886,11 @@ public partial class Pet:Window
             }
         };
         if(dist<H*0.2){
-            flip=spot.PreferFlipLeft;
+            if(spot!=null)flip=spot.PreferFlipLeft;
             Select(endPose,endPose==Pose.Meditation?12:endPose==Pose.Sleep?8:5);
             return true;
         }
-        arrivalFlip=spot.PreferFlipLeft;
+        arrivalFlip=spot?.PreferFlipLeft;
         Pose movePose=plan.RequiresFlight?Pose.Fly:(dist>0.8*H?Pose.Run:Pose.Walk);
         Move(movePose,destX,destY,endPose);
         return true;
