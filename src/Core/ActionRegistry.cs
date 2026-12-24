@@ -20,6 +20,18 @@ public sealed record ActionDefinition(
     string DefaultVfxStyle
 );
 
+public enum ComboTriggerMode
+{
+    Manual,
+    ScheduledTime,
+    Hourly,
+    IntervalMinutes,
+    OnIdle,
+    OnTaskCompleted,
+    OnRealmBreakthrough,
+    RandomChance
+}
+
 public sealed class ComboStep
 {
     public string ActionId { get; set; } = "CastHandSeal";
@@ -28,6 +40,14 @@ public sealed class ComboStep
     public double RangeH { get; set; } = 1.6;
     public bool VfxEnabled { get; set; } = true;
     public string VfxStyle { get; set; } = "default";
+    public string Expression { get; set; } = "Auto";
+    public string Artifact { get; set; } = "Default";
+    public int SwordCount { get; set; } = 8;
+    public double Acceleration { get; set; } = 1.0;
+    public string AuraColor { get; set; } = "#b894ff";
+    public double AuraDensity { get; set; } = 1.0;
+    public string EnvironmentEffect { get; set; } = "None";
+    public string SoundEffect { get; set; } = "None";
 }
 
 public sealed class ComboSequence
@@ -38,6 +58,10 @@ public sealed class ComboSequence
     public string AutoScheduleHHmm { get; set; } = "";
     public bool Enabled { get; set; } = true;
     public string LastRunYmd { get; set; } = "";
+    public ComboTriggerMode TriggerMode { get; set; } = ComboTriggerMode.ScheduledTime;
+    public int IntervalMinutes { get; set; } = 30;
+    public int RandomChancePercent { get; set; } = 15;
+    public long LastTriggeredMs { get; set; }
 }
 
 public static class ActionRegistry
@@ -101,8 +125,28 @@ public static class ActionRegistry
             Speed = Math.Clamp(step.Speed, 0.25, 3.0),
             RangeH = Math.Clamp(step.RangeH, 0.5, 5.0),
             VfxEnabled = step.VfxEnabled,
-            VfxStyle = string.IsNullOrWhiteSpace(step.VfxStyle) ? def.DefaultVfxStyle : step.VfxStyle
+            VfxStyle = string.IsNullOrWhiteSpace(step.VfxStyle) ? def.DefaultVfxStyle : step.VfxStyle,
+            Expression = string.IsNullOrWhiteSpace(step.Expression) ? "Auto" : step.Expression.Trim(),
+            Artifact = string.IsNullOrWhiteSpace(step.Artifact) ? "Default" : step.Artifact.Trim(),
+            SwordCount = Math.Clamp(step.SwordCount <= 0 ? 8 : step.SwordCount, 1, 36),
+            Acceleration = Math.Clamp(step.Acceleration <= 0 ? 1.0 : step.Acceleration, 0.2, 3.0),
+            AuraColor = IsValidHexColor(step.AuraColor) ? step.AuraColor : "#b894ff",
+            AuraDensity = Math.Clamp(step.AuraDensity <= 0 ? 1.0 : step.AuraDensity, 0.1, 2.0),
+            EnvironmentEffect = string.IsNullOrWhiteSpace(step.EnvironmentEffect) ? "None" : step.EnvironmentEffect.Trim(),
+            SoundEffect = string.IsNullOrWhiteSpace(step.SoundEffect) ? "None" : step.SoundEffect.Trim()
         };
+    }
+
+    static bool IsValidHexColor(string? hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex) || hex.Length != 7 || hex[0] != '#') return false;
+        for (int i = 1; i < 7; i++)
+        {
+            char c = hex[i];
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+                return false;
+        }
+        return true;
     }
 
     public static bool IsDueSchedule(ComboSequence seq, DateTime now)

@@ -1414,12 +1414,12 @@ P0 | TASK-802 | DONE | src/Core/SceneEventBus.cs, src/Core/SceneNavigationEngine
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-803 | TODO | src/Desktop/EnvironmentVfxEngine.cs, src/Core/ComboStudioIntegration.cs | chưa build | chưa test | — | Chờ TASK-803
+P0 | TASK-803 | DONE | src/Core/ComboStudioIntegration.cs, src/Core/ActionRegistry.cs, src/Desktop/EnvironmentVfxEngine.cs, src/Desktop/ComboStudioWindow.cs, assets/scenes/thanh-van-tien-dao/scene.js | Release 0 warning, 0 error | 103/103 xUnit đạt | đang commit | Kiểm thử live hiệu ứng tuyệt kỹ & đột phá trên Lively
 
-- [ ] Đồng bộ tuyệt kỹ (`WanJian`, `ZiXiao`, `FaXiang`, `IceLotus`, `PurpleLotus`) với môi trường tiên cảnh.
-- [ ] Đồng bộ hiệu ứng đột phá cảnh giới (mây kiếp, pháp trận, thiên lôi, sóng linh lực) và trả về trạng thái bình thường khi kết thúc.
-- [ ] Nâng cấp Combo Studio với Timeline Editor, cấu hình phạm vi/thời gian/số kiếm/tốc độ/màu sắc/môi trường/âm thanh và điều kiện tự chạy.
-- [ ] Kiểm tra an toàn cấu hình combo nhập từ ngoài.
+- [x] Đồng bộ tuyệt kỹ (`WanJian`, `ZiXiao`, `FaXiang`, `IceLotus`, `PurpleLotus`) với môi trường tiên cảnh.
+- [x] Đồng bộ hiệu ứng đột phá cảnh giới (mây kiếp, pháp trận, thiên lôi, sóng linh lực) và trả về trạng thái bình thường khi kết thúc.
+- [x] Nâng cấp Combo Studio với Timeline Editor, cấu hình phạm vi/thời gian/số kiếm/tốc độ/màu sắc/môi trường/âm thanh và điều kiện tự chạy.
+- [x] Kiểm tra an toàn cấu hình combo nhập từ ngoài.
 
 ## TASK-805: Giai đoạn 5 — Mở rộng 4 Tiên Cảnh & Scene Editor
 

@@ -1,7 +1,9 @@
 #if NET10_0_OR_GREATER
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Win32;
 
 namespace TienLinh;
 
@@ -9,11 +11,13 @@ internal sealed class ComboStudioWindow : Window
 {
     readonly ProductivityData data;
     readonly Action save;
-    readonly ComboBox seqBox = new() { Width = 210 };
-    readonly TextBox nameBox = new() { Width = 210 };
-    readonly TextBox scheduleBox = new() { Width = 92 };
-    readonly CheckBox enabledBox = new() { Content = "Tự động theo lịch", Foreground = ImmortalUi.MutedText, VerticalAlignment = VerticalAlignment.Center };
+    readonly ComboBox seqBox = new() { Width = 200 };
+    readonly TextBox nameBox = new() { Width = 190 };
+    readonly TextBox scheduleBox = new() { Width = 72 };
+    readonly ComboBox triggerBox = new() { Width = 155 };
+    readonly CheckBox enabledBox = new() { Content = "Bật tự động", Foreground = ImmortalUi.MutedText, VerticalAlignment = VerticalAlignment.Center };
     readonly ComboBox actionPicker = new() { Width = 210 };
+    readonly StackPanel timelinePanel = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
     readonly StackPanel stepsPanel = new();
     readonly TextBlock statusText = new() { Foreground = ImmortalUi.MutedText, FontSize = 11.5 };
     ComboSequence? current;
@@ -67,12 +71,17 @@ internal sealed class ComboStudioWindow : Window
         var metaRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         metaRow.Children.Add(new TextBlock { Text = "Tên:", Foreground = ImmortalUi.MutedText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
         metaRow.Children.Add(nameBox);
-        metaRow.Children.Add(new TextBlock { Text = "Giờ tự động (HH:mm):", Foreground = ImmortalUi.MutedText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 6, 0) });
-        scheduleBox.ToolTip = "Để trống nếu chỉ chạy thủ công, hoặc nhập ví dụ 09:30";
+        triggerBox.ItemsSource = new[] { "Thủ công", "Theo giờ (HH:mm)", "Mỗi giờ", "Định kỳ (phút)", "Khi rảnh", "Khi xong việc", "Khi đột phá", "Ngẫu nhiên" };
+        triggerBox.Margin = new Thickness(8, 0, 6, 0);
+        metaRow.Children.Add(triggerBox);
+        scheduleBox.ToolTip = "Nhập HH:mm nếu chọn Theo giờ";
         metaRow.Children.Add(scheduleBox);
-        enabledBox.Margin = new Thickness(10, 4, 0, 0);
+        enabledBox.Margin = new Thickness(8, 4, 0, 0);
         metaRow.Children.Add(enabledBox);
         body.Children.Add(metaRow);
+
+        body.Children.Add(new TextBlock { Text = "Timeline chuỗi chiêu:", Foreground = ImmortalUi.GoldText, FontSize = 11.5, Margin = new Thickness(0, 0, 0, 4) });
+        body.Children.Add(timelinePanel);
 
         var addRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         actionPicker.ItemsSource = ActionRegistry.All;
@@ -117,6 +126,34 @@ internal sealed class ComboStudioWindow : Window
             statusText.Text = $"Đã lưu lúc {DateTime.Now:HH:mm:ss}";
         }, 13);
         saveBtn.Margin = new Thickness(8, 0, 0, 0);
+        var exportBtn = ImmortalUi.PillButton("Xuất JSON", false, (_, _) =>
+        {
+            if (current == null) return;
+            CommitMeta();
+            var dlg = new SaveFileDialog { Filter = "Combo JSON|*.json", FileName = $"{current.Name}.combo.json" };
+            if (dlg.ShowDialog(this) != true) return;
+            File.WriteAllText(dlg.FileName, ComboStudioIntegration.ExportJson(current));
+            statusText.Text = "Đã xuất cấu hình combo.";
+        }, 12);
+        exportBtn.Margin = new Thickness(0, 0, 8, 0);
+        var importBtn = ImmortalUi.PillButton("Nhập JSON", false, (_, _) =>
+        {
+            var dlg = new OpenFileDialog { Filter = "Combo JSON|*.json" };
+            if (dlg.ShowDialog(this) != true) return;
+            string raw = File.ReadAllText(dlg.FileName);
+            if (!ComboStudioIntegration.TryImportJson(raw, out var imported, out var err) || imported == null)
+            {
+                statusText.Text = err ?? "Không thể nhập combo.";
+                return;
+            }
+            data.Combos.Add(imported);
+            save();
+            RefreshSeqList(imported);
+            statusText.Text = $"Đã nhập \"{imported.Name}\" an toàn.";
+        }, 12);
+        importBtn.Margin = new Thickness(0, 0, 8, 0);
+        footer.Children.Add(importBtn);
+        footer.Children.Add(exportBtn);
         footer.Children.Add(playBtn);
         footer.Children.Add(saveBtn);
         body.Children.Add(footer);
@@ -158,6 +195,7 @@ internal sealed class ComboStudioWindow : Window
         current = seq;
         nameBox.Text = seq.Name;
         scheduleBox.Text = seq.AutoScheduleHHmm;
+        triggerBox.SelectedIndex = Math.Clamp((int)seq.TriggerMode, 0, 7);
         enabledBox.IsChecked = seq.Enabled;
         RenderSteps();
     }
@@ -169,6 +207,7 @@ internal sealed class ComboStudioWindow : Window
         if (!string.IsNullOrEmpty(n)) current.Name = n;
         var hhmm = scheduleBox.Text.Trim();
         current.AutoScheduleHHmm = TimeSpan.TryParse(hhmm, out var ts) ? $"{ts.Hours:D2}:{ts.Minutes:D2}" : "";
+        current.TriggerMode = (ComboTriggerMode)Math.Clamp(triggerBox.SelectedIndex, 0, 7);
         current.Enabled = enabledBox.IsChecked == true;
         for (int i = 0; i < current.Steps.Count; i++)
             current.Steps[i] = ActionRegistry.Normalize(current.Steps[i]);
@@ -177,7 +216,36 @@ internal sealed class ComboStudioWindow : Window
     void RenderSteps()
     {
         stepsPanel.Children.Clear();
+        timelinePanel.Children.Clear();
         if (current == null) return;
+        var slots = ComboStudioIntegration.ComputeTimelineSlots(current);
+        long totalMs = Math.Max(1, slots.LastOrDefault()?.EndMs ?? 1);
+        foreach (var slot in slots)
+        {
+            double frac = (double)(slot.EndMs - slot.StartMs) / totalMs;
+            double barW = Math.Max(46, Math.Round(460 * frac));
+            var block = new Border
+            {
+                Width = barW,
+                Height = 22,
+                Margin = new Thickness(0, 0, 3, 0),
+                CornerRadius = new CornerRadius(5),
+                Background = new SolidColorBrush(Color.FromArgb(140, 152, 112, 232)),
+                BorderBrush = ImmortalUi.GoldBrush,
+                BorderThickness = new Thickness(0.8),
+                ToolTip = $"{slot.DisplayName}: {slot.StartMs}ms → {slot.EndMs}ms ({slot.EnvironmentEffect})",
+                Child = new TextBlock
+                {
+                    Text = slot.DisplayName,
+                    FontSize = 10,
+                    Foreground = Brushes.White,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(4, 0, 4, 0),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                }
+            };
+            timelinePanel.Children.Add(block);
+        }
         for (int i = 0; i < current.Steps.Count; i++)
         {
             int idx = i;
@@ -219,6 +287,18 @@ internal sealed class ComboStudioWindow : Window
             var vfxCb = new CheckBox { Content = "VFX", IsChecked = step.VfxEnabled, Foreground = ImmortalUi.MutedText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
             vfxCb.Click += (_, _) => step.VfxEnabled = vfxCb.IsChecked == true;
             row.Children.Add(vfxCb);
+
+            var envBox = new ComboBox
+            {
+                ItemsSource = new[] { "None", "Petals", "Thunder", "Lotus", "Mist", "QiStorm" },
+                SelectedItem = step.EnvironmentEffect,
+                Width = 76,
+                Margin = new Thickness(2, 0, 6, 0),
+                ToolTip = "Hiệu ứng môi trường"
+            };
+            if (envBox.SelectedItem == null) envBox.SelectedIndex = 0;
+            envBox.SelectionChanged += (_, _) => { if (envBox.SelectedItem is string ef) step.EnvironmentEffect = ef; };
+            row.Children.Add(envBox);
 
             var rm = ImmortalUi.PillButton("✕", false, (_, _) =>
             {

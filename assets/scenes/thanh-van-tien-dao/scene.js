@@ -402,26 +402,69 @@
     }
   }
 
-  // Lớp 8 & 9: Ánh sáng mềm & phản ứng linh khí khi Thanh Y đả tọa / thi triển pháp thuật
+  // Lớp 8 & 9: Ánh sáng mềm & phản ứng môi trường khi đả tọa / tuyệt kỹ / đột phá
   function drawLightingAndEnvironmentVfx(t) {
     if (!syncState.connected) return;
     const isMeditating = syncState.pose === "Meditation";
-    const isCasting = !!syncState.activeSpell || syncState.pose === "Magic";
-    if (!isMeditating && !isCasting) return;
+    const isBreakthrough = syncState.pose === "Breakthrough";
+    const spell = syncState.activeSpell;
+    const isCasting = !!spell || syncState.pose === "Magic" || syncState.pose === "SummonSword" || syncState.pose === "CastHandSeal";
+    if (!isMeditating && !isCasting && !isBreakthrough) return;
 
     const px = syncState.nx * width;
     const py = syncState.ny * height;
-    const radius = (isCasting ? 0.18 : 0.11) * Math.min(width, height);
-    const pulse = 0.75 + 0.25 * Math.sin(t * 3.0);
+    const baseR = Math.min(width, height);
 
+    // Hào quang nền dịu nhẹ (không chớp sáng toàn màn hình)
+    const radius = (isBreakthrough ? 0.24 : isCasting ? 0.18 : 0.11) * baseR;
+    const pulse = 0.8 + 0.2 * Math.sin(t * 2.8);
     const aura = ctx.createRadialGradient(px, py, 6, px, py, radius * pulse);
-    aura.addColorStop(0, isCasting ? "rgba(210, 178, 255, 0.36)" : "rgba(182, 232, 220, 0.28)");
-    aura.addColorStop(0.55, "rgba(243, 215, 146, 0.12)");
+    if (isBreakthrough || spell === "ZiXiao") {
+      aura.addColorStop(0, "rgba(196, 132, 255, 0.34)");
+      aura.addColorStop(0.55, "rgba(243, 215, 146, 0.14)");
+    } else if (spell === "WanJian") {
+      aura.addColorStop(0, "rgba(156, 232, 255, 0.34)");
+      aura.addColorStop(0.55, "rgba(184, 148, 255, 0.12)");
+    } else if (spell === "FaXiang") {
+      aura.addColorStop(0, "rgba(255, 216, 122, 0.36)");
+      aura.addColorStop(0.55, "rgba(196, 132, 255, 0.16)");
+    } else {
+      aura.addColorStop(0, "rgba(182, 232, 220, 0.28)");
+      aura.addColorStop(0.55, "rgba(243, 215, 146, 0.10)");
+    }
     aura.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
     ctx.arc(px, py, radius * pulse, 0, Math.PI * 2);
     ctx.fill();
+
+    // Vạn Kiếm Quy Tông: kiếm trận xoay quanh Thanh Y
+    if (spell === "WanJian") {
+      const ringR = baseR * 0.13;
+      ctx.save();
+      ctx.strokeStyle = "rgba(168, 238, 255, 0.55)";
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 12; i++) {
+        const ang = t * 2.4 + (i / 12) * Math.PI * 2;
+        const sx = px + Math.cos(ang) * ringR;
+        const sy = py + Math.sin(ang) * ringR * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(ang) * 18, sy + Math.sin(ang) * 12);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Tử Tiêu Thần Lôi hoặc Đột Phá: mây kiếp & tia lôi cục bộ + sóng linh lực
+    if (spell === "ZiXiao" || isBreakthrough) {
+      const waveR = ((t * 0.45) % 1) * baseR * 0.28;
+      ctx.strokeStyle = isBreakthrough ? "rgba(243, 215, 146, 0.32)" : "rgba(196, 132, 255, 0.34)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(px, py, waveR, waveR * 0.35, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 
   let lastTs = performance.now();

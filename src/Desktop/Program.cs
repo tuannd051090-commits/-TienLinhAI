@@ -70,6 +70,7 @@ public partial class Pet:Window
     readonly SceneEventBus sceneEventBus=new();
     readonly SceneNavigationEngine sceneNav=new();
     readonly SceneSyncEngine sceneSync;
+    readonly EnvironmentVfxEngine envVfx;
     WallpaperWindow? wallpaperWin;
     SceneDefinition? activeScene;
     bool wallpaperAutoPaused,freeDesktopMode;
@@ -128,6 +129,7 @@ public partial class Pet:Window
     public Pet(Store storage)
     {
         sceneSync=new SceneSyncEngine(sceneEventBus);
+        envVfx=new EnvironmentVfxEngine(sceneEventBus);
         db=storage;p=db.Load();
         p.WindowInteraction??=new();
 #if NET10_0_OR_GREATER
@@ -212,6 +214,7 @@ public partial class Pet:Window
             if(!Testing && p.Wallpaper.Enabled && p.Wallpaper.RestoreOriginalOnDisable){
                 try{wallpaperEngine.RestoreOriginalAsync().GetAwaiter().GetResult();}catch(Exception ex){Program.Log(ex);}
             }
+            envVfx.Dispose();
             syncBridge.Dispose();
             wallpaperEngine.Dispose();
 #endif
@@ -694,9 +697,11 @@ public partial class Pet:Window
             return;
         }
         if(!bellPatrolling&&!focusActive&&activeSpell==null&&activeCombo==null){
-            var dueCombo=prod.Combos.FirstOrDefault(c=>ActionRegistry.IsDueSchedule(c,dt));
+            var ctx=new ComboTriggerContext(dt,now,Native.Inactive(),false,false,rng.Next(100));
+            var dueCombo=ComboStudioIntegration.EvaluateAutoTriggers(prod.Combos,ctx);
             if(dueCombo!=null){
                 dueCombo.LastRunYmd=todayYmd;
+                dueCombo.LastTriggeredMs=now;
                 SaveProd();
                 StartCombo(dueCombo);
             }
@@ -940,7 +945,12 @@ public partial class Pet:Window
             bool up=p.Tick(now,!replayingRealm&&reason=="Đang tích lũy",DateTime.Now);
             if(up||before.Level!=Stage.At(p.Total).Level){
                 if(up||reward==null)reward=up?Pose.Breakthrough:Pose.Celebration;
-                
+#if NET10_0_OR_GREATER
+                if(up){
+                    var stNow=Stage.At(p.Total);
+                    sceneEventBus.Publish(new BreakthroughEvent(stNow.Index,Stage.All[stNow.Index].Name,now));
+                }
+#endif
                 if(!up&&!p.Quiet&&!Testing)tray.ShowBalloonTip(4000,"Tiểu Thanh Y",Stage.At(p.Total).ToString(),Forms.ToolTipIcon.Info);
                 Save();
             }
