@@ -1365,3 +1365,82 @@ P1 | TASK-706 | TODO | — | chưa build | chưa test | — | Chờ giai đoạn
 ---
 
 
+
+
+---
+
+# XIV. GIAI ĐOẠN TIÊN CẢNH TƯƠNG TÁC (INTERACTIVE IMMORTAL WORLD)
+
+**Mục tiêu:** Biến Windows Desktop thành thế giới tu tiên thu nhỏ nơi Tiểu Thanh Y sinh sống, di chuyển, tu luyện và tương tác với cảnh vật nhiều lớp.
+
+## TASK-801: Giai đoạn 1 — Wallpaper Engine & Cầu nối đồng bộ
+
+Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
+---|---|---|---|---|---|---|---
+P0 | 5c1d2e9 | DONE | src/Core/WallpaperEngine.cs, src/Core/WallpaperSyncBridge.cs, src/Desktop/LivelyWallpaperAdapter.cs, src/Desktop/WallpaperWindow.cs | Release 0 warning, 0 error | 91/91 xUnit + SmokeExit=0 | đang commit | Kiểm thử live Lively pause/resume/restore thực tế trên Desktop khi có scene Giai đoạn 2
+
+- [x] Khảo sát mã nguồn & kiểm chứng Lively Wallpaper 2.2.1.0 (GPL-3.0, CLI `setwp`/`closewp`/`app --play`, `WallpaperLayout.json`).
+- [x] Thiết kế interface `IWallpaperEngine` độc lập engine.
+- [x] Xây dựng `LivelyWallpaperAdapter` điều khiển Lively ngoài tiến trình (MP4, WebM, GIF, HTML/Canvas, đa màn hình, tỷ lệ/layout, ẩn GUI Lively).
+- [x] Lưu snapshot và khôi phục hình nền Windows gốc (Win32 `SystemParametersInfo`) + `WallpaperLayout.json` khi tắt tính năng hoặc thoát app.
+- [x] Tự động tạm dừng khi chơi game / ứng dụng toàn màn hình, khóa màn hình, ngủ, hoặc Desktop bị che khuất.
+- [x] Xây dựng `WallpaperSyncBridge` (localhost WebSocket `127.0.0.1` có token xác thực theo phiên, tự kết nối lại).
+- [x] Cho phép nhập hình nền cá nhân (MP4, WebM, GIF, HTML) và cấu hình tự khởi động cùng TienLinhAI.
+- [x] Viết unit test cho adapter, khôi phục trạng thái, phân giải đường dẫn/lệnh và sync bridge.
+
+## TASK-802: Giai đoạn 2 — Tiên cảnh mẫu Thanh Vân Tiên Đảo
+
+Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
+---|---|---|---|---|---|---|---
+P0 | TASK-801 | TODO | assets/scenes/thanh-van-tien-dao | chưa build | chưa test | — | Chờ TASK-801
+
+- [ ] Xây dựng cấu trúc `scene.json` chuẩn hóa tọa độ `0..1` (walking polygon, paths, meditation, sleep, sit, read, sword flight, spell zones, icon-safe zones).
+- [ ] Tạo tiên cảnh HTML/Canvas nhiều lớp (Background, Midground, Terrain, Foreground, CloudLayer, WaterLayer, ParticleLayer, LightingLayer, EnvironmentVFX).
+- [ ] Hiệu ứng mây trôi, thác nước, cánh hoa đào rơi, linh khí lơ lửng, ánh sáng ngày/đêm mượt mà (camera đứng yên).
+- [ ] Lập danh sách tài nguyên đồ họa chất lượng cao cần bổ sung nếu thiếu.
+
+## TASK-803: Giai đoạn 3 — Đồng bộ nhân vật & Điều hướng
+
+Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
+---|---|---|---|---|---|---|---
+P0 | TASK-802 | TODO | src/Core/SceneSyncEngine.cs, src/Core/SceneNavigationEngine.cs | chưa build | chưa test | — | Chờ TASK-802
+
+- [ ] Xây dựng `SceneManager`, `SceneEventBus`, `SceneSyncEngine` (đồng hồ đơn điệu thống nhất).
+- [ ] Xây dựng `SceneNavigationEngine` (đi bộ/chạy trên địa hình, bay ngự kiếm theo quỹ đạo giữa các đảo, tìm điểm đả tọa/ngủ/đọc sách/ngồi).
+- [ ] Hỗ trợ chuyển đổi giữa chế độ Tiên Cảnh và Desktop tự do khi kéo nhân vật ra ngoài vùng tương tác.
+- [ ] Hỗ trợ tính lại tọa độ khi đổi độ phân giải / DPI / màn hình.
+
+## TASK-804: Giai đoạn 4 — Pháp thuật, Đột phá & Combo Studio
+
+Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
+---|---|---|---|---|---|---|---
+P0 | TASK-803 | TODO | src/Desktop/EnvironmentVfxEngine.cs, src/Core/ComboStudioIntegration.cs | chưa build | chưa test | — | Chờ TASK-803
+
+- [ ] Đồng bộ tuyệt kỹ (`WanJian`, `ZiXiao`, `FaXiang`, `IceLotus`, `PurpleLotus`) với môi trường tiên cảnh.
+- [ ] Đồng bộ hiệu ứng đột phá cảnh giới (mây kiếp, pháp trận, thiên lôi, sóng linh lực) và trả về trạng thái bình thường khi kết thúc.
+- [ ] Nâng cấp Combo Studio với Timeline Editor, cấu hình phạm vi/thời gian/số kiếm/tốc độ/màu sắc/môi trường/âm thanh và điều kiện tự chạy.
+- [ ] Kiểm tra an toàn cấu hình combo nhập từ ngoài.
+
+## TASK-805: Giai đoạn 5 — Mở rộng 4 Tiên Cảnh & Scene Editor
+
+Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
+---|---|---|---|---|---|---|---
+P1 | TASK-804 | TODO | assets/scenes/*, src/Desktop/SceneEditorWindow.cs | chưa build | chưa test | — | Chờ TASK-804
+
+- [ ] Liên Hoa Linh Trì (hồ sen, cá linh, hội tụ linh khí, phản ứng Băng Liên/Tử Liên).
+- [ ] Trúc Lâm Tĩnh Viện (rừng trúc, suối nhỏ, ưu tiên chế độ tập trung).
+- [ ] Nguyệt Cung Tiên Cảnh (trăng lớn, sao trời, cung điện trên mây, giữ nguyên sprite ngủ).
+- [ ] Thiên Kiếp Linh Sơn (đỉnh núi tu luyện, mây kiếp, pháp trận cổ).
+- [ ] Giao diện Quản lý Tiên Cảnh (12 khu vực, đồng bộ style tím/vàng cổ phong).
+- [ ] Scene Editor trực quan (vẽ polygon, đặt điểm tương tác, đường bay, xuất/nhập tiên cảnh).
+
+## TASK-806: Giai đoạn 6 — Tối ưu hiệu năng & Đóng gói Windows
+
+Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
+---|---|---|---|---|---|---|---
+P1 | TASK-805 | TODO | src/Core/PerformanceManager.cs, scripts/* | chưa build | chưa test | — | Chờ TASK-805
+
+- [ ] Xây dựng `PerformanceManager` (Tiết kiệm, Cân bằng, Chất lượng cao, Trình diễn, Tự động; giới hạn 15/30/60 FPS).
+- [ ] Tối ưu RAM/CPU/GPU, giải phóng tài nguyên khi đổi cảnh, kiểm thử chạy dài không rò rỉ bộ nhớ.
+- [ ] Kiểm thử Windows 10/11, đa màn hình, DPI, khôi phục hình nền Windows.
+- [ ] Cập nhật bộ cài đặt Windows & tài liệu bản quyền/giấy phép (GPL-3.0).

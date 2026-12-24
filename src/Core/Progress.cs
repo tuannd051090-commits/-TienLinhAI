@@ -23,6 +23,7 @@ public class Progress
 {
     public VfxOptions Effects {get;set;}=new();
     public WindowInteractionOptions WindowInteraction {get;set;}=new();
+    public WallpaperSettings Wallpaper {get;set;}=new();
     public long Total {get;set;}
     public long Session {get;set;}
     public Dictionary<string,long> Days {get;set;}=new();

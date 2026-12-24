@@ -249,6 +249,7 @@ public partial class Pet
         Add("Ghi chú",OpenNotes);
         Add("Nhật ký tu luyện",OpenJournal);
         Add("Combo Studio",OpenComboStudio);
+        Add("Tiên Cảnh & Hình nền động",OpenWallpaperSettings);
         Add("Tương tác cửa sổ",OpenWindowInteractionSettings);
         menu.Items.Add(new Forms.ToolStripSeparator());
         Add("Xem trước hoạt ảnh",()=>OpenPreview());

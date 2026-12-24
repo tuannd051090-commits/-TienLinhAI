@@ -64,6 +64,12 @@ public partial class Pet:Window
     readonly Store db;
     readonly Progress p;
     readonly ICharacterRenderer fairy=new CharacterRenderer();
+    readonly IWallpaperEngine wallpaperEngine=new LivelyWallpaperAdapter();
+    readonly WallpaperSyncBridge syncBridge=new();
+    WallpaperWindow? wallpaperWin;
+    bool wallpaperAutoPaused;
+    long lastWallpaperSyncMs;
+    double prevVx,prevVy;
     readonly DispatcherTimer timer=new(DispatcherPriority.Render);
     readonly Forms.NotifyIcon tray=new();
     readonly Random rng=new();
@@ -123,7 +129,7 @@ public partial class Pet:Window
         IsVisibleChanged+=(_,_)=>{if(!IsVisible)StopEffects();};
         Closed+=(_,_)=>{
             below?.Close();above?.Close();
-            bubble?.Close();focusWin?.Close();notesWin?.Close();alarmWin?.Close();ringWin?.Close();calWin?.Close();comboWin?.Close();ctxMenu?.Close();
+            bubble?.Close();focusWin?.Close();notesWin?.Close();alarmWin?.Close();ringWin?.Close();calWin?.Close();comboWin?.Close();wallpaperWin?.Close();ctxMenu?.Close();
         };
         _=VfxPack.Reload();
         _=SpellPack.Reload();
@@ -151,6 +157,11 @@ public partial class Pet:Window
             Assets.Shared.SetDisplayHeight(H);
             Assets.Shared.Changed+=OnAssetsChanged;
             Assets.Shared.Start();
+            if(!Testing){
+                try{syncBridge.Start();}catch(Exception ex){Program.Log(ex);}
+                if(p.Wallpaper.Enabled && p.Wallpaper.AutoStartWithApp && !string.IsNullOrWhiteSpace(p.Wallpaper.ActiveSourcePath))
+                    _=SyncWallpaperLifecycleAsync();
+            }
 #endif
             timer.Tick+=Tick;timer.Interval=TimeSpan.FromMilliseconds(33);timer.Start();
         };
@@ -179,6 +190,11 @@ public partial class Pet:Window
         Closed+=(_,_)=>{
             #if NET10_0_OR_GREATER
             Assets.Shared.Changed-=OnAssetsChanged;
+            if(!Testing && p.Wallpaper.Enabled && p.Wallpaper.RestoreOriginalOnDisable){
+                try{wallpaperEngine.RestoreOriginalAsync().GetAwaiter().GetResult();}catch(Exception ex){Program.Log(ex);}
+            }
+            syncBridge.Dispose();
+            wallpaperEngine.Dispose();
 #endif
             timer.Stop();SystemEvents.SessionSwitch-=Session;SystemEvents.PowerModeChanged-=Power;
             if(power!=0)Native.UnregisterPowerSettingNotification(power);
@@ -487,6 +503,58 @@ public partial class Pet:Window
         comboWin.Render();
         ShowPanelNearPet(comboWin,"combo",castPose:false);
     }
+    void OpenWallpaperSettings(){
+        SyncThemeMode();
+        if(wallpaperWin==null){
+            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
+            wallpaperWin.Closed+=(_,_)=>wallpaperWin=null;
+        }
+        wallpaperWin.UpdateLabels();
+        ShowPanelNearPet(wallpaperWin,"wallpaper",castPose:false);
+    }
+    async Task SyncWallpaperLifecycleAsync(){
+        if(Testing)return;
+        if(!p.Wallpaper.Enabled){
+            if(p.Wallpaper.RestoreOriginalOnDisable)
+                await wallpaperEngine.RestoreOriginalAsync();
+            else
+                await wallpaperEngine.CloseWallpaperAsync();
+            wallpaperAutoPaused=false;
+            return;
+        }
+        if(!string.IsNullOrWhiteSpace(p.Wallpaper.ActiveSourcePath)){
+            await wallpaperEngine.ApplyAsync(p.Wallpaper.ActiveSourcePath,p.Wallpaper.TargetMonitorIndex,p.Wallpaper.Layout);
+            await wallpaperEngine.SetVolumeAsync(p.Wallpaper.Volume);
+        }
+    }
+    void UpdateWallpaperPlaybackAndSync(long now,bool isFullscreen){
+        if(Testing||!p.Wallpaper.Enabled||!wallpaperEngine.IsRunning)return;
+        bool shouldPause=(p.Wallpaper.PauseOnFullscreen && isFullscreen)
+            ||(p.Wallpaper.PauseWhenDesktopHidden && (locked||dark||asleep));
+        if(shouldPause && !wallpaperAutoPaused){
+            wallpaperAutoPaused=true;
+            _=wallpaperEngine.PauseAsync();
+        }else if(!shouldPause && wallpaperAutoPaused){
+            wallpaperAutoPaused=false;
+            _=wallpaperEngine.ResumeAsync();
+        }
+        if(syncBridge.IsListening && syncBridge.ConnectedClientCount>0 && now-lastWallpaperSyncMs>=33){
+            double dtSec=Math.Max(0.016,(now-lastWallpaperSyncMs)/1000d);
+            lastWallpaperSyncMs=now;
+            var scr=Forms.Screen.FromHandle(handle);
+            var st=Stage.At(p.Total);
+            double vx=duration>0?(tx-startX)/Math.Max(0.1,duration):0;
+            double vy=duration>0?(ty-originY)/Math.Max(0.1,duration):0;
+            double ax=(vx-prevVx)/dtSec,ay=(vy-prevVy)/dtSec;
+            prevVx=vx;prevVy=vy;
+            var packet=new WallpaperSyncPacket(
+                now,pose.ToString(),x,y,vx,vy,ax,ay,
+                Array.IndexOf(Forms.Screen.AllScreens,scr)+1,scr.Bounds.Width,scr.Bounds.Height,
+                st.Index,st.Level,activeSpell?.ToString(),spellStart,2.4,
+                "#b894ff",activeSpell!=null?1.0:0.45,shouldPause||paused);
+            _=syncBridge.BroadcastAsync(packet);
+        }
+    }
     void OpenTasks(){
         SyncThemeMode();
         if(tasksWin==null){
@@ -773,6 +841,7 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
             UpdateWindowCompanion(now);
             SyncClickThrough();
+            UpdateWallpaperPlaybackAndSync(now,Native.IsFullscreenAppActive(handle)||isExpanded);
 #endif
             string old=reason;
             reason=PreviewActive()?"Xem trước":hidden?"Đã ẩn":full?"Toàn màn hình":locked?"Khóa máy":dark?"Tắt màn hình":asleep?"Ngủ":

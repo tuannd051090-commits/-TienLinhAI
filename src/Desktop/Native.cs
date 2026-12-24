@@ -46,6 +46,20 @@ internal static class Native
     static bool Shell(nint h)=>FindWindowEx(h,0,"SHELLDLL_DefView",null)!=0||h==FindWindowEx(0,0,"Progman",null);
     static readonly int SelfPid=Environment.ProcessId;
     public static bool IsMaximized(nint h)=>h!=0&&IsZoomed(h);
+    public static bool IsFullscreenAppActive(nint pet){
+        var fg=GetForegroundWindow();
+        if(fg==0||fg==pet||IsIconic(fg)||!IsWindowVisible(fg)||Shell(fg))return false;
+        var sb=new StringBuilder(64);
+        if(GetClassName(fg,sb,sb.Capacity)>0){
+            var cls=sb.ToString();
+            if(cls is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "NotifyIconOverflowWindow")
+                return false;
+        }
+        var b=Bounds(fg);
+        if(b.IsEmpty)return false;
+        var scr=Screen.FromHandle(fg).Bounds;
+        return b.Left<=scr.Left && b.Top<=scr.Top && b.Right>=scr.Right && b.Bottom>=scr.Bottom;
+    }
     public static string ProcessName(nint h){
         if(h==0)return "";
         try{
