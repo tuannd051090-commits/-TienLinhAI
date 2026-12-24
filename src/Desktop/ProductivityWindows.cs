@@ -104,20 +104,45 @@ internal sealed class CalendarWindow : Window
         ImmortalUi.CreateCard(dlg, existing == null ? "Thêm lịch" : "Chỉnh sửa lịch", out var body);
 
         var titleBox = new TextBox { Text = existing?.Title ?? "", Margin = new Thickness(0, 4, 0, 10) };
-        var dateBox = new TextBox { Text = existing?.DateYmd ?? selectedDate.ToString("yyyy-MM-dd"), Margin = new Thickness(0, 4, 0, 10) };
-        var timeBox = new TextBox { Text = existing?.Time ?? "08:00", Margin = new Thickness(0, 4, 0, 10) };
-        var remBox = new TextBox { Text = existing?.ReminderTime ?? "", Margin = new Thickness(0, 4, 0, 8), ToolTip = "Để trống nếu không nhắc" };
+        DateTime initDate = existing != null && DateTime.TryParseExact(existing.DateYmd, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDt)
+            ? parsedDt : selectedDate;
+        TimeSpan initTime = existing != null && TimeSpan.TryParseExact(existing.Time, @"hh\:mm", CultureInfo.InvariantCulture, out var parsedTs)
+            ? parsedTs : new TimeSpan(8, 0, 0);
+        TimeSpan initRem = existing != null && !string.IsNullOrWhiteSpace(existing.ReminderTime) && TimeSpan.TryParseExact(existing.ReminderTime, @"hh\:mm", CultureInfo.InvariantCulture, out var parsedRem)
+            ? parsedRem : initTime;
+
+        var dateRow = ImmortalUi.DatePickerRow(initDate, out var getDate);
+        var timeRow = ImmortalUi.TimePickerRow(initTime.Hours, initTime.Minutes, out var getStartTime);
+        var remMode = new ComboBox
+        {
+            ItemsSource = new[] { "Không nhắc", "Đúng giờ bắt đầu", "Trước 5 phút", "Trước 15 phút", "Trước 30 phút", "Chọn giờ riêng..." },
+            Margin = new Thickness(0, 4, 0, 6)
+        };
+        var remCustomRow = ImmortalUi.TimePickerRow(initRem.Hours, initRem.Minutes, out var getRemTime);
+        if (existing == null || string.IsNullOrWhiteSpace(existing.ReminderTime))
+        {
+            remMode.SelectedIndex = 0;
+            remCustomRow.Visibility = Visibility.Collapsed;
+        }
+        else if (initRem == initTime) { remMode.SelectedIndex = 1; remCustomRow.Visibility = Visibility.Collapsed; }
+        else if (initRem == initTime - TimeSpan.FromMinutes(5)) { remMode.SelectedIndex = 2; remCustomRow.Visibility = Visibility.Collapsed; }
+        else if (initRem == initTime - TimeSpan.FromMinutes(15)) { remMode.SelectedIndex = 3; remCustomRow.Visibility = Visibility.Collapsed; }
+        else if (initRem == initTime - TimeSpan.FromMinutes(30)) { remMode.SelectedIndex = 4; remCustomRow.Visibility = Visibility.Collapsed; }
+        else { remMode.SelectedIndex = 5; remCustomRow.Visibility = Visibility.Visible; }
+        remMode.SelectionChanged += (_, _) => remCustomRow.Visibility = remMode.SelectedIndex == 5 ? Visibility.Visible : Visibility.Collapsed;
+
         var errText = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(255, 197, 203)), FontSize = 12, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 8) };
 
-        void Field(string label, TextBox tb)
-        {
-            body.Children.Add(new TextBlock { Text = label, Foreground = ImmortalUi.MutedText, FontSize = 12.5 });
-            body.Children.Add(tb);
-        }
-        Field("Tiêu đề", titleBox);
-        Field("Ngày (yyyy-MM-dd)", dateBox);
-        Field("Giờ bắt đầu (HH:mm)", timeBox);
-        Field("Giờ nhắc tùy chọn (HH:mm)", remBox);
+        void Label(string text) => body.Children.Add(new TextBlock { Text = text, Foreground = ImmortalUi.MutedText, FontSize = 12.5 });
+        Label("Tiêu đề");
+        body.Children.Add(titleBox);
+        Label("Ngày");
+        body.Children.Add(dateRow);
+        Label("Giờ bắt đầu");
+        body.Children.Add(timeRow);
+        Label("Nhắc lịch");
+        body.Children.Add(remMode);
+        body.Children.Add(remCustomRow);
         body.Children.Add(errText);
 
         var btnRow = new Grid();
@@ -140,30 +165,19 @@ internal sealed class CalendarWindow : Window
                 errText.Visibility = Visibility.Visible;
                 return;
             }
-            if (!DateTime.TryParseExact(dateBox.Text.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+            var dt = getDate();
+            var ts = getStartTime();
+            TimeSpan? rts = remMode.SelectedIndex switch
             {
-                errText.Text = "Ngày không hợp lệ (định dạng yyyy-MM-dd).";
-                errText.Visibility = Visibility.Visible;
-                return;
-            }
-            if (!TimeSpan.TryParseExact(timeBox.Text.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out var ts))
-            {
-                errText.Text = "Giờ bắt đầu không hợp lệ (định dạng HH:mm).";
-                errText.Visibility = Visibility.Visible;
-                return;
-            }
-            string? rem = null;
-            string remRaw = remBox.Text.Trim();
-            if (!string.IsNullOrEmpty(remRaw))
-            {
-                if (!TimeSpan.TryParseExact(remRaw, @"hh\:mm", CultureInfo.InvariantCulture, out var rts))
-                {
-                    errText.Text = "Giờ nhắc không hợp lệ (định dạng HH:mm).";
-                    errText.Visibility = Visibility.Visible;
-                    return;
-                }
-                rem = $"{rts.Hours:D2}:{rts.Minutes:D2}";
-            }
+                1 => ts,
+                2 => ts - TimeSpan.FromMinutes(5),
+                3 => ts - TimeSpan.FromMinutes(15),
+                4 => ts - TimeSpan.FromMinutes(30),
+                5 => getRemTime(),
+                _ => null
+            };
+            if (rts is TimeSpan rVal && rVal < TimeSpan.Zero) rVal += TimeSpan.FromHours(24);
+            string? rem = rts is TimeSpan validRem ? $"{validRem.Hours:D2}:{validRem.Minutes:D2}" : null;
 
             if (existing == null)
             {

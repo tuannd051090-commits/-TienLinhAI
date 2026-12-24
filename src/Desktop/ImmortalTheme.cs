@@ -576,7 +576,15 @@ internal static class ImmortalUi
             return b;
         }
         var closeBtn = WinBtn("✕", "Đóng", (_, _) => host.Hide());
-        var minBtn = WinBtn("—", "Thu nhỏ", (_, _) => host.WindowState = WindowState.Minimized);
+        var minBtn = WinBtn("—", "Thu gọn", (_, _) => host.Hide());
+        host.StateChanged += (_, _) =>
+        {
+            if (host.WindowState == WindowState.Minimized && !host.ShowInTaskbar)
+            {
+                host.WindowState = WindowState.Normal;
+                host.Hide();
+            }
+        };
         DockPanel.SetDock(closeBtn, Dock.Right);
         DockPanel.SetDock(minBtn, Dock.Right);
         headPanel.Children.Add(closeBtn);
@@ -792,6 +800,82 @@ internal static class ImmortalUi
         body.Children.Add(row);
         dlg.ShowDialog();
         return ok;
+    }
+
+    public static StackPanel TimePickerRow(int initialHour, int initialMinute, out Func<TimeSpan> getTime)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 10) };
+        var hours = Enumerable.Range(0, 24).Select(h => $"{h:D2}").ToArray();
+        var mins = Enumerable.Range(0, 60).Select(m => $"{m:D2}").ToArray();
+        var hBox = new ComboBox { ItemsSource = hours, SelectedIndex = Math.Clamp(initialHour, 0, 23), Width = 68 };
+        var mBox = new ComboBox { ItemsSource = mins, SelectedIndex = Math.Clamp(initialMinute, 0, 59), Width = 68 };
+        row.Children.Add(hBox);
+        row.Children.Add(new TextBlock { Text = ":", Foreground = GoldText, FontSize = 15, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) });
+        row.Children.Add(mBox);
+        getTime = () => new TimeSpan(Math.Max(0, hBox.SelectedIndex), Math.Max(0, mBox.SelectedIndex), 0);
+        return row;
+    }
+
+    public static StackPanel DatePickerRow(DateTime initialDate, out Func<DateTime> getDate)
+    {
+        var root = new StackPanel { Margin = new Thickness(0, 4, 0, 10) };
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        int startYear = Math.Min(DateTime.Today.Year - 1, initialDate.Year);
+        int endYear = Math.Max(DateTime.Today.Year + 5, initialDate.Year + 1);
+        var years = Enumerable.Range(startYear, endYear - startYear + 1).ToArray();
+        var months = Enumerable.Range(1, 12).Select(m => $"Tháng {m:D2}").ToArray();
+
+        var dBox = new ComboBox { Width = 68 };
+        var mBox = new ComboBox { ItemsSource = months, Width = 104, Margin = new Thickness(6, 0, 6, 0) };
+        var yBox = new ComboBox { ItemsSource = years, Width = 80 };
+
+        void SyncDays(int preferredDay)
+        {
+            int yr = yBox.SelectedItem is int y ? y : initialDate.Year;
+            int mo = mBox.SelectedIndex >= 0 ? mBox.SelectedIndex + 1 : initialDate.Month;
+            int maxDay = DateTime.DaysInMonth(yr, mo);
+            var days = Enumerable.Range(1, maxDay).Select(d => $"{d:D2}").ToArray();
+            dBox.ItemsSource = days;
+            dBox.SelectedIndex = Math.Clamp(preferredDay - 1, 0, maxDay - 1);
+        }
+
+        void SetDate(DateTime dt)
+        {
+            yBox.SelectedItem = dt.Year;
+            mBox.SelectedIndex = dt.Month - 1;
+            SyncDays(dt.Day);
+        }
+
+        mBox.SelectionChanged += (_, _) => SyncDays((dBox.SelectedIndex >= 0 ? dBox.SelectedIndex + 1 : initialDate.Day));
+        yBox.SelectionChanged += (_, _) => SyncDays((dBox.SelectedIndex >= 0 ? dBox.SelectedIndex + 1 : initialDate.Day));
+        SetDate(initialDate);
+
+        row.Children.Add(dBox);
+        row.Children.Add(mBox);
+        row.Children.Add(yBox);
+        root.Children.Add(row);
+
+        var quick = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+        var todayBtn = PillButton("Hôm nay", false, (_, _) => SetDate(DateTime.Today), 11);
+        todayBtn.MinHeight = 26;
+        todayBtn.Padding = new Thickness(10, 2, 10, 2);
+        todayBtn.Margin = new Thickness(0, 0, 6, 0);
+        var tomorrowBtn = PillButton("Ngày mai", false, (_, _) => SetDate(DateTime.Today.AddDays(1)), 11);
+        tomorrowBtn.MinHeight = 26;
+        tomorrowBtn.Padding = new Thickness(10, 2, 10, 2);
+        quick.Children.Add(todayBtn);
+        quick.Children.Add(tomorrowBtn);
+        root.Children.Add(quick);
+
+        getDate = () =>
+        {
+            int yr = yBox.SelectedItem is int y ? y : initialDate.Year;
+            int mo = mBox.SelectedIndex >= 0 ? mBox.SelectedIndex + 1 : initialDate.Month;
+            int maxDay = DateTime.DaysInMonth(yr, mo);
+            int dy = Math.Clamp((dBox.SelectedIndex >= 0 ? dBox.SelectedIndex + 1 : initialDate.Day), 1, maxDay);
+            return new DateTime(yr, mo, dy);
+        };
+        return root;
     }
 }
 #endif

@@ -249,6 +249,7 @@ public partial class Pet
         Add("Ghi chú",OpenNotes);
         Add("Nhật ký tu luyện",OpenJournal);
         Add("Combo Studio",OpenComboStudio);
+        Add("Tương tác cửa sổ",OpenWindowInteractionSettings);
         menu.Items.Add(new Forms.ToolStripSeparator());
         Add("Xem trước hoạt ảnh",()=>OpenPreview());
         Add("Tải lại tài nguyên",async ()=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload(),SpellPack.Reload()));
@@ -257,13 +258,16 @@ public partial class Pet
         Toggle("Tạm dừng di chuyển",false,b=>paused=b);
         Toggle("Yên tĩnh",p.Quiet,b=>{p.Quiet=b;Select(Pose.Idle,1);});
         Toggle("Luôn trên cùng",p.Top,b=>Topmost=p.Top=b);
-        Toggle("Cho chuột xuyên qua",false,b=>Native.Style(handle,through=b));
+        Toggle("Cho chuột xuyên qua",through,b=>{through=b;SyncClickThrough();});
         menu.Items.Add(new Forms.ToolStripSeparator());
         Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Bottom-H,Pose.Fly));
-        Add("Đả tọa",()=>Select(Pose.Meditation,30));Add("Ngủ trên mây",()=>Select(Pose.Sleep,30));
-        Add("Thi triển pháp thuật",()=>Select(Pose.Magic,CastSeconds));
+        Add("Đả tọa",()=>Select(Pose.Meditation,30));
 #if NET10_0_OR_GREATER
         var spellsMenu=new Forms.ToolStripMenuItem("Pháp thuật");
+        var basicCast=new Forms.ToolStripMenuItem("Thi triển pháp thuật");
+        basicCast.Click+=(_,_)=>Select(Pose.Magic,CastSeconds);
+        spellsMenu.DropDownItems.Add(basicCast);
+        spellsMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
         foreach(var (id,label) in new[]{(SpellId.WanJian,"Vạn Kiếm Quy Tông"),(SpellId.ZiXiao,"Tử Tiêu Thần Lôi"),(SpellId.FaXiang,"Thiên Địa Pháp Tướng")}){
             var item=new Forms.ToolStripMenuItem(label);
             item.Click+=(_,_)=>CastSpell(id);
@@ -289,6 +293,54 @@ public partial class Pet
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
     }
 
+    Window? interactionWin;
+    void OpenWindowInteractionSettings(){
+        if(interactionWin!=null){interactionWin.Activate();return;}
+        var w=new Window{Title="Tương tác cửa sổ",Width=410,SizeToContent=SizeToContent.Height,Topmost=Topmost};
+        ImmortalUi.CreateCard(w,"Tương tác cửa sổ",out var body,"Đồng hành cùng ứng dụng",panelKey:"interaction");
+        var opt=p.WindowInteraction;
+
+        var enableCb=new CheckBox{Content="Bật tương tác cửa sổ",IsChecked=opt.Enabled,Foreground=ImmortalUi.GoldText,Margin=new Thickness(0,0,0,10)};
+        var levelBox=new ComboBox{ItemsSource=new[]{"Yên tĩnh","Bình thường","Năng động"},SelectedIndex=(int)opt.Level,Width=150};
+        var levelRow=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,10)};
+        levelRow.Children.Add(new TextBlock{Text="Mức độ:",Foreground=ImmortalUi.MutedText,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,10,0)});
+        levelRow.Children.Add(levelBox);
+
+        var fullCb=new CheckBox{Content="Tự ẩn khi toàn màn hình",IsChecked=opt.AutoHideFullscreen,Foreground=ImmortalUi.MutedText,Margin=new Thickness(0,0,0,8)};
+        var dlgCb=new CheckBox{Content="Bật lời thoại tự động",IsChecked=opt.AutoDialogue,Foreground=ImmortalUi.MutedText,Margin=new Thickness(0,0,0,8)};
+        var ctCb=new CheckBox{Content="Click-through khi đồng hành làm việc",IsChecked=opt.ClickThroughWhileWorking,Foreground=ImmortalUi.MutedText,Margin=new Thickness(0,0,0,12)};
+
+        void Apply(){
+            opt.Enabled=enableCb.IsChecked==true;
+            opt.Level=(InteractionLevel)Math.Clamp(levelBox.SelectedIndex,0,2);
+            opt.AutoHideFullscreen=fullCb.IsChecked==true;
+            opt.AutoDialogue=dlgCb.IsChecked==true;
+            opt.ClickThroughWhileWorking=ctCb.IsChecked==true;
+            if(!opt.Enabled&&perch!=0)FallFromEdge();
+            SyncClickThrough();
+            Save();
+        }
+
+        enableCb.Click+=(_,_)=>Apply();
+        levelBox.SelectionChanged+=(_,_)=>Apply();
+        fullCb.Click+=(_,_)=>Apply();
+        dlgCb.Click+=(_,_)=>Apply();
+        ctCb.Click+=(_,_)=>Apply();
+
+        body.Children.Add(enableCb);
+        body.Children.Add(levelRow);
+        body.Children.Add(fullCb);
+        body.Children.Add(dlgCb);
+        body.Children.Add(ctCb);
+
+        var closeBtn=ImmortalUi.PillButton("Đóng",true,(_, _)=>w.Close(),12);
+        closeBtn.HorizontalAlignment=HorizontalAlignment.Right;
+        body.Children.Add(closeBtn);
+
+        interactionWin=w;
+        w.Closed+=(_,_)=>interactionWin=null;
+        ShowPanelNearPet(w,"interaction",castPose:false);
+    }
     void ShowContextMenu(){
 #if NET10_0_OR_GREATER
         ctxMenu??=new ImmortalMenu(tray.ContextMenuStrip!);

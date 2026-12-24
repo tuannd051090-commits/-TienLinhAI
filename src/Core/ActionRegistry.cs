@@ -50,6 +50,9 @@ public static class ActionRegistry
         new("WriteNotes", "Ngồi ghi chép", ActionCategory.Concept, 2600, 1000, 15000, 1.0, 1.0, true, "default"),
         new("CastHandSeal", "Kết ấn tụ khí", ActionCategory.Concept, 2000, 600, 8000, 1.8, 1.0, true, "default"),
         new("SummonSword", "Triệu hồi linh kiếm", ActionCategory.Concept, 3200, 1200, 10000, 2.8, 1.0, true, "sword"),
+        new("ReadBook", "Ngồi đọc sách", ActionCategory.Concept, 3000, 1000, 15000, 1.0, 1.0, true, "default"),
+        new("WaveHello", "Vẫy tay chào", ActionCategory.Concept, 1600, 800, 6000, 1.0, 1.0, true, "default"),
+        new("PeekWindow", "Ló đầu mép cửa sổ", ActionCategory.Concept, 2400, 1000, 12000, 1.0, 1.0, true, "default"),
 
         // Tuyệt kỹ
         new("WanJian", "Vạn Kiếm Quy Tông", ActionCategory.Spell, 5400, 2500, 12000, 3.0, 1.0, true, "sword"),

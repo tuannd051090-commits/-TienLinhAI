@@ -6,7 +6,7 @@ using System.IO;
 
 namespace TienLinh;
 
-public enum Pose { Idle,Blink,Walk,Run,Jump,Fall,Landing,Fly,Sit,Climb,Meditation,Sleep,Magic,Happy,Angry,Sad,Thinking,Talking,Dragged,Working,Celebration,Error,Breakthrough,RunBell,ReadCalendar,WriteNotes,CastHandSeal,SummonSword }
+public enum Pose { Idle,Blink,Walk,Run,Jump,Fall,Landing,Fly,Sit,Climb,Meditation,Sleep,Magic,Happy,Angry,Sad,Thinking,Talking,Dragged,Working,Celebration,Error,Breakthrough,RunBell,ReadCalendar,WriteNotes,CastHandSeal,SummonSword,ReadBook,WaveHello,PeekWindow }
 
 public interface ICharacterRenderer
 {

@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Automation;
 using System.Drawing;
 using System.Windows.Forms;
@@ -13,6 +15,9 @@ internal static class Native
     [DllImport("user32")] internal static extern nint GetWindow(nint h,int direction);
     [DllImport("user32")] static extern bool IsWindowVisible(nint h);
     [DllImport("user32")] static extern bool IsIconic(nint h);
+    [DllImport("user32")] static extern bool IsZoomed(nint h);
+    [DllImport("user32")] static extern uint GetWindowThreadProcessId(nint h,out uint pid);
+    [DllImport("user32",CharSet=CharSet.Unicode)] static extern int GetClassName(nint h,StringBuilder sb,int max);
     [DllImport("user32")] static extern int GetWindowLong(nint h,int index);
     [DllImport("user32")] static extern int SetWindowLong(nint h,int index,int value);
     [DllImport("user32")] static extern bool GetLastInputInfo(ref Input input);
@@ -39,6 +44,29 @@ internal static class Native
         return Rectangle.FromLTRB(r.L,r.T,r.R,r.B);
     }
     static bool Shell(nint h)=>FindWindowEx(h,0,"SHELLDLL_DefView",null)!=0||h==FindWindowEx(0,0,"Progman",null);
+    static readonly int SelfPid=Environment.ProcessId;
+    public static bool IsMaximized(nint h)=>h!=0&&IsZoomed(h);
+    public static string ProcessName(nint h){
+        if(h==0)return "";
+        try{
+            GetWindowThreadProcessId(h,out uint pid);
+            if(pid==0||pid==SelfPid)return "";
+            using var proc=Process.GetProcessById((int)pid);
+            return proc.ProcessName;
+        }catch{return "";}
+    }
+    public static bool IsEligibleCompanionWindow(nint h,nint pet){
+        if(h==0||h==pet||IsIconic(h)||!IsWindowVisible(h)||Shell(h))return false;
+        GetWindowThreadProcessId(h,out uint pid);
+        if(pid==0||pid==SelfPid)return false;
+        var sb=new StringBuilder(64);
+        if(GetClassName(h,sb,sb.Capacity)>0){
+            var cls=sb.ToString();
+            if(cls is "#32770" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "NotifyIconOverflowWindow" or "Windows.UI.Core.CoreWindow")
+                return false;
+        }
+        return !Bounds(h).IsEmpty;
+    }
     public static Rectangle Active(nint pet){
         var h=GetForegroundWindow();
         return h==pet||Shell(h)?Rectangle.Empty:Bounds(h);

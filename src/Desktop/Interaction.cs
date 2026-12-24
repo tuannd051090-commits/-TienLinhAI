@@ -6,14 +6,30 @@ internal record IconSpot(string Name,RectI Area);
 
 public partial class Pet
 {
-    nint perch,foreground;
+    nint perch,foreground,candidateWindow;
+    AppKind perchKind;
     IconSpot? target;
     double fraction;
-    long followAt;
-    bool walkingEdge;
+    long followAt,candidateSince,nextCompanionAt,nextDialogueAt;
+    bool walkingEdge,browserGreetPending;
+    bool? arrivalFlip;
+
     void Detach(){
-        perch=0;target=null;walkingEdge=false;
+        perch=0;perchKind=AppKind.Unknown;target=null;walkingEdge=false;browserGreetPending=false;arrivalFlip=null;
     }
+
+    internal static Pose CompanionPoseFor(AppKind kind,bool focusActive,int roll=0,bool isTopEdge=false){
+        if(focusActive)return Pose.Meditation;
+        return kind switch{
+            AppKind.Document=>Pose.ReadBook,
+            AppKind.Spreadsheet=>Pose.WriteNotes,
+            AppKind.Presentation=>Pose.Thinking,
+            AppKind.Browser=>roll%3==0?Pose.ReadBook:roll%3==1?Pose.Thinking:Pose.Meditation,
+            AppKind.Explorer=>isTopEdge?Pose.PeekWindow:(roll%2==0?Pose.Thinking:Pose.Sit),
+            _=>Pose.Sit
+        };
+    }
+
     void Explore(){
         Place();
         var options=icons.Where(i=>work.Contains(i.Area)&&i.Area.Top>=work.Top+H
@@ -30,39 +46,78 @@ public partial class Pet
         target=chosen;
         scan=0;
     }
+
     void Edge(){
+        if(!p.WindowInteraction.Enabled){Explore();return;}
         var window=foreground;
         if(!Attach(window))Explore();
     }
+
     bool Attach(nint window){
+        if(!p.WindowInteraction.Enabled||window==0||window==handle)return false;
         var area=Native.Bounds(window);
-        if(!Route.CanLand(area,work,W,H))return false;
+        if(area.IsEmpty)return false;
+        var winWork=Forms.Screen.FromRectangle(area).WorkingArea;
+        var kind=WindowCompanion.ClassifyProcess(Native.ProcessName(window));
+        bool maximized=Native.IsMaximized(window);
         double side=x+W/2<area.Left+area.Width/2?0:1;
-        var left=Route.Left(area,work,W,side);
-        var top=area.Top-H*.87;
-        bool climb=y>top+45 && Math.Abs(x-left)<W;
-        Move(climb?Pose.Climb:Pose.Fly,left,top,Pose.Sit);
-        fraction=side;perch=window;
+        var spot=WindowCompanion.ComputeSafeSpot(area,winWork,W,H,kind,maximized,side);
+        if(spot is not SafeSpot safe)return false;
+
+        bool climb=safe.IsEdgePerch&&y>safe.Y+45&&Math.Abs(x-safe.X)<W;
+        Pose endPose=kind==AppKind.Browser&&!focusActive?Pose.WaveHello:CompanionPoseFor(kind,focusActive,rng.Next(6),safe.IsTopEdge);
+        Move(climb?Pose.Climb:Pose.Fly,safe.X,safe.Y,endPose);
+        work=winWork;
+        fraction=side;
+        perch=window;
+        perchKind=kind;
+        browserGreetPending=kind==AppKind.Browser&&!focusActive;
+        arrivalFlip=safe.LookLeft;
         return true;
     }
+
     void Patrol(){
         var area=Native.Bounds(perch);
-        if(!Route.CanLand(area,work,W,H)){FallFromEdge();return;}
+        if(area.IsEmpty){FallFromEdge();return;}
+        var winWork=Forms.Screen.FromRectangle(area).WorkingArea;
+        bool maximized=Native.IsMaximized(perch);
+        double nextFrac=1-fraction;
+        var spot=WindowCompanion.ComputeSafeSpot(area,winWork,W,H,perchKind,maximized,nextFrac);
+        if(spot is not SafeSpot safe||!safe.IsEdgePerch){
+            var calmPose=CompanionPoseFor(perchKind,focusActive,rng.Next(6),spot?.IsTopEdge??false);
+            Select(calmPose,6);
+            return;
+        }
         var window=perch;
-        fraction=1-fraction;
-        Move(Pose.Walk,Route.Left(area,work,W,fraction),area.Top-H*.87,Pose.Sit);
-        perch=window;walkingEdge=true;
+        var kind=perchKind;
+        fraction=nextFrac;
+        Move(Pose.Walk,safe.X,safe.Y,CompanionPoseFor(kind,focusActive,rng.Next(6),safe.IsTopEdge));
+        perch=window;
+        perchKind=kind;
+        walkingEdge=true;
     }
-    void FallFromEdge()=>Move(Pose.Fall,x,work.Bottom-H,Pose.Landing);
+
+    void FallFromEdge(){
+        Detach();
+        var floorWork=Forms.Screen.FromPoint(new((int)(x+W/2),(int)(y+H/2))).WorkingArea;
+        work=floorWork;
+        Move(Math.Abs(work.Bottom-H-y)>1.2*H?Pose.Fly:Pose.Fall,Math.Clamp(x,work.Left,Math.Max(work.Left,work.Right-W)),work.Bottom-H,Pose.Landing);
+    }
+
     void Follow(long now){
         if(now<followAt)return;
         followAt=now+80;
         double left,top;
         if(perch!=0){
+            if(!p.WindowInteraction.Enabled){FallFromEdge();return;}
             var area=Native.Bounds(perch);
-            if(!Route.CanLand(area,work,W,H)){FallFromEdge();return;}
-            left=Route.Left(area,work,W,fraction);
-            top=area.Top-H*.87;
+            if(area.IsEmpty){FallFromEdge();return;}
+            var winWork=Forms.Screen.FromRectangle(area).WorkingArea;
+            var spot=WindowCompanion.ComputeSafeSpot(area,winWork,W,H,perchKind,Native.IsMaximized(perch),fraction);
+            if(spot is not SafeSpot safe){FallFromEdge();return;}
+            work=winWork;
+            left=safe.X;
+            top=safe.Y;
         }else if(target!=null){
             var spot=icons.Where(i=>i.Name==target.Name).OrderBy(i=>Math.Abs(i.Area.X-target.Area.X)+Math.Abs(i.Area.Y-target.Area.Y)).FirstOrDefault();
             if(spot==null||!work.Contains(spot.Area)||spot.Area.Top<work.Top+H){FallFromEdge();return;}
@@ -73,10 +128,53 @@ public partial class Pet
         if(duration>0){
             if(walkingEdge){startX+=left-tx;originY+=top-ty;}
             tx=left;ty=top;
+            if(Math.Abs(tx-x)>4)flip=tx<x;
         }else if(Math.Abs(x-left)>.5||Math.Abs(y-top)>.5){
-            x=left;y=top;Place();
+            // Smoothly follow dragged or resized windows instead of snapping abruptly.
+            x+=(left-x)*0.72;
+            y+=(top-y)*0.72;
+            if(Math.Abs(left-x)<1.2)x=left;
+            if(Math.Abs(top-y)<1.2)y=top;
+            Place();
         }
     }
+
+    void UpdateWindowCompanion(long now){
+        if(Testing||HasOpenCompanionPanel()||!p.WindowInteraction.Enabled||hidden||full||drag||paused||bellPatrolling||activeSpell!=null||activeCombo!=null){
+            return;
+        }
+        var fg=Native.GetForegroundWindow();
+        if(!Native.IsEligibleCompanionWindow(fg,handle))return;
+
+        if(fg!=candidateWindow){
+            candidateWindow=fg;
+            candidateSince=now;
+            return;
+        }
+
+        // Debounce rapid Alt+Tab / window switching (2.3s stability)
+        if(now-candidateSince<WindowCompanion.StabilityDelayMs)return;
+
+        if(perch!=fg&&now>=nextCompanionAt&&!focusActive&&!p.Quiet){
+            nextCompanionAt=now+WindowCompanion.CooldownMs(p.WindowInteraction.Level);
+            if(Attach(fg)){
+                if(p.WindowInteraction.AutoDialogue&&now>=nextDialogueAt){
+                    var line=WindowCompanion.PickDialogue(perchKind,rng.Next(3));
+                    if(!string.IsNullOrEmpty(line)){
+                        nextDialogueAt=now+WindowCompanion.DialogueCooldownMs;
+                        ShowBubble(line,4.5);
+                    }
+                }
+            }
+        }else if(perch!=0&&p.WindowInteraction.AutoDialogue&&!p.Quiet&&!focusActive&&now>=nextDialogueAt){
+            var line=WindowCompanion.PickDialogue(perchKind,rng.Next(3));
+            if(!string.IsNullOrEmpty(line)){
+                nextDialogueAt=now+WindowCompanion.DialogueCooldownMs;
+                ShowBubble(line,4.5);
+            }
+        }
+    }
+
     void CursorTrip(){
         var cursor=Forms.Cursor.Position;
         if(!work.Contains(cursor)){Select(Pose.Thinking,2);return;}
@@ -85,4 +183,3 @@ public partial class Pet
         Move(Pose.Fly,cursor.X+side*gap-W/2,cursor.Y-H/2,Pose.Happy);
     }
 }
-

@@ -8575,6 +8575,72 @@
           ]
         }
       ]
+    },
+    "ReadBook": {
+      "cycleMs": 2667,
+      "loop": true,
+      "layers": [
+        {
+          "texture": "thought-orbs",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 0.22,
+          "offsetH": [0.16, -0.76],
+          "pivot": [0.5, 0.5],
+          "startMs": 0,
+          "durationMs": 2667,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.85, "opacity": 0.12, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.5, "scale": 1.0, "opacity": 0.45, "rotateDeg": 0, "offsetH": [0, -0.03]},
+            {"t": 1, "scale": 0.85, "opacity": 0.12, "rotateDeg": 0, "offsetH": [0, 0]}
+          ]
+        }
+      ]
+    },
+    "WaveHello": {
+      "cycleMs": 1600,
+      "loop": false,
+      "layers": [
+        {
+          "texture": "gold-glint",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 0.22,
+          "offsetH": [0.22, -0.58],
+          "pivot": [0.5, 0.5],
+          "startMs": 150,
+          "durationMs": 1200,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.5, "opacity": 0, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.45, "scale": 1.0, "opacity": 0.72, "rotateDeg": 20, "offsetH": [0, -0.03]},
+            {"t": 1, "scale": 0.6, "opacity": 0, "rotateDeg": 40, "offsetH": [0, -0.06]}
+          ]
+        }
+      ]
+    },
+    "PeekWindow": {
+      "cycleMs": 2286,
+      "loop": true,
+      "layers": [
+        {
+          "texture": "ice-stars",
+          "layer": "front",
+          "mode": "attached",
+          "widthH": 0.24,
+          "offsetH": [0.18, -0.46],
+          "pivot": [0.5, 0.5],
+          "startMs": 0,
+          "durationMs": 2286,
+          "mirrorWithFacing": true,
+          "keyframes": [
+            {"t": 0, "scale": 0.8, "opacity": 0.15, "rotateDeg": 0, "offsetH": [0, 0]},
+            {"t": 0.5, "scale": 1.0, "opacity": 0.5, "rotateDeg": 10, "offsetH": [0, -0.02]},
+            {"t": 1, "scale": 0.8, "opacity": 0.15, "rotateDeg": 0, "offsetH": [0, 0]}
+          ]
+        }
+      ]
     }
   },
   "quality": {

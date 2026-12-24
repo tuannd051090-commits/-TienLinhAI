@@ -473,6 +473,54 @@
           736
         ]
       }
+    },
+    "ReadBook": {
+      "fps": 3,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 8,
+      "sheet": {
+        "file": "sheets/read-book.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "WaveHello": {
+      "fps": 5,
+      "loop": false,
+      "facing": "right",
+      "frameCount": 8,
+      "sheet": {
+        "file": "sheets/wave-hello.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
+    },
+    "PeekWindow": {
+      "fps": 3.5,
+      "loop": true,
+      "facing": "right",
+      "frameCount": 8,
+      "sheet": {
+        "file": "sheets/peek-window.png",
+        "columns": 4,
+        "width": 720,
+        "height": 840,
+        "anchor": [
+          360,
+          736
+        ]
+      }
     }
   }
 }

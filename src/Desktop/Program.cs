@@ -68,7 +68,7 @@ public partial class Pet:Window
     readonly Forms.NotifyIcon tray=new();
     readonly Random rng=new();
     nint handle,power;
-    bool paused,through,drag,hidden,locked,asleep,dark,full,reading;
+    bool paused,through,appliedThrough,drag,hidden,locked,asleep,dark,full,reading;
     string reason="Đang kiểm tra";
     long check,save,scan,next,frame;
     Pose pose=Pose.Idle;
@@ -101,7 +101,11 @@ public partial class Pet:Window
     JournalWindow? journalWin;
     ComboStudioWindow? comboWin;
     ImmortalMenu? ctxMenu;
-    long bubbleUntil,customPoseUntil,snoozeUntil,nextBellSound;
+    Window? pinnedPanel;
+    double pinnedOffsetX,pinnedOffsetY;
+    bool syncingPanelPair;
+    readonly HashSet<Window> hookedPanels=new();
+    long bubbleUntil,customPoseUntil,snoozeUntil,nextBellSound,lastPanelActivityAt;
     string lastAlarmMinute="",bubbleText="";
     bool focusActive,bellPatrolling;
     double bellMinX,bellMaxX;
@@ -113,6 +117,7 @@ public partial class Pet:Window
     public Pet(Store storage)
     {
         db=storage;p=db.Load();
+        p.WindowInteraction??=new();
 #if NET10_0_OR_GREATER
         p.Effects??=new();
         IsVisibleChanged+=(_,_)=>{if(!IsVisible)StopEffects();};
@@ -162,6 +167,9 @@ public partial class Pet:Window
         fairy.View.MouseMove+=(_,_)=>{
             if(!drag)return;
             var a=Forms.Cursor.Position;x=a.X-startX;y=a.Y-originY;Place();
+#if NET10_0_OR_GREATER
+            SyncPinnedPanelFromPet();
+#endif
         };
         fairy.View.MouseLeftButtonUp+=(_,_)=>fairy.View.ReleaseMouseCapture();
         fairy.View.LostMouseCapture+=(_,_)=>{drag=false;
@@ -180,6 +188,12 @@ public partial class Pet:Window
     #if NET10_0_OR_GREATER
     void OnAssetsChanged()=>notifyError=Assets.Shared.LoadFailed;
 #endif
+    void SyncClickThrough(){
+        bool effective=through||(p.WindowInteraction.Enabled&&p.WindowInteraction.ClickThroughWhileWorking&&(perch!=0||focusActive)&&!drag);
+        if(effective==appliedThrough)return;
+        appliedThrough=effective;
+        Native.Style(handle,effective);
+    }
     void Save(){
         p.X=x;p.Y=y;db.Save(p);save=Environment.TickCount64+30000;
     }
@@ -285,20 +299,85 @@ public partial class Pet:Window
         (fairy as CharacterRenderer)?.SetSpellPose(img);
         customPoseUntil=Environment.TickCount64+(long)(seconds*1000);
     }
+    bool HasOpenCompanionPanel()=>
+        new Window?[]{focusWin,notesWin,alarmWin,calWin,tasksWin,journalWin,comboWin,interactionWin,panel}.Any(w=>w?.IsVisible==true);
+    void HookPanelActivity(Window w){
+        if(!hookedPanels.Add(w))return;
+        void Bump(object? s,EventArgs e){
+            long now=Environment.TickCount64;
+            if(now-lastPanelActivityAt<1200)return;
+            lastPanelActivityAt=now;
+            BeginPanelNoteTaking(w);
+        }
+        w.PreviewMouseDown+=Bump;
+        w.PreviewKeyDown+=Bump;
+        w.PreviewTextInput+=Bump;
+        w.Activated+=(_,_)=>BeginPanelNoteTaking(w);
+        w.LocationChanged+=(_,_)=>SyncPetFromPinnedPanel(w);
+        w.IsVisibleChanged+=(_,_)=>{
+            if(!w.IsVisible&&ReferenceEquals(pinnedPanel,w))pinnedPanel=null;
+        };
+        w.Closed+=(_,_)=>{
+            if(ReferenceEquals(pinnedPanel,w))pinnedPanel=null;
+            hookedPanels.Remove(w);
+        };
+    }
+    void SyncPetFromPinnedPanel(Window w){
+        if(syncingPanelPair||!ReferenceEquals(pinnedPanel,w)||!w.IsVisible||drag||Testing)return;
+        syncingPanelPair=true;
+        try{
+            var dpi=VisualTreeHelper.GetDpi(this);
+            x=w.Left*dpi.DpiScaleX+pinnedOffsetX;
+            y=w.Top*dpi.DpiScaleY+pinnedOffsetY;
+            Place();
+        }finally{syncingPanelPair=false;}
+    }
+    void SyncPinnedPanelFromPet(){
+        if(syncingPanelPair||pinnedPanel is not Window w||!w.IsVisible||Testing)return;
+        syncingPanelPair=true;
+        try{
+            var dpi=VisualTreeHelper.GetDpi(this);
+            double pw=w.ActualWidth>0?w.ActualWidth:(w.Width>0?w.Width:400);
+            double ph=w.ActualHeight>0?w.ActualHeight:(w.Height>0?w.Height:545);
+            double waLeft=work.Left/dpi.DpiScaleX,waTop=work.Top/dpi.DpiScaleY;
+            double waRight=work.Right/dpi.DpiScaleX,waBottom=work.Bottom/dpi.DpiScaleY;
+            w.Left=Math.Clamp((x-pinnedOffsetX)/dpi.DpiScaleX,waLeft,Math.Max(waLeft,waRight-pw));
+            w.Top=Math.Clamp((y-pinnedOffsetY)/dpi.DpiScaleY,waTop,Math.Max(waTop,waBottom-ph));
+        }finally{syncingPanelPair=false;}
+    }
+    void BeginPanelNoteTaking(Window? w=null){
+        if(activeSpell!=null||bellPatrolling||focusActive||drag||paused||Testing)return;
+        if(w!=null&&w.IsVisible){
+            var dpi=VisualTreeHelper.GetDpi(this);
+            double petCenterDip=(x+W/2)/dpi.DpiScaleX;
+            double panelCenterDip=w.Left+(w.ActualWidth>0?w.ActualWidth:(w.Width>0?w.Width:400))/2;
+            flip=panelCenterDip<petCenterDip;
+        }
+        if(pose==Pose.WriteNotes){
+            next=Environment.TickCount64+8000;
+            return;
+        }
+        Select(Pose.WriteNotes,8);
+    }
     void ShowPanelNearPet(Window w, string panelKey, bool castPose = true)
     {
+        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
         w.Topmost = Topmost;
-        ImmortalUi.PositionNearMascot(w, x, x + W, y, y + H, new Rect(work.Left, work.Top, work.Width, work.Height), panelKey);
+        HookPanelActivity(w);
+        ImmortalUi.PositionNearMascot(w, x, x + W, y, y + H, new Rect(work.Left, work.Top, work.Width, work.Height), null);
         var dpi = VisualTreeHelper.GetDpi(this);
         double petCenterDip = (x + W / 2) / dpi.DpiScaleX;
         double panelCenterDip = w.Left + (w.Width > 0 ? w.Width : 400) / 2;
         flip = panelCenterDip < petCenterDip;
+        pinnedPanel = w;
+        pinnedOffsetX = x - w.Left * dpi.DpiScaleX;
+        pinnedOffsetY = y - w.Top * dpi.DpiScaleY;
         w.Show();
         w.Activate();
         ImmortalUi.PlayOpenEffect(w);
-        if (p.Effects.Enabled && !p.Effects.ReduceMotion && !focusActive)
+        if (!focusActive && !bellPatrolling && activeSpell == null)
         {
-            if (castPose && activeSpell == null) Select(Pose.Magic, 1.5);
+            BeginPanelNoteTaking(w);
             fxDue = 0;
         }
         if (timer.IsEnabled) timer.Interval = TimeSpan.FromMilliseconds(1);
@@ -381,20 +460,22 @@ public partial class Pet:Window
         if(activeSpell==null&&!focusActive&&!bellPatrolling)TriggerReadCalendar(false);
     }
     void TriggerReadCalendar(bool updated){
-        Select(Pose.ReadCalendar,4.5);
+        BeginPanelNoteTaking(calWin);
         if(updated){
-            (fairy as CharacterRenderer)?.SetPinnedFrame(2);
-            customPoseUntil=Environment.TickCount64+2500;
+            (fairy as CharacterRenderer)?.SetPinnedFrame(3);
+            customPoseUntil=Environment.TickCount64+2000;
         }
         string today=DateTime.Today.ToString("yyyy-MM-dd");
         var todayEvents=prod.Schedules.Where(s=>s.DateYmd==today).OrderBy(s=>s.Time).ToList();
         string nowHm=DateTime.Now.ToString("HH:mm");
         var nextEv=todayEvents.FirstOrDefault(s=>string.CompareOrdinal(s.Time,nowHm)>=0)??todayEvents.FirstOrDefault();
-        string msg=todayEvents.Count==0
-            ?"Hôm nay chưa có lịch nào."
-            :nextEv!=null
-                ?$"Hôm nay có {todayEvents.Count} lịch. Sắp tới: {nextEv.Time} {nextEv.Title}"
-                :$"Đạo hữu có {todayEvents.Count} lịch hôm nay.";
+        string msg=updated
+            ?"Đã ghi lại lịch trình mới!"
+            :todayEvents.Count==0
+                ?"Hôm nay chưa có lịch nào."
+                :nextEv!=null
+                    ?$"Hôm nay có {todayEvents.Count} lịch. Sắp tới: {nextEv.Time} {nextEv.Title}"
+                    :$"Đạo hữu có {todayEvents.Count} lịch hôm nay.";
         ShowBubble(msg,4.5);
     }
     void OpenComboStudio(){
@@ -610,6 +691,12 @@ public partial class Pet:Window
     long activeSince;
     bool notifyError;
     void Choose(){
+#if NET10_0_OR_GREATER
+        if(HasOpenCompanionPanel()&&!Testing){
+            Select(focusActive?Pose.Meditation:Pose.WriteNotes,6);
+            return;
+        }
+#endif
         long now=Environment.TickCount64;
         var mouse=Forms.Cursor.Position;
         bool near=Math.Abs(mouse.X-x-W/2)<W && Math.Abs(mouse.Y-y-H/2)<H*.7;
@@ -635,7 +722,21 @@ public partial class Pet:Window
     }
     void AfterPose(long now,bool inactive){
         if(p.Quiet||inactive){Choose();return;}
-        if(perch!=0&&!walkingEdge){Patrol();return;}
+        if(perch!=0&&!walkingEdge){
+            if(browserGreetPending){
+                browserGreetPending=false;
+                pose=CompanionPoseFor(perchKind,focusActive,rng.Next(6));
+                next=now+6000;
+                return;
+            }
+            if(p.WindowInteraction.Level==InteractionLevel.Quiet||focusActive){
+                pose=CompanionPoseFor(perchKind,focusActive,rng.Next(6));
+                next=now+8000;
+                return;
+            }
+            Patrol();
+            return;
+        }
         switch(pose){
             case Pose.Thinking:Explore();break;
             case Pose.Angry:Select(Pose.Sad,1.6);break;
@@ -664,9 +765,15 @@ public partial class Pet:Window
                 foreground=current;
             }else activeSince=0;
             var screen=Forms.Screen.FromHandle(handle);
-            full=active.Contains(screen.Bounds);
-            immersive=full||(!active.IsEmpty&&Forms.Screen.AllScreens.Any(s=>active.Contains(s.Bounds)));
+            var fgHandle=Native.GetForegroundWindow();
+            bool isExpanded=active.Contains(screen.Bounds)||Native.IsMaximized(fgHandle);
+            full=!Testing&&p.WindowInteraction.AutoHideFullscreen&&isExpanded;
+            immersive=isExpanded||(!active.IsEmpty&&Forms.Screen.AllScreens.Any(s=>active.Contains(s.Bounds)));
             if((hidden||full)==IsVisible){if(IsVisible)Hide();else Show();}
+#if NET10_0_OR_GREATER
+            UpdateWindowCompanion(now);
+            SyncClickThrough();
+#endif
             string old=reason;
             reason=PreviewActive()?"Xem trước":hidden?"Đã ẩn":full?"Toàn màn hình":locked?"Khóa máy":dark?"Tắt màn hình":asleep?"Ngủ":
                 !IsVisible||!Native.Bounds(handle).IntersectsWith(screen.Bounds)?"Ngoài màn hình":
@@ -680,7 +787,7 @@ public partial class Pet:Window
                 Save();
             }
             if(old!=reason||now>=save)Save();
-            if(!drag && work!=screen.WorkingArea)Place();
+            if(!drag && perch==0 && work!=screen.WorkingArea)Place();
             if(now>=scan&&!reading&&reason=="Đang tích lũy"&&!paused&&!p.Quiet){scan=now+(target==null?16000:2000);ReadIcons();}
             UpdateRealmMenu();
             RefreshProfile();
@@ -780,7 +887,8 @@ public partial class Pet:Window
                     if(swordTrip&&arrival==Pose.Fly)arrival=Pose.Idle;
                     settling=(swordTrip||landOnIcon)&&arrival!=Pose.Landing;
                     pose=settling?Pose.Landing:arrival;
-                    next=now+(settling?(swordTrip?480:arrival==Pose.Sit?140:240):arrival==Pose.Landing?560:5000);
+                    if(!settling&&arrivalFlip is bool af){flip=af;arrivalFlip=null;}
+                    next=now+(settling?(swordTrip?480:arrival==Pose.Sit?140:240):arrival==Pose.Landing?560:arrival==Pose.WaveHello?1600:5000);
                     swordTrip=false;duration=0;
 #if NET10_0_OR_GREATER
                     fxDue=0;
@@ -788,7 +896,9 @@ public partial class Pet:Window
                 }
             }else if(now>=next){
                 if(pose==Pose.Landing&&settling){
-                    settling=false;pose=arrival;next=now+5000;
+                    settling=false;pose=arrival;
+                    if(arrivalFlip is bool af){flip=af;arrivalFlip=null;}
+                    next=now+5000;
                 }else AfterPose(now,Native.Inactive());
             }
         }

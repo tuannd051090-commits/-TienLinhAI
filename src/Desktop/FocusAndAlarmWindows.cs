@@ -410,7 +410,9 @@ internal sealed class AlarmWindow : Window
         };
         ImmortalUi.CreateCard(dlg, existing == null ? "Thêm báo thức" : "Chỉnh sửa báo thức", out var body);
 
-        var timeBox = new TextBox { Text = existing?.Time ?? "07:00", Margin = new Thickness(0, 4, 0, 10) };
+        TimeSpan initTs = existing != null && TimeSpan.TryParseExact(existing.Time, @"hh\:mm", CultureInfo.InvariantCulture, out var parsedTs)
+            ? parsedTs : new TimeSpan(7, 0, 0);
+        var timeRow = ImmortalUi.TimePickerRow(initTs.Hours, initTs.Minutes, out var getAlarmTime);
         var labelBox = new TextBox { Text = existing?.Label ?? "", Margin = new Thickness(0, 4, 0, 10) };
         var repeatBox = new ComboBox
         {
@@ -418,15 +420,13 @@ internal sealed class AlarmWindow : Window
             SelectedIndex = existing == null ? 0 : (existing.DaysMask == 0b1111111 ? 0 : existing.DaysMask == 0b0111110 ? 1 : 2),
             Margin = new Thickness(0, 4, 0, 10)
         };
-        var errText = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(255, 197, 203)), FontSize = 12, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 8) };
 
-        body.Children.Add(new TextBlock { Text = "Giờ (HH:mm)", Foreground = ImmortalUi.MutedText, FontSize = 12.5 });
-        body.Children.Add(timeBox);
+        body.Children.Add(new TextBlock { Text = "Giờ báo thức", Foreground = ImmortalUi.MutedText, FontSize = 12.5 });
+        body.Children.Add(timeRow);
         body.Children.Add(new TextBlock { Text = "Nhãn nhắc nhở", Foreground = ImmortalUi.MutedText, FontSize = 12.5 });
         body.Children.Add(labelBox);
         body.Children.Add(new TextBlock { Text = "Lặp lại", Foreground = ImmortalUi.MutedText, FontSize = 12.5 });
         body.Children.Add(repeatBox);
-        body.Children.Add(errText);
 
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition());
@@ -435,12 +435,7 @@ internal sealed class AlarmWindow : Window
         var cancel = ImmortalUi.PillButton("Hủy", false, (_, _) => dlg.Close());
         var saveBtn = ImmortalUi.PillButton("Lưu", true, (_, _) =>
         {
-            if (!TimeSpan.TryParseExact(timeBox.Text.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out var ts))
-            {
-                errText.Text = "Giờ không hợp lệ (định dạng HH:mm, ví dụ 07:00).";
-                errText.Visibility = Visibility.Visible;
-                return;
-            }
+            var ts = getAlarmTime();
             string lbl = string.IsNullOrWhiteSpace(labelBox.Text) ? "Báo thức" : labelBox.Text.Trim();
             (string dLabel, int mask) = repeatBox.SelectedIndex switch
             {
