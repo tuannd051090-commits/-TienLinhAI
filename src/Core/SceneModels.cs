@@ -70,6 +70,13 @@ public sealed class ScenePolygon
     public List<NormalizedPoint> Points { get; set; } = [];
 }
 
+public sealed class SceneZonePolygon
+{
+    public string Id { get; set; } = "";
+    public SceneSpotKind Kind { get; set; } = SceneSpotKind.Meditate;
+    public List<NormalizedPoint> Points { get; set; } = [];
+}
+
 public sealed class SceneWeatherConfig
 {
     public string DefaultWeather { get; set; } = "Clear";
@@ -106,6 +113,7 @@ public sealed class SceneDefinition
     public List<ScenePath> Paths { get; set; } = [];
     public List<ScenePath> FlightRoutes { get; set; } = [];
     public List<SceneSpot> Spots { get; set; } = [];
+    public List<SceneZonePolygon> ActivityZones { get; set; } = [];
     public SceneWeatherConfig Weather { get; set; } = new();
     public SceneDayNightConfig DayNight { get; set; } = new();
 }

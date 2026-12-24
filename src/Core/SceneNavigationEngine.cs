@@ -118,6 +118,24 @@ public sealed class SceneNavigationEngine
         return new(a.X + (b.X - a.X) * u, a.Y + (b.Y - a.Y) * u);
     }
 
+    public NormalizedPoint? FindRandomPointInActivityZone(SceneDefinition scene, SceneSpotKind kind, Random rng)
+    {
+        var zones = scene.ActivityZones.Where(z => z.Kind == kind && z.Points.Count >= 3).ToList();
+        if (zones.Count == 0) return null;
+
+        var zone = zones[rng.Next(zones.Count)];
+        double minX = zone.Points.Min(p => p.X), maxX = zone.Points.Max(p => p.X);
+        double minY = zone.Points.Min(p => p.Y), maxY = zone.Points.Max(p => p.Y);
+        for (int attempt = 0; attempt < 24; attempt++)
+        {
+            double rx = minX + rng.NextDouble() * Math.Max(0.01, maxX - minX);
+            double ry = minY + rng.NextDouble() * Math.Max(0.01, maxY - minY);
+            if (PointInPolygon(rx, ry, zone.Points))
+                return new(rx, ry);
+        }
+        return new(zone.Points.Average(p => p.X), zone.Points.Average(p => p.Y));
+    }
+
     public SceneMovePlan PlanMove(SceneDefinition scene, double fromNx, double fromNy, double toNx, double toNy, bool allowFlight = true, SceneSpot? spot = null)
     {
         bool startWalkable = IsPointInWalkableArea(scene, fromNx, fromNy);

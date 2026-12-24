@@ -857,7 +857,16 @@ public partial class Pet:Window
             _=>null
         };
         double targetNx,targetNy;
-        if(spot!=null){
+        SceneSpotKind? desiredZoneKind=intent switch{
+            Intent.Meditate=>SceneSpotKind.Meditate,
+            Intent.Sleep=>SceneSpotKind.Sleep,
+            Intent.Study=>SceneSpotKind.Read,
+            Intent.Rest=>SceneSpotKind.Sit,
+            _=>null
+        };
+        if(desiredZoneKind is SceneSpotKind zKind && sceneNav.FindRandomPointInActivityZone(scene,zKind,rng) is NormalizedPoint zp){
+            targetNx=zp.X;targetNy=zp.Y;
+        }else if(spot!=null){
             targetNx=spot.X;targetNy=spot.Y;
         }else if(intent==Intent.Glide && sceneNav.FindRandomFlightPoint(scene,rng) is NormalizedPoint fp){
             targetNx=fp.X;targetNy=fp.Y;

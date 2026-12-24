@@ -91,4 +91,42 @@ public sealed class SceneNavigationAndSyncTests
         Assert.Equal("WanJian", packet.ActiveSpell);
         Assert.True(s1.AuraIntensity < s2.AuraIntensity);
     }
+
+    [Fact]
+    public void Navigation_SamplesInsideFlyAndActivityZonePolygons()
+    {
+        var scene = new SceneDefinition
+        {
+            Id = "zone-test",
+            Name = "Zone Test",
+            FlightRoutes =
+            [
+                new ScenePath
+                {
+                    Id = "fly",
+                    IsFlightRoute = true,
+                    Points = [new(0.1, 0.1), new(0.9, 0.1), new(0.9, 0.5), new(0.1, 0.5)]
+                }
+            ],
+            ActivityZones =
+            [
+                new SceneZonePolygon
+                {
+                    Id = "meditate-zone",
+                    Kind = SceneSpotKind.Meditate,
+                    Points = [new(0.4, 0.6), new(0.6, 0.6), new(0.6, 0.8), new(0.4, 0.8)]
+                }
+            ]
+        };
+
+        var nav = new SceneNavigationEngine();
+        var rng = new Random(42);
+        var fp = nav.FindRandomFlightPoint(scene, rng);
+        Assert.NotNull(fp);
+        Assert.True(SceneNavigationEngine.PointInPolygon(fp!.X, fp.Y, scene.FlightRoutes[0].Points));
+
+        var mp = nav.FindRandomPointInActivityZone(scene, SceneSpotKind.Meditate, rng);
+        Assert.NotNull(mp);
+        Assert.True(SceneNavigationEngine.PointInPolygon(mp!.X, mp.Y, scene.ActivityZones[0].Points));
+    }
 }

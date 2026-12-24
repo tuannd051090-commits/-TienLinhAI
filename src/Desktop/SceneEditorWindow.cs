@@ -313,25 +313,22 @@ internal sealed class SceneEditorWindow : Window
 
         var flyPts = zonePoints[ZoneTool.Fly];
         var finalSpots = new List<SceneSpot>();
+        var activityZones = new List<SceneZonePolygon>();
         void AddZoneSpot(ZoneTool tool, SceneSpotKind kind, string label)
         {
             var pts = zonePoints[tool];
             if (pts.Count == 0) return;
-            // Thêm tâm vùng và các đỉnh chính để nhân vật có thể chọn vị trí trong vùng đã khoanh
             var c = Centroid(pts)!;
             finalSpots.Add(new SceneSpot { Id = $"zone-{kind.ToString().ToLowerInvariant()}-center", Name = label, Kind = kind, X = c.X, Y = c.Y });
             if (pts.Count >= 3)
-            {
-                for (int i = 0; i < pts.Count; i++)
-                    finalSpots.Add(new SceneSpot { Id = $"zone-{kind.ToString().ToLowerInvariant()}-{i}", Name = label, Kind = kind, X = pts[i].X, Y = pts[i].Y });
-            }
+                activityZones.Add(new SceneZonePolygon { Id = $"zone-{kind.ToString().ToLowerInvariant()}", Kind = kind, Points = pts.ToList() });
         }
         AddZoneSpot(ZoneTool.Meditate, SceneSpotKind.Meditate, "Vùng Đả tọa");
         AddZoneSpot(ZoneTool.Sleep, SceneSpotKind.Sleep, "Vùng Ngủ");
         AddZoneSpot(ZoneTool.Sit, SceneSpotKind.Sit, "Vùng Ngồi");
         AddZoneSpot(ZoneTool.Read, SceneSpotKind.Read, "Vùng Đọc sách");
         if (flyPts.Count > 0)
-            finalSpots.Add(new SceneSpot { Id = "zone-fly", Name = "Đường bay", Kind = SceneSpotKind.SwordMount, X = flyPts[^1].X, Y = flyPts[^1].Y });
+            finalSpots.Add(new SceneSpot { Id = "zone-fly", Name = "Vùng bay", Kind = SceneSpotKind.SwordMount, X = flyPts[^1].X, Y = flyPts[^1].Y });
         if (finalSpots.Count == 0)
             finalSpots.Add(new SceneSpot { Id = "default-meditate", Name = "Đả tọa", Kind = SceneSpotKind.Meditate, X = 0.52, Y = 0.78 });
 
@@ -346,7 +343,8 @@ internal sealed class SceneEditorWindow : Window
             Layers = [new SceneLayerConfig { Id = "bg", Kind = SceneLayerKind.Background, ZIndex = 0 }],
             WalkablePolygons = [new ScenePolygon { Id = "walk-run", Points = finalPoly }],
             FlightRoutes = flyPts.Count >= 2 ? [new ScenePath { Id = "fly-route", IsFlightRoute = true, Points = flyPts.ToList() }] : [],
-            Spots = finalSpots
+            Spots = finalSpots,
+            ActivityZones = activityZones
         };
 
         if (!SceneManager.Validate(def, out var errors))
