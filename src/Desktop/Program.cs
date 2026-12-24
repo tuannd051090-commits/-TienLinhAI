@@ -861,7 +861,7 @@ public partial class Pet:Window
             Intent.Meditate=>SceneSpotKind.Meditate,
             Intent.Sleep=>SceneSpotKind.Sleep,
             Intent.Study=>SceneSpotKind.Read,
-            Intent.Rest=>SceneSpotKind.Sit,
+            Intent.Rest=>rng.Next(2)==0?SceneSpotKind.Stand:SceneSpotKind.Sit,
             _=>null
         };
         if(desiredZoneKind is SceneSpotKind zKind && sceneNav.FindRandomPointInActivityZone(scene,zKind,rng) is NormalizedPoint zp){

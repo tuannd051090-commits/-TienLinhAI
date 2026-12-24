@@ -14,7 +14,7 @@ namespace TienLinh;
 
 internal sealed class SceneEditorWindow : Window
 {
-    enum ZoneTool { WalkRun, Fly, Meditate, Sleep, Sit, Read }
+    enum ZoneTool { WalkRun, Fly, Stand, Meditate, Sleep, Sit, Read }
 
     readonly SceneManager sceneManager;
     readonly Action<string> onSceneSaved;
@@ -27,15 +27,17 @@ internal sealed class SceneEditorWindow : Window
     readonly TextBlock statusText = new() { Foreground = ImmortalUi.MutedText, FontSize = 11.5, Margin = new Thickness(0, 4, 0, 6) };
     readonly Dictionary<ZoneTool, Button> toolButtons = new();
 
-    readonly Dictionary<ZoneTool, List<NormalizedPoint>> zonePoints = new()
+    readonly Dictionary<ZoneTool, List<List<NormalizedPoint>>> completedZones = new()
     {
         [ZoneTool.WalkRun] = [],
         [ZoneTool.Fly] = [],
+        [ZoneTool.Stand] = [],
         [ZoneTool.Meditate] = [],
         [ZoneTool.Sleep] = [],
         [ZoneTool.Sit] = [],
         [ZoneTool.Read] = []
     };
+    readonly List<NormalizedPoint> currentPoints = [];
 
     string? backgroundMediaPath;
     bool previewing;
@@ -52,10 +54,10 @@ internal sealed class SceneEditorWindow : Window
         this.sceneManager = sceneManager;
         this.onSceneSaved = onSceneSaved;
 
-        Title = "Scene Editor • Khoanh vùng tương tác";
-        Width = 610;
+        Title = "Scene Editor • Khoanh nhiều khu vực";
+        Width = 620;
         SizeToContent = SizeToContent.Height;
-        ImmortalUi.CreateCard(this, "Scene Editor", out var body, "Chọn nền → Khoanh vùng Đi bộ, Bay, Đả tọa, Ngủ, Ngồi, Đọc sách", panelKey: "scene-editor");
+        ImmortalUi.CreateCard(this, "Scene Editor", out var body, "Khoanh vùng → Bấm '+ Lưu vùng & Vẽ tiếp' để thêm nhiều khu vực khác nhau", panelKey: "scene-editor");
 
         var topRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         topRow.Children.Add(new TextBlock { Text = "Tên cảnh:", Foreground = ImmortalUi.MutedText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
@@ -75,17 +77,21 @@ internal sealed class SceneEditorWindow : Window
         }
         AddTool("Đi bộ (Xanh lá)", ZoneTool.WalkRun);
         AddTool("Vùng bay (Xanh dương)", ZoneTool.Fly);
+        AddTool("Đứng (Cam)", ZoneTool.Stand);
         AddTool("Đả tọa (Vàng)", ZoneTool.Meditate);
         AddTool("Ngủ (Tím)", ZoneTool.Sleep);
         AddTool("Ngồi (Hồng)", ZoneTool.Sit);
         AddTool("Đọc sách (Ngọc)", ZoneTool.Read);
 
+        var nextZoneBtn = ImmortalUi.PillButton("+ Lưu vùng & Vẽ tiếp", true, (_, _) => CommitCurrentZoneAndStartNext(), 11);
+        nextZoneBtn.Margin = new Thickness(4, 0, 5, 4);
         var undoBtn = ImmortalUi.PillButton("Hoàn tác", false, (_, _) => UndoLast(), 11);
-        undoBtn.Margin = new Thickness(4, 0, 5, 4);
-        var clearZoneBtn = ImmortalUi.PillButton("Xóa vùng này", false, (_, _) => { zonePoints[mode].Clear(); Redraw(); }, 11);
+        undoBtn.Margin = new Thickness(0, 0, 5, 4);
+        var clearZoneBtn = ImmortalUi.PillButton("Xóa loại này", false, (_, _) => { currentPoints.Clear(); completedZones[mode].Clear(); Redraw(); }, 11);
         clearZoneBtn.Margin = new Thickness(0, 0, 5, 4);
         var clearAllBtn = ImmortalUi.PillButton("Xóa hết", false, (_, _) => ClearAll(), 11);
         clearAllBtn.Margin = new Thickness(0, 0, 0, 4);
+        toolRow.Children.Add(nextZoneBtn);
         toolRow.Children.Add(undoBtn);
         toolRow.Children.Add(clearZoneBtn);
         toolRow.Children.Add(clearAllBtn);
@@ -124,19 +130,42 @@ internal sealed class SceneEditorWindow : Window
         Redraw();
     }
 
+    void CommitCurrentZoneSilently()
+    {
+        if (currentPoints.Count == 0) return;
+        completedZones[mode].Add(currentPoints.ToList());
+        currentPoints.Clear();
+    }
+
+    void CommitCurrentZoneAndStartNext()
+    {
+        if (currentPoints.Count < 1)
+        {
+            statusText.Text = $"Hãy nhấp ít nhất 1 điểm cho vùng [{ZoneLabel(mode)}] trước khi thêm vùng mới.";
+            return;
+        }
+        completedZones[mode].Add(currentPoints.ToList());
+        currentPoints.Clear();
+        Redraw();
+        statusText.Text = $"Đã chốt vùng [{ZoneLabel(mode)}] #{completedZones[mode].Count}. Bạn có thể khoanh tiếp vùng mới ngay!";
+    }
+
     void SelectTool(ZoneTool t)
     {
+        if (t != mode) CommitCurrentZoneSilently();
         mode = t;
         foreach (var kv in toolButtons)
             kv.Value.BorderBrush = kv.Key == t ? ImmortalUi.GoldBrush : ImmortalUi.ItemBorder;
 
-        statusText.Text = $"Nhấp các điểm trên ảnh để khoanh vùng [{ZoneLabel(t)}] (tối thiểu 3 điểm để thành vùng kín).";
+        statusText.Text = $"Đang khoanh [{ZoneLabel(t)}] (đã có {completedZones[t].Count} vùng). Nhấp lên nền để vẽ, bấm '+ Lưu vùng & Vẽ tiếp' để thêm vùng khác.";
+        Redraw();
     }
 
     static string ZoneLabel(ZoneTool t) => t switch
     {
         ZoneTool.WalkRun => "Đi bộ",
         ZoneTool.Fly => "Bay",
+        ZoneTool.Stand => "Đứng",
         ZoneTool.Meditate => "Đả tọa",
         ZoneTool.Sleep => "Ngủ",
         ZoneTool.Sit => "Ngồi",
@@ -148,6 +177,7 @@ internal sealed class SceneEditorWindow : Window
     {
         ZoneTool.WalkRun => Color.FromRgb(120, 240, 150),
         ZoneTool.Fly => Color.FromRgb(70, 190, 255),
+        ZoneTool.Stand => Color.FromRgb(255, 178, 92),
         ZoneTool.Meditate => Color.FromRgb(248, 214, 118),
         ZoneTool.Sleep => Color.FromRgb(186, 148, 255),
         ZoneTool.Sit => Color.FromRgb(255, 160, 206),
@@ -157,14 +187,21 @@ internal sealed class SceneEditorWindow : Window
 
     void UndoLast()
     {
-        var list = zonePoints[mode];
-        if (list.Count > 0) list.RemoveAt(list.Count - 1);
+        if (currentPoints.Count > 0)
+        {
+            currentPoints.RemoveAt(currentPoints.Count - 1);
+        }
+        else if (completedZones[mode].Count > 0)
+        {
+            completedZones[mode].RemoveAt(completedZones[mode].Count - 1);
+        }
         Redraw();
     }
 
     void ClearAll()
     {
-        foreach (var list in zonePoints.Values) list.Clear();
+        currentPoints.Clear();
+        foreach (var list in completedZones.Values) list.Clear();
         Redraw();
         statusText.Text = "Đã xóa toàn bộ các vùng đã khoanh.";
     }
@@ -198,56 +235,62 @@ internal sealed class SceneEditorWindow : Window
         var pt = e.GetPosition(editorCanvas);
         double nx = Math.Round(Math.Clamp(pt.X / editorCanvas.Width, 0, 1), 3);
         double ny = Math.Round(Math.Clamp(pt.Y / editorCanvas.Height, 0, 1), 3);
-        zonePoints[mode].Add(new NormalizedPoint(nx, ny));
-        statusText.Text = $"Vùng [{ZoneLabel(mode)}]: đã đặt {zonePoints[mode].Count} điểm.";
+        currentPoints.Add(new NormalizedPoint(nx, ny));
+        statusText.Text = $"Vùng [{ZoneLabel(mode)}] đang vẽ: {currentPoints.Count} điểm (bấm '+ Lưu vùng & Vẽ tiếp' để tách vùng mới).";
         Redraw();
     }
 
     void Redraw()
     {
         editorCanvas.Children.Clear();
-        foreach (var kv in zonePoints)
+        foreach (var kv in completedZones)
         {
-            var pts = kv.Value;
-            if (pts.Count == 0) continue;
-            var col = ZoneColor(kv.Key);
-            var stroke = new SolidColorBrush(col);
-
-            if (pts.Count >= 2)
-            {
-                editorCanvas.Children.Add(new Polygon
-                {
-                    Stroke = stroke,
-                    StrokeThickness = 2,
-                    Fill = new SolidColorBrush(Color.FromArgb(55, col.R, col.G, col.B)),
-                    Points = new PointCollection(pts.Select(p => new Point(p.X * editorCanvas.Width, p.Y * editorCanvas.Height)))
-                });
-            }
-
-            foreach (var p in pts)
-            {
-                var dot = new Ellipse { Width = 9, Height = 9, Fill = stroke, Stroke = Brushes.White, StrokeThickness = 1.2 };
-                Canvas.SetLeft(dot, p.X * editorCanvas.Width - 4.5);
-                Canvas.SetTop(dot, p.Y * editorCanvas.Height - 4.5);
-                editorCanvas.Children.Add(dot);
-            }
-
-            // Nhãn tên vùng tại tâm các điểm đã khoanh
-            double cx = pts.Average(p => p.X) * editorCanvas.Width;
-            double cy = pts.Average(p => p.Y) * editorCanvas.Height;
-            var tag = new Border
-            {
-                Background = new SolidColorBrush(Color.FromArgb(195, 22, 16, 44)),
-                BorderBrush = stroke,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(5),
-                Padding = new Thickness(5, 1, 5, 1),
-                Child = new TextBlock { Text = ZoneLabel(kv.Key), Foreground = Brushes.White, FontSize = 10, FontWeight = FontWeights.SemiBold }
-            };
-            Canvas.SetLeft(tag, Math.Clamp(cx - 20, 4, editorCanvas.Width - 68));
-            Canvas.SetTop(tag, Math.Clamp(cy - 10, 4, editorCanvas.Height - 24));
-            editorCanvas.Children.Add(tag);
+            for (int i = 0; i < kv.Value.Count; i++)
+                DrawSinglePolygon(kv.Key, kv.Value[i], $"{ZoneLabel(kv.Key)} #{i + 1}");
         }
+        if (currentPoints.Count > 0)
+            DrawSinglePolygon(mode, currentPoints, $"{ZoneLabel(mode)} (đang vẽ)");
+    }
+
+    void DrawSinglePolygon(ZoneTool tool, List<NormalizedPoint> pts, string labelText)
+    {
+        if (pts.Count == 0) return;
+        var col = ZoneColor(tool);
+        var stroke = new SolidColorBrush(col);
+
+        if (pts.Count >= 2)
+        {
+            editorCanvas.Children.Add(new Polygon
+            {
+                Stroke = stroke,
+                StrokeThickness = 2,
+                Fill = new SolidColorBrush(Color.FromArgb(55, col.R, col.G, col.B)),
+                Points = new PointCollection(pts.Select(p => new Point(p.X * editorCanvas.Width, p.Y * editorCanvas.Height)))
+            });
+        }
+
+        foreach (var p in pts)
+        {
+            var dot = new Ellipse { Width = 8, Height = 8, Fill = stroke, Stroke = Brushes.White, StrokeThickness = 1.2 };
+            Canvas.SetLeft(dot, p.X * editorCanvas.Width - 4);
+            Canvas.SetTop(dot, p.Y * editorCanvas.Height - 4);
+            editorCanvas.Children.Add(dot);
+        }
+
+        double cx = pts.Average(p => p.X) * editorCanvas.Width;
+        double cy = pts.Average(p => p.Y) * editorCanvas.Height;
+        var tag = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(195, 22, 16, 44)),
+            BorderBrush = stroke,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(5, 1, 5, 1),
+            Child = new TextBlock { Text = labelText, Foreground = Brushes.White, FontSize = 10, FontWeight = FontWeights.SemiBold }
+        };
+        Canvas.SetLeft(tag, Math.Clamp(cx - 24, 4, editorCanvas.Width - 88));
+        Canvas.SetTop(tag, Math.Clamp(cy - 10, 4, editorCanvas.Height - 24));
+        editorCanvas.Children.Add(tag);
     }
 
     static NormalizedPoint? Centroid(List<NormalizedPoint> pts)
@@ -256,16 +299,32 @@ internal sealed class SceneEditorWindow : Window
         return new(Math.Round(pts.Average(p => p.X), 3), Math.Round(pts.Average(p => p.Y), 3));
     }
 
+    List<List<NormalizedPoint>> AllPolygonsFor(ZoneTool tool)
+    {
+        var all = new List<List<NormalizedPoint>>(completedZones[tool]);
+        if (tool == mode && currentPoints.Count > 0)
+            all.Add(currentPoints.ToList());
+        return all;
+    }
+
     async Task PreviewAsync()
     {
         if (previewing) { previewing = false; previewPet.Visibility = Visibility.Collapsed; return; }
         var route = new List<(NormalizedPoint Pt, Pose Pose)>();
-        foreach (var p in zonePoints[ZoneTool.WalkRun]) route.Add((p, Pose.Walk));
-        foreach (var p in zonePoints[ZoneTool.Fly]) route.Add((p, Pose.Fly));
-        if (Centroid(zonePoints[ZoneTool.Meditate]) is NormalizedPoint mp) route.Add((mp, Pose.Meditation));
-        if (Centroid(zonePoints[ZoneTool.Sleep]) is NormalizedPoint slp) route.Add((slp, Pose.Sleep));
-        if (Centroid(zonePoints[ZoneTool.Sit]) is NormalizedPoint sp) route.Add((sp, Pose.Sit));
-        if (Centroid(zonePoints[ZoneTool.Read]) is NormalizedPoint rp) route.Add((rp, Pose.ReadBook));
+        foreach (var poly in AllPolygonsFor(ZoneTool.WalkRun))
+            foreach (var p in poly) route.Add((p, Pose.Walk));
+        foreach (var poly in AllPolygonsFor(ZoneTool.Fly))
+            foreach (var p in poly) route.Add((p, Pose.Fly));
+        foreach (var poly in AllPolygonsFor(ZoneTool.Stand))
+            if (Centroid(poly) is NormalizedPoint stp) route.Add((stp, Pose.Idle));
+        foreach (var poly in AllPolygonsFor(ZoneTool.Meditate))
+            if (Centroid(poly) is NormalizedPoint mp) route.Add((mp, Pose.Meditation));
+        foreach (var poly in AllPolygonsFor(ZoneTool.Sleep))
+            if (Centroid(poly) is NormalizedPoint slp) route.Add((slp, Pose.Sleep));
+        foreach (var poly in AllPolygonsFor(ZoneTool.Sit))
+            if (Centroid(poly) is NormalizedPoint sp) route.Add((sp, Pose.Sit));
+        foreach (var poly in AllPolygonsFor(ZoneTool.Read))
+            if (Centroid(poly) is NormalizedPoint rp) route.Add((rp, Pose.ReadBook));
 
         if (route.Count < 2)
         {
@@ -277,7 +336,7 @@ internal sealed class SceneEditorWindow : Window
         previewPet.Visibility = Visibility.Visible;
         previewPet.HorizontalAlignment = HorizontalAlignment.Left;
         previewPet.VerticalAlignment = VerticalAlignment.Top;
-        statusText.Text = "Đang xem trước Tiểu Thanh Y di chuyển qua các vùng đã khoanh...";
+        statusText.Text = "Đang xem trước Tiểu Thanh Y di chuyển qua tất cả các khu vực đã khoanh...";
 
         for (int i = 0; i < route.Count && previewing; i++)
         {
@@ -302,33 +361,45 @@ internal sealed class SceneEditorWindow : Window
 
     void SaveScene()
     {
+        CommitCurrentZoneSilently();
         string rawName = string.IsNullOrWhiteSpace(nameBox.Text) ? "Tiên cảnh của tôi" : nameBox.Text.Trim();
         string safeId = new string(rawName.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
         if (string.IsNullOrWhiteSpace(safeId)) safeId = "custom-scene";
 
-        var walkPts = zonePoints[ZoneTool.WalkRun];
-        var finalPoly = walkPts.Count >= 3
-            ? walkPts.ToList()
-            : [new(0.28, 0.72), new(0.76, 0.72), new(0.76, 0.87), new(0.28, 0.87)];
+        var walkPolys = completedZones[ZoneTool.WalkRun]
+            .Where(p => p.Count >= 3)
+            .Select((p, idx) => new ScenePolygon { Id = $"walk-run-{idx + 1}", Points = p.ToList() })
+            .ToList();
+        if (walkPolys.Count == 0)
+            walkPolys.Add(new ScenePolygon { Id = "walk-run-default", Points = [new(0.28, 0.72), new(0.76, 0.72), new(0.76, 0.87), new(0.28, 0.87)] });
 
-        var flyPts = zonePoints[ZoneTool.Fly];
+        var flyRoutes = completedZones[ZoneTool.Fly]
+            .Where(p => p.Count >= 2)
+            .Select((p, idx) => new ScenePath { Id = $"fly-zone-{idx + 1}", IsFlightRoute = true, Points = p.ToList() })
+            .ToList();
+
         var finalSpots = new List<SceneSpot>();
         var activityZones = new List<SceneZonePolygon>();
-        void AddZoneSpot(ZoneTool tool, SceneSpotKind kind, string label)
+        void AddZones(ZoneTool tool, SceneSpotKind kind, string label)
         {
-            var pts = zonePoints[tool];
-            if (pts.Count == 0) return;
-            var c = Centroid(pts)!;
-            finalSpots.Add(new SceneSpot { Id = $"zone-{kind.ToString().ToLowerInvariant()}-center", Name = label, Kind = kind, X = c.X, Y = c.Y });
-            if (pts.Count >= 3)
-                activityZones.Add(new SceneZonePolygon { Id = $"zone-{kind.ToString().ToLowerInvariant()}", Kind = kind, Points = pts.ToList() });
+            var list = completedZones[tool];
+            for (int i = 0; i < list.Count; i++)
+            {
+                var pts = list[i];
+                if (pts.Count == 0) continue;
+                var c = Centroid(pts)!;
+                finalSpots.Add(new SceneSpot { Id = $"zone-{kind.ToString().ToLowerInvariant()}-{i + 1}", Name = $"{label} #{i + 1}", Kind = kind, X = c.X, Y = c.Y });
+                if (pts.Count >= 3)
+                    activityZones.Add(new SceneZonePolygon { Id = $"zone-{kind.ToString().ToLowerInvariant()}-{i + 1}", Kind = kind, Points = pts.ToList() });
+            }
         }
-        AddZoneSpot(ZoneTool.Meditate, SceneSpotKind.Meditate, "Vùng Đả tọa");
-        AddZoneSpot(ZoneTool.Sleep, SceneSpotKind.Sleep, "Vùng Ngủ");
-        AddZoneSpot(ZoneTool.Sit, SceneSpotKind.Sit, "Vùng Ngồi");
-        AddZoneSpot(ZoneTool.Read, SceneSpotKind.Read, "Vùng Đọc sách");
-        if (flyPts.Count > 0)
-            finalSpots.Add(new SceneSpot { Id = "zone-fly", Name = "Vùng bay", Kind = SceneSpotKind.SwordMount, X = flyPts[^1].X, Y = flyPts[^1].Y });
+        AddZones(ZoneTool.Stand, SceneSpotKind.Stand, "Vùng Đứng");
+        AddZones(ZoneTool.Meditate, SceneSpotKind.Meditate, "Vùng Đả tọa");
+        AddZones(ZoneTool.Sleep, SceneSpotKind.Sleep, "Vùng Ngủ");
+        AddZones(ZoneTool.Sit, SceneSpotKind.Sit, "Vùng Ngồi");
+        AddZones(ZoneTool.Read, SceneSpotKind.Read, "Vùng Đọc sách");
+        if (flyRoutes.Count > 0)
+            finalSpots.Add(new SceneSpot { Id = "zone-fly", Name = "Vùng bay", Kind = SceneSpotKind.SwordMount, X = flyRoutes[0].Points[^1].X, Y = flyRoutes[0].Points[^1].Y });
         if (finalSpots.Count == 0)
             finalSpots.Add(new SceneSpot { Id = "default-meditate", Name = "Đả tọa", Kind = SceneSpotKind.Meditate, X = 0.52, Y = 0.78 });
 
@@ -336,13 +407,13 @@ internal sealed class SceneEditorWindow : Window
         {
             Id = safeId,
             Name = rawName,
-            Description = "Tiên cảnh khoanh vùng từ Scene Editor.",
+            Description = "Tiên cảnh nhiều khu vực từ Scene Editor.",
             DesignWidth = 1920,
             DesignHeight = 1080,
             UnlockRealmIndex = 0,
             Layers = [new SceneLayerConfig { Id = "bg", Kind = SceneLayerKind.Background, ZIndex = 0 }],
-            WalkablePolygons = [new ScenePolygon { Id = "walk-run", Points = finalPoly }],
-            FlightRoutes = flyPts.Count >= 2 ? [new ScenePath { Id = "fly-route", IsFlightRoute = true, Points = flyPts.ToList() }] : [],
+            WalkablePolygons = walkPolys,
+            FlightRoutes = flyRoutes,
             Spots = finalSpots,
             ActivityZones = activityZones
         };
@@ -383,6 +454,7 @@ internal sealed class SceneEditorWindow : Window
 
         sceneManager.Reload();
         onSceneSaved(safeId);
+        Redraw();
         statusText.Text = $"Đã lưu & áp dụng \"{rawName}\"!";
     }
 }
