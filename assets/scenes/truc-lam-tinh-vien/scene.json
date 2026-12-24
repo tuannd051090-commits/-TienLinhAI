@@ -1,0 +1,60 @@
+{
+  "id": "truc-lam-tinh-vien",
+  "name": "Trúc Lâm Tĩnh Viện",
+  "description": "Rừng trúc xanh, suối nhỏ, đình gỗ cổ phong và bàn đá đọc sách. Tối ưu cho tập trung làm việc.",
+  "entryHtml": "index.html",
+  "designWidth": 1920,
+  "designHeight": 1080,
+  "unlockRealmIndex": 2,
+  "focusFriendly": true,
+  "layers": [
+    { "id": "sky-sunbeam", "kind": "background", "zIndex": 0, "opacity": 1.0, "animated": true },
+    { "id": "bamboo-far", "kind": "midground", "zIndex": 1, "opacity": 1.0, "animated": true },
+    { "id": "morning-mist", "kind": "cloudLayer", "zIndex": 2, "opacity": 0.65, "animated": true },
+    { "id": "forest-stream", "kind": "waterLayer", "zIndex": 3, "opacity": 0.9, "animated": true },
+    { "id": "courtyard-stone", "kind": "terrain", "zIndex": 4, "opacity": 1.0, "animated": false },
+    { "id": "bamboo-fg", "kind": "foreground", "zIndex": 5, "opacity": 1.0, "animated": true },
+    { "id": "bamboo-leaves", "kind": "particleLayer", "zIndex": 6, "opacity": 0.75, "animated": true },
+    { "id": "sun-rays", "kind": "lightingLayer", "zIndex": 7, "opacity": 0.85, "animated": true },
+    { "id": "calm-aura", "kind": "environmentVFX", "zIndex": 8, "opacity": 0.8, "animated": true }
+  ],
+  "walkablePolygons": [
+    {
+      "id": "courtyard-terrace",
+      "points": [
+        { "x": 0.28, "y": 0.73 },
+        { "x": 0.76, "y": 0.72 },
+        { "x": 0.78, "y": 0.87 },
+        { "x": 0.30, "y": 0.87 }
+      ]
+    }
+  ],
+  "blockedPolygons": [],
+  "iconSafeZones": [
+    { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
+  ],
+  "spellZones": [
+    { "x": 0.32, "y": 0.50, "width": 0.50, "height": 0.40 }
+  ],
+  "paths": [
+    {
+      "id": "bamboo-walkway",
+      "isFlightRoute": false,
+      "points": [
+        { "x": 0.34, "y": 0.80 },
+        { "x": 0.54, "y": 0.78 },
+        { "x": 0.70, "y": 0.79 }
+      ]
+    }
+  ],
+  "flightRoutes": [],
+  "spots": [
+    { "id": "read-desk", "name": "Bàn đá đọc sách", "kind": "read", "x": 0.46, "y": 0.77, "preferFlipLeft": false },
+    { "id": "sit-pavilion", "name": "Đình gỗ cổ phong", "kind": "sit", "x": 0.62, "y": 0.76, "preferFlipLeft": true },
+    { "id": "meditate-bamboo", "name": "Thềm đá tĩnh tâm", "kind": "meditate", "x": 0.54, "y": 0.79, "preferFlipLeft": false },
+    { "id": "stand-stream", "name": "Bờ suối nhỏ", "kind": "stand", "x": 0.35, "y": 0.81, "preferFlipLeft": true },
+    { "id": "sleep-pavilion", "name": "Nghỉ trưa trong đình", "kind": "sleep", "x": 0.64, "y": 0.75, "preferFlipLeft": true }
+  ],
+  "weather": { "defaultWeather": "Clear", "supportedWeathers": ["Clear", "Breeze", "Mist"], "particleDensity": 0.5 },
+  "dayNight": { "followSystemClock": true, "fixedHour": 9.5 }
+}

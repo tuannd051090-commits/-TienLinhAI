@@ -1,0 +1,69 @@
+{
+  "id": "nguyet-cung-tien-canh",
+  "name": "Nguyệt Cung Tiên Cảnh",
+  "description": "Trăng lớn sáng dịu, bầu trời đầy sao, cung điện trên mây và hoa phát sáng. Lý tưởng để ngủ trên mây và tĩnh tâm.",
+  "entryHtml": "index.html",
+  "designWidth": 1920,
+  "designHeight": 1080,
+  "unlockRealmIndex": 3,
+  "focusFriendly": true,
+  "layers": [
+    { "id": "starry-night", "kind": "background", "zIndex": 0, "opacity": 1.0, "animated": true },
+    { "id": "giant-moon", "kind": "midground", "zIndex": 1, "opacity": 1.0, "animated": false },
+    { "id": "night-clouds", "kind": "cloudLayer", "zIndex": 2, "opacity": 0.9, "animated": true },
+    { "id": "moon-reflection", "kind": "waterLayer", "zIndex": 3, "opacity": 0.85, "animated": true },
+    { "id": "cloud-palace", "kind": "terrain", "zIndex": 4, "opacity": 1.0, "animated": false },
+    { "id": "glowing-flowers", "kind": "foreground", "zIndex": 5, "opacity": 1.0, "animated": true },
+    { "id": "stardust-mist", "kind": "particleLayer", "zIndex": 6, "opacity": 0.9, "animated": true },
+    { "id": "moonlight", "kind": "lightingLayer", "zIndex": 7, "opacity": 0.85, "animated": true },
+    { "id": "moon-aura", "kind": "environmentVFX", "zIndex": 8, "opacity": 0.9, "animated": true }
+  ],
+  "walkablePolygons": [
+    {
+      "id": "palace-courtyard",
+      "points": [
+        { "x": 0.32, "y": 0.72 },
+        { "x": 0.78, "y": 0.71 },
+        { "x": 0.80, "y": 0.86 },
+        { "x": 0.34, "y": 0.86 }
+      ]
+    }
+  ],
+  "blockedPolygons": [],
+  "iconSafeZones": [
+    { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
+  ],
+  "spellZones": [
+    { "x": 0.32, "y": 0.48, "width": 0.52, "height": 0.42 }
+  ],
+  "paths": [
+    {
+      "id": "moon-terrace-path",
+      "isFlightRoute": false,
+      "points": [
+        { "x": 0.38, "y": 0.78 },
+        { "x": 0.56, "y": 0.76 },
+        { "x": 0.72, "y": 0.78 }
+      ]
+    }
+  ],
+  "flightRoutes": [
+    {
+      "id": "moon-cloud-arc",
+      "isFlightRoute": true,
+      "points": [
+        { "x": 0.40, "y": 0.76 },
+        { "x": 0.56, "y": 0.52 },
+        { "x": 0.74, "y": 0.74 }
+      ]
+    }
+  ],
+  "spots": [
+    { "id": "sleep-moon-cloud", "name": "Đám mây dưới trăng", "kind": "sleep", "x": 0.48, "y": 0.62, "preferFlipLeft": true },
+    { "id": "meditate-moon", "name": "Nguyệt đàn tĩnh tâm", "kind": "meditate", "x": 0.56, "y": 0.76, "preferFlipLeft": false },
+    { "id": "sit-palace", "name": "Bậc thềm Nguyệt Cung", "kind": "sit", "x": 0.68, "y": 0.77, "preferFlipLeft": true },
+    { "id": "stand-moon", "name": "Sân ngọc", "kind": "stand", "x": 0.42, "y": 0.78, "preferFlipLeft": false }
+  ],
+  "weather": { "defaultWeather": "Mist", "supportedWeathers": ["Clear", "Mist"], "particleDensity": 0.7 },
+  "dayNight": { "followSystemClock": false, "fixedHour": 22.5 }
+}

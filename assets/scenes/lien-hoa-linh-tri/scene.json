@@ -1,0 +1,72 @@
+{
+  "id": "lien-hoa-linh-tri",
+  "name": "Liên Hoa Linh Trì",
+  "description": "Hồ sen huyền ảo với hoa sen tím, hồng, vàng, cá linh bơi lội, đá nổi và đình giữa hồ.",
+  "entryHtml": "index.html",
+  "designWidth": 1920,
+  "designHeight": 1080,
+  "unlockRealmIndex": 1,
+  "focusFriendly": false,
+  "layers": [
+    { "id": "sky", "kind": "background", "zIndex": 0, "opacity": 1.0, "animated": true },
+    { "id": "distant-hills", "kind": "midground", "zIndex": 1, "opacity": 1.0, "animated": false },
+    { "id": "mist-veil", "kind": "cloudLayer", "zIndex": 2, "opacity": 0.85, "animated": true },
+    { "id": "lotus-pond", "kind": "waterLayer", "zIndex": 3, "opacity": 1.0, "animated": true },
+    { "id": "floating-stones-pavilion", "kind": "terrain", "zIndex": 4, "opacity": 1.0, "animated": false },
+    { "id": "lotus-blooms", "kind": "foreground", "zIndex": 5, "opacity": 1.0, "animated": true },
+    { "id": "spirit-motes", "kind": "particleLayer", "zIndex": 6, "opacity": 1.0, "animated": true },
+    { "id": "soft-glow", "kind": "lightingLayer", "zIndex": 7, "opacity": 0.9, "animated": true },
+    { "id": "lotus-spell-fx", "kind": "environmentVFX", "zIndex": 8, "opacity": 1.0, "animated": true }
+  ],
+  "walkablePolygons": [
+    {
+      "id": "pond-pavilion-bridge",
+      "points": [
+        { "x": 0.30, "y": 0.72 },
+        { "x": 0.72, "y": 0.70 },
+        { "x": 0.75, "y": 0.85 },
+        { "x": 0.32, "y": 0.86 }
+      ]
+    }
+  ],
+  "blockedPolygons": [],
+  "iconSafeZones": [
+    { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
+  ],
+  "spellZones": [
+    { "x": 0.28, "y": 0.45, "width": 0.58, "height": 0.45 }
+  ],
+  "paths": [
+    {
+      "id": "lotus-stone-path",
+      "isFlightRoute": false,
+      "points": [
+        { "x": 0.35, "y": 0.79 },
+        { "x": 0.52, "y": 0.76 },
+        { "x": 0.68, "y": 0.78 }
+      ]
+    }
+  ],
+  "flightRoutes": [
+    {
+      "id": "pond-glide",
+      "isFlightRoute": true,
+      "points": [
+        { "x": 0.34, "y": 0.78 },
+        { "x": 0.52, "y": 0.54 },
+        { "x": 0.72, "y": 0.74 }
+      ]
+    }
+  ],
+  "spots": [
+    { "id": "stand-bridge", "name": "Cầu đá hồ sen", "kind": "stand", "x": 0.52, "y": 0.77, "preferFlipLeft": false },
+    { "id": "meditate-lotus", "name": "Đài sen tụ khí", "kind": "meditate", "x": 0.54, "y": 0.75, "preferFlipLeft": false },
+    { "id": "sit-pond", "name": "Đá nổi ngắm cá", "kind": "sit", "x": 0.68, "y": 0.79, "preferFlipLeft": true },
+    { "id": "read-pavilion", "name": "Đình giữa hồ", "kind": "read", "x": 0.38, "y": 0.76, "preferFlipLeft": false },
+    { "id": "sleep-lotus", "name": "Mây trên mặt hồ", "kind": "sleep", "x": 0.46, "y": 0.62, "preferFlipLeft": true },
+    { "id": "sword-pond", "name": "Đá nổi phía đông", "kind": "swordMount", "x": 0.73, "y": 0.74, "preferFlipLeft": true },
+    { "id": "spell-pond", "name": "Trung tâm Linh Trì", "kind": "spellCast", "x": 0.55, "y": 0.76, "preferFlipLeft": false }
+  ],
+  "weather": { "defaultWeather": "Mist", "supportedWeathers": ["Clear", "Mist", "Petals", "Rain"], "particleDensity": 1.0 },
+  "dayNight": { "followSystemClock": true, "fixedHour": 19.0 }
+}

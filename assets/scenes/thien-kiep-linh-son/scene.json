@@ -1,0 +1,69 @@
+{
+  "id": "thien-kiep-linh-son",
+  "name": "Thiên Kiếp Linh Sơn",
+  "description": "Đỉnh núi tu luyện linh khí vàng với mây kiếp, pháp trận cổ và thiên lôi tím phản ứng khi Thanh Y đột phá cảnh giới.",
+  "entryHtml": "index.html",
+  "designWidth": 1920,
+  "designHeight": 1080,
+  "unlockRealmIndex": 4,
+  "focusFriendly": false,
+  "layers": [
+    { "id": "storm-sky", "kind": "background", "zIndex": 0, "opacity": 1.0, "animated": true },
+    { "id": "ridge-peaks", "kind": "midground", "zIndex": 1, "opacity": 1.0, "animated": false },
+    { "id": "tribulation-clouds", "kind": "cloudLayer", "zIndex": 2, "opacity": 0.92, "animated": true },
+    { "id": "ancient-array", "kind": "waterLayer", "zIndex": 3, "opacity": 0.9, "animated": true },
+    { "id": "summit-altar", "kind": "terrain", "zIndex": 4, "opacity": 1.0, "animated": false },
+    { "id": "spirit-pillars", "kind": "foreground", "zIndex": 5, "opacity": 1.0, "animated": false },
+    { "id": "golden-qi", "kind": "particleLayer", "zIndex": 6, "opacity": 1.0, "animated": true },
+    { "id": "tribulation-light", "kind": "lightingLayer", "zIndex": 7, "opacity": 0.9, "animated": true },
+    { "id": "thunder-vfx", "kind": "environmentVFX", "zIndex": 8, "opacity": 1.0, "animated": true }
+  ],
+  "walkablePolygons": [
+    {
+      "id": "summit-plateau",
+      "points": [
+        { "x": 0.30, "y": 0.72 },
+        { "x": 0.76, "y": 0.71 },
+        { "x": 0.78, "y": 0.87 },
+        { "x": 0.31, "y": 0.87 }
+      ]
+    }
+  ],
+  "blockedPolygons": [],
+  "iconSafeZones": [
+    { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
+  ],
+  "spellZones": [
+    { "x": 0.30, "y": 0.42, "width": 0.56, "height": 0.48 }
+  ],
+  "paths": [
+    {
+      "id": "altar-path",
+      "isFlightRoute": false,
+      "points": [
+        { "x": 0.36, "y": 0.79 },
+        { "x": 0.54, "y": 0.77 },
+        { "x": 0.72, "y": 0.78 }
+      ]
+    }
+  ],
+  "flightRoutes": [
+    {
+      "id": "summit-soar",
+      "isFlightRoute": true,
+      "points": [
+        { "x": 0.38, "y": 0.78 },
+        { "x": 0.54, "y": 0.46 },
+        { "x": 0.72, "y": 0.76 }
+      ]
+    }
+  ],
+  "spots": [
+    { "id": "meditate-altar", "name": "Pháp trận đỉnh sơn", "kind": "meditate", "x": 0.54, "y": 0.76, "preferFlipLeft": false },
+    { "id": "spell-summit", "name": "Đài độ kiếp", "kind": "spellCast", "x": 0.54, "y": 0.76, "preferFlipLeft": false },
+    { "id": "sword-summit", "name": "Mỏm đá ngự kiếm", "kind": "swordMount", "x": 0.72, "y": 0.76, "preferFlipLeft": true },
+    { "id": "stand-summit", "name": "Thềm cổ", "kind": "stand", "x": 0.40, "y": 0.79, "preferFlipLeft": false }
+  ],
+  "weather": { "defaultWeather": "Thunder", "supportedWeathers": ["Clear", "Mist", "Thunder"], "particleDensity": 1.0 },
+  "dayNight": { "followSystemClock": true, "fixedHour": 18.0 }
+}

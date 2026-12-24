@@ -1425,14 +1425,14 @@ P0 | TASK-803 | DONE | src/Core/ComboStudioIntegration.cs, src/Core/ActionRegist
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P1 | TASK-804 | TODO | assets/scenes/*, src/Desktop/SceneEditorWindow.cs | chưa build | chưa test | — | Chờ TASK-804
+P1 | TASK-804 | DONE | assets/scenes/*, src/Core/EnvironmentEngines.cs, src/Desktop/SceneEditorWindow.cs, src/Desktop/WallpaperWindow.cs | Release 0 warning, 0 error | 109/109 xUnit đạt | đang commit | Kiểm thử live hiển thị 4 cảnh mới trên Lively
 
-- [ ] Liên Hoa Linh Trì (hồ sen, cá linh, hội tụ linh khí, phản ứng Băng Liên/Tử Liên).
-- [ ] Trúc Lâm Tĩnh Viện (rừng trúc, suối nhỏ, ưu tiên chế độ tập trung).
-- [ ] Nguyệt Cung Tiên Cảnh (trăng lớn, sao trời, cung điện trên mây, giữ nguyên sprite ngủ).
-- [ ] Thiên Kiếp Linh Sơn (đỉnh núi tu luyện, mây kiếp, pháp trận cổ).
-- [ ] Giao diện Quản lý Tiên Cảnh (12 khu vực, đồng bộ style tím/vàng cổ phong).
-- [ ] Scene Editor trực quan (vẽ polygon, đặt điểm tương tác, đường bay, xuất/nhập tiên cảnh).
+- [x] Liên Hoa Linh Trì (hồ sen, cá linh, hội tụ linh khí, phản ứng Băng Liên/Tử Liên).
+- [x] Trúc Lâm Tĩnh Viện (rừng trúc, suối nhỏ, ưu tiên chế độ tập trung).
+- [x] Nguyệt Cung Tiên Cảnh (trăng lớn, sao trời, cung điện trên mây, giữ nguyên sprite ngủ).
+- [x] Thiên Kiếp Linh Sơn (đỉnh núi tu luyện, mây kiếp, pháp trận cổ).
+- [x] Giao diện Quản lý Tiên Cảnh (thư viện, thời tiết, ngày/đêm, đồng bộ style tím/vàng cổ phong).
+- [x] Scene Editor trực quan (vẽ polygon, đặt điểm tương tác, đường bay, xuất/nhập tiên cảnh).
 
 ## TASK-806: Giai đoạn 6 — Tối ưu hiệu năng & Đóng gói Windows
 

@@ -71,7 +71,10 @@ public partial class Pet:Window
     readonly SceneNavigationEngine sceneNav=new();
     readonly SceneSyncEngine sceneSync;
     readonly EnvironmentVfxEngine envVfx;
+    readonly WeatherEngine weatherEngine;
+    readonly DayNightEngine dayNightEngine;
     WallpaperWindow? wallpaperWin;
+    SceneEditorWindow? sceneEditorWin;
     SceneDefinition? activeScene;
     bool wallpaperAutoPaused,freeDesktopMode;
     long lastWallpaperSyncMs;
@@ -130,6 +133,8 @@ public partial class Pet:Window
     {
         sceneSync=new SceneSyncEngine(sceneEventBus);
         envVfx=new EnvironmentVfxEngine(sceneEventBus);
+        weatherEngine=new WeatherEngine(sceneEventBus);
+        dayNightEngine=new DayNightEngine(sceneEventBus);
         db=storage;p=db.Load();
         p.WindowInteraction??=new();
 #if NET10_0_OR_GREATER
@@ -137,7 +142,7 @@ public partial class Pet:Window
         IsVisibleChanged+=(_,_)=>{if(!IsVisible)StopEffects();};
         Closed+=(_,_)=>{
             below?.Close();above?.Close();
-            bubble?.Close();focusWin?.Close();notesWin?.Close();alarmWin?.Close();ringWin?.Close();calWin?.Close();comboWin?.Close();wallpaperWin?.Close();ctxMenu?.Close();
+            bubble?.Close();focusWin?.Close();notesWin?.Close();alarmWin?.Close();ringWin?.Close();calWin?.Close();comboWin?.Close();wallpaperWin?.Close();sceneEditorWin?.Close();ctxMenu?.Close();
         };
         _=VfxPack.Reload();
         _=SpellPack.Reload();
@@ -529,11 +534,26 @@ public partial class Pet:Window
         SyncThemeMode();
         if(wallpaperWin==null){
             sceneManager.Reload();
-            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,sceneManager,Stage.At(p.Total).Index,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
+            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,sceneManager,weatherEngine,dayNightEngine,OpenSceneEditor,Stage.At(p.Total).Index,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
             wallpaperWin.Closed+=(_,_)=>wallpaperWin=null;
         }
         wallpaperWin.UpdateLabels();
         ShowPanelNearPet(wallpaperWin,"wallpaper",castPose:false);
+    }
+    void OpenSceneEditor(){
+        SyncThemeMode();
+        if(sceneEditorWin==null){
+            sceneEditorWin=new SceneEditorWindow(sceneManager,async id=>{
+                p.Wallpaper.ActiveSceneId=id;
+                p.Wallpaper.ActiveSourcePath=sceneManager.Find(id)?.DirectoryPath??"";
+                p.Wallpaper.Enabled=true;
+                Save();
+                await SyncWallpaperLifecycleAsync();
+                wallpaperWin?.UpdateLabels();
+            }){Topmost=Topmost};
+            sceneEditorWin.Closed+=(_,_)=>sceneEditorWin=null;
+        }
+        ShowPanelNearPet(sceneEditorWin,"scene-editor",castPose:false);
     }
     async Task SyncWallpaperLifecycleAsync(){
         if(Testing)return;
