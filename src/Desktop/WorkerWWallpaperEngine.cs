@@ -101,11 +101,12 @@ public sealed class WorkerWWallpaperEngine : IWallpaperEngine
                     Height = bounds.Height
                 };
 
-                win.SourceInitialized += (_, _) =>
+                win.Loaded += (_, _) =>
                 {
                     nint hwnd = new WindowInteropHelper(win).Handle;
                     int ex = GetWindowLong(hwnd, -20);
                     SetWindowLong(hwnd, -20, ex | 0x00000080 | 0x08000000 | 0x00000020); // TOOLWINDOW | NOACTIVATE | TRANSPARENT
+                    ShowWindow(workerW, 5); // SW_SHOW
                     SetParent(hwnd, workerW);
 
                     var pt = new POINT { X = bounds.Left, Y = bounds.Top };
@@ -294,6 +295,7 @@ public sealed class WorkerWWallpaperEngine : IWallpaperEngine
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, nint lParam);
     [DllImport("user32.dll")] static extern nint SendMessageTimeout(nint hWnd, uint msg, nint wParam, nint lParam, uint flags, uint timeout, out nint result);
     [DllImport("user32.dll")] static extern nint SetParent(nint hWndChild, nint hWndNewParent);
+    [DllImport("user32.dll")] static extern bool ShowWindow(nint hWnd, int nCmdShow);
     [DllImport("user32.dll")] static extern bool ScreenToClient(nint hWnd, ref POINT lpPoint);
     [DllImport("user32.dll")] static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] static extern int GetWindowLong(nint hWnd, int nIndex);
