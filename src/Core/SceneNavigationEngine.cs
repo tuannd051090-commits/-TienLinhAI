@@ -158,7 +158,8 @@ public sealed class SceneNavigationEngine
         int endPoly = FindContainingPolygonIndex(scene, toNx, toNy);
         double dist = Math.Sqrt(DistSq(fromNx, fromNy, toNx, toNy));
 
-        bool requiresFlight = allowFlight && (startPoly != endPoly || dist > 0.36);
+        // Only require flight on ground moves if jumping between disconnected polygons (e.g. two separate islands)
+        bool requiresFlight = allowFlight && startPoly != endPoly;
         return new SceneMovePlan(toNx, toNy, requiresFlight, spot);
     }
 

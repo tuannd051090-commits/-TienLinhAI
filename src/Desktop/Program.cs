@@ -850,60 +850,68 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
     bool ChooseInScene(SceneDefinition scene,Intent intent){
         var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
-        SceneSpot? spot=intent switch{
-            Intent.Meditate=>sceneNav.FindNearestSpot(scene,SceneSpotKind.Meditate,curNx,curNy),
-            Intent.Sleep=>sceneNav.FindNearestSpot(scene,SceneSpotKind.Sleep,curNx,curNy),
-            Intent.Glide=>sceneNav.FindRandomSpot(scene,SceneSpotKind.SwordMount,rng)??sceneNav.FindRandomSpot(scene,SceneSpotKind.View,rng),
-            Intent.Study=>sceneNav.FindRandomSpot(scene,SceneSpotKind.Read,rng),
-            Intent.Rest=>sceneNav.FindRandomSpot(scene,SceneSpotKind.Sit,rng),
-            Intent.Cast=>sceneNav.FindNearestSpot(scene,SceneSpotKind.SpellCast,curNx,curNy),
-            _=>null
-        };
-        double targetNx,targetNy;
-        SceneSpotKind? desiredZoneKind=intent switch{
+        SceneSpotKind? desiredKind=intent switch{
             Intent.Meditate=>SceneSpotKind.Meditate,
             Intent.Sleep=>SceneSpotKind.Sleep,
             Intent.Study=>SceneSpotKind.Read,
             Intent.Rest=>rng.Next(2)==0?SceneSpotKind.Stand:SceneSpotKind.Sit,
+            Intent.Cast=>SceneSpotKind.SpellCast,
             _=>null
         };
-        if(desiredZoneKind is SceneSpotKind zKind && sceneNav.FindRandomPointInActivityZone(scene,zKind,rng) is NormalizedPoint zp){
-            targetNx=zp.X;targetNy=zp.Y;
-        }else if(spot!=null){
-            targetNx=spot.X;targetNy=spot.Y;
-        }else if(intent==Intent.Glide && sceneNav.FindRandomFlightPoint(scene,rng) is NormalizedPoint fp){
+        if(intent is Intent.Visit or Intent.Perch or Intent.Cursor){
+            int pick=rng.Next(6);
+            desiredKind=pick switch{
+                0=>SceneSpotKind.Meditate,
+                1=>SceneSpotKind.Sit,
+                2=>SceneSpotKind.Stand,
+                3=>SceneSpotKind.Read,
+                4=>SceneSpotKind.Sleep,
+                _=>null
+            };
+        }
+
+        double targetNx,targetNy;
+        bool forceFlight=intent==Intent.Glide;
+        SceneSpot? spot=null;
+
+        if(forceFlight && sceneNav.FindRandomFlightPoint(scene,rng) is NormalizedPoint fp){
             targetNx=fp.X;targetNy=fp.Y;
+        }else if(desiredKind is SceneSpotKind zKind && sceneNav.FindRandomPointInActivityZone(scene,zKind,rng) is NormalizedPoint zp){
+            targetNx=zp.X;targetNy=zp.Y;
+        }else if(desiredKind is SceneSpotKind sKind && (sceneNav.FindRandomSpot(scene,sKind,rng) is SceneSpot foundSpot)){
+            spot=foundSpot;targetNx=foundSpot.X;targetNy=foundSpot.Y;
+        }else if(forceFlight && (sceneNav.FindRandomSpot(scene,SceneSpotKind.SwordMount,rng) is SceneSpot fSpot)){
+            spot=fSpot;targetNx=fSpot.X;targetNy=fSpot.Y;
         }else if(sceneNav.FindRandomWalkablePoint(scene,rng) is NormalizedPoint wp){
             targetNx=wp.X;targetNy=wp.Y;
+            desiredKind=null;
         }else{
             var anySpot=sceneNav.FindRandomSpot(scene,null,rng);
             if(anySpot==null)return false;
-            targetNx=anySpot.X;targetNy=anySpot.Y;spot=anySpot;
+            spot=anySpot;targetNx=anySpot.X;targetNy=anySpot.Y;
+            desiredKind=anySpot.Kind;
         }
+
         var plan=sceneNav.PlanMove(scene,curNx,curNy,targetNx,targetNy,allowFlight:true,spot:spot);
         var (destX,destY)=SceneNavigationEngine.ToScreenCoordinates(plan.TargetNormalizedX,plan.TargetNormalizedY,work.Left,work.Top,work.Width,work.Height,W,H);
         double dist=Math.Sqrt(Math.Pow(destX-x,2)+Math.Pow(destY-y,2));
-        Pose endPose=intent switch{
-            Intent.Meditate=>Pose.Meditation,
-            Intent.Sleep=>Pose.Sleep,
-            Intent.Study=>Pose.ReadBook,
-            Intent.Rest=>Pose.Sit,
-            Intent.Cast=>Pose.Magic,
-            _=>spot?.Kind switch{
-                SceneSpotKind.Meditate=>Pose.Meditation,
-                SceneSpotKind.Sleep=>Pose.Sleep,
-                SceneSpotKind.Read=>Pose.ReadBook,
-                SceneSpotKind.Sit=>Pose.Sit,
-                _=>Pose.Idle
-            }
+
+        Pose endPose=intent==Intent.Cast?Pose.Magic:desiredKind switch{
+            SceneSpotKind.Meditate=>Pose.Meditation,
+            SceneSpotKind.Sleep=>Pose.Sleep,
+            SceneSpotKind.Read=>Pose.ReadBook,
+            SceneSpotKind.Sit=>Pose.Sit,
+            SceneSpotKind.Stand=>Pose.Idle,
+            _=>forceFlight?Pose.Fly:Pose.Idle
         };
+
         if(dist<H*0.2){
             if(spot!=null)flip=spot.PreferFlipLeft;
             Select(endPose,endPose==Pose.Meditation?12:endPose==Pose.Sleep?8:5);
             return true;
         }
         arrivalFlip=spot?.PreferFlipLeft;
-        Pose movePose=plan.RequiresFlight?Pose.Fly:(dist>0.8*H?Pose.Run:Pose.Walk);
+        Pose movePose=(forceFlight||plan.RequiresFlight)?Pose.Fly:(dist>0.8*H?Pose.Run:Pose.Walk);
         Move(movePose,destX,destY,endPose);
         return true;
     }
@@ -920,7 +928,7 @@ public partial class Pet:Window
         bool near=Math.Abs(mouse.X-x-W/2)<W && Math.Abs(mouse.Y-y-H/2)<H*.7;
         var intent=routine.Decide(now,p.Quiet,Native.Inactive(),activeSince>0&&now-activeSince>=20000,near,rng.Next(12));
 #if NET10_0_OR_GREATER
-        if(IsSceneNavigationActive && activeScene!=null && intent is not (Intent.Greet or Intent.Assist or Intent.Cursor or Intent.Perch or Intent.Visit)){
+        if(IsSceneNavigationActive && activeScene!=null && intent is not (Intent.Greet or Intent.Assist)){
             if(ChooseInScene(activeScene,intent))return;
         }
 #endif
