@@ -67,10 +67,14 @@ public partial class Pet:Window
     readonly IWallpaperEngine wallpaperEngine=new LivelyWallpaperAdapter();
     readonly WallpaperSyncBridge syncBridge=new();
     readonly SceneManager sceneManager=new();
+    readonly SceneEventBus sceneEventBus=new();
+    readonly SceneNavigationEngine sceneNav=new();
+    readonly SceneSyncEngine sceneSync;
     WallpaperWindow? wallpaperWin;
-    bool wallpaperAutoPaused;
+    SceneDefinition? activeScene;
+    bool wallpaperAutoPaused,freeDesktopMode;
     long lastWallpaperSyncMs;
-    double prevVx,prevVy;
+    double sceneNormX=0.52,sceneNormY=0.79;
     readonly DispatcherTimer timer=new(DispatcherPriority.Render);
     readonly Forms.NotifyIcon tray=new();
     readonly Random rng=new();
@@ -123,6 +127,7 @@ public partial class Pet:Window
     const double CastSeconds=6, BreakthroughSeconds=8;
     public Pet(Store storage)
     {
+        sceneSync=new SceneSyncEngine(sceneEventBus);
         db=storage;p=db.Load();
         p.WindowInteraction??=new();
 #if NET10_0_OR_GREATER
@@ -186,6 +191,18 @@ public partial class Pet:Window
         };
         fairy.View.MouseLeftButtonUp+=(_,_)=>fairy.View.ReleaseMouseCapture();
         fairy.View.LostMouseCapture+=(_,_)=>{drag=false;
+#if NET10_0_OR_GREATER
+            if(p.Wallpaper.Enabled && activeScene!=null && !Testing){
+                var (nx,ny)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
+                if(sceneNav.IsDraggedOutOfScene(activeScene,nx,ny)){
+                    freeDesktopMode=true;
+                    ShowBubble("Chuyển sang chế độ Desktop tự do.",3);
+                }else{
+                    freeDesktopMode=false;
+                    sceneNormX=nx;sceneNormY=ny;
+                }
+            }
+#endif
             bool impatient=!p.Quiet&&routine.Impatient(Environment.TickCount64);
             Select(impatient?Pose.Angry:Pose.Happy,2);Save();};
         fairy.View.MouseRightButtonUp+=(_,_)=>ShowContextMenu();
@@ -534,12 +551,26 @@ public partial class Pet:Window
                 p.Wallpaper.ActiveSourcePath=target;
             }
         }
+        RefreshActiveScene();
         if(!string.IsNullOrWhiteSpace(target)){
             if(Directory.Exists(target) && File.Exists(Path.Combine(target,"index.html")))
                 syncBridge.WriteSceneConfigJs(target);
             await wallpaperEngine.ApplyAsync(target,p.Wallpaper.TargetMonitorIndex,p.Wallpaper.Layout);
             await wallpaperEngine.SetVolumeAsync(p.Wallpaper.Volume);
         }
+    }
+    bool IsSceneNavigationActive=>p.Wallpaper.Enabled&&activeScene!=null&&!freeDesktopMode&&!Testing;
+    void RefreshActiveScene(){
+        var entry=sceneManager.Find(p.Wallpaper.ActiveSceneId);
+        activeScene=entry?.Definition;
+        if(activeScene==null)return;
+        freeDesktopMode=false;
+        sceneEventBus.Publish(new SceneChangedEvent(activeScene.Id,activeScene.Name,Environment.TickCount64));
+        var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
+        var nearest=sceneNav.ClampToNearestWalkable(activeScene,curNx,curNy);
+        sceneNormX=nearest.X;sceneNormY=nearest.Y;
+        (x,y)=SceneNavigationEngine.ToScreenCoordinates(sceneNormX,sceneNormY,work.Left,work.Top,work.Width,work.Height,W,H);
+        Place();
     }
     void UpdateWallpaperPlaybackAndSync(long now,bool isFullscreen){
         if(Testing||!p.Wallpaper.Enabled||!wallpaperEngine.IsRunning)return;
@@ -552,21 +583,19 @@ public partial class Pet:Window
             wallpaperAutoPaused=false;
             _=wallpaperEngine.ResumeAsync();
         }
-        if(syncBridge.IsListening && syncBridge.ConnectedClientCount>0 && now-lastWallpaperSyncMs>=33){
-            double dtSec=Math.Max(0.016,(now-lastWallpaperSyncMs)/1000d);
+        if(now-lastWallpaperSyncMs>=33){
             lastWallpaperSyncMs=now;
             var scr=Forms.Screen.FromHandle(handle);
-            var st=Stage.At(p.Total);
+            var (nx,ny)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
+            if(IsSceneNavigationActive && !drag){sceneNormX=nx;sceneNormY=ny;}
             double vx=duration>0?(tx-startX)/Math.Max(0.1,duration):0;
             double vy=duration>0?(ty-originY)/Math.Max(0.1,duration):0;
-            double ax=(vx-prevVx)/dtSec,ay=(vy-prevVy)/dtSec;
-            prevVx=vx;prevVy=vy;
-            var packet=new WallpaperSyncPacket(
-                now,pose.ToString(),x,y,vx,vy,ax,ay,
+            var syncState=sceneSync.Update(
+                now,pose.ToString(),x,y,nx,ny,vx,vy,flip,
                 Array.IndexOf(Forms.Screen.AllScreens,scr)+1,scr.Bounds.Width,scr.Bounds.Height,
-                st.Index,st.Level,activeSpell?.ToString(),spellStart,2.4,
-                "#b894ff",activeSpell!=null?1.0:0.45,shouldPause||paused);
-            _=syncBridge.BroadcastAsync(packet);
+                p.Total,activeSpell?.ToString(),spellStart,2.4,shouldPause||paused);
+            if(syncBridge.IsListening && syncBridge.ConnectedClientCount>0)
+                _=syncBridge.BroadcastAsync(SceneSyncEngine.ToPacket(syncState));
         }
     }
     void OpenTasks(){
@@ -772,6 +801,47 @@ public partial class Pet:Window
     Pose? reward;
     long activeSince;
     bool notifyError;
+#if NET10_0_OR_GREATER
+    bool ChooseInScene(SceneDefinition scene,Intent intent){
+        var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
+        SceneSpot? spot=intent switch{
+            Intent.Meditate=>sceneNav.FindNearestSpot(scene,SceneSpotKind.Meditate,curNx,curNy),
+            Intent.Sleep=>sceneNav.FindNearestSpot(scene,SceneSpotKind.Sleep,curNx,curNy),
+            Intent.Glide=>sceneNav.FindRandomSpot(scene,SceneSpotKind.SwordMount,rng)??sceneNav.FindRandomSpot(scene,SceneSpotKind.View,rng),
+            Intent.Study=>sceneNav.FindRandomSpot(scene,SceneSpotKind.Read,rng),
+            Intent.Rest=>sceneNav.FindRandomSpot(scene,SceneSpotKind.Sit,rng),
+            Intent.Cast=>sceneNav.FindNearestSpot(scene,SceneSpotKind.SpellCast,curNx,curNy),
+            _=>sceneNav.FindRandomSpot(scene,null,rng)
+        };
+        if(spot==null)return false;
+        var plan=sceneNav.PlanMove(scene,curNx,curNy,spot.X,spot.Y,allowFlight:true,spot:spot);
+        var (destX,destY)=SceneNavigationEngine.ToScreenCoordinates(plan.TargetNormalizedX,plan.TargetNormalizedY,work.Left,work.Top,work.Width,work.Height,W,H);
+        double dist=Math.Sqrt(Math.Pow(destX-x,2)+Math.Pow(destY-y,2));
+        Pose endPose=intent switch{
+            Intent.Meditate=>Pose.Meditation,
+            Intent.Sleep=>Pose.Sleep,
+            Intent.Study=>Pose.ReadBook,
+            Intent.Rest=>Pose.Sit,
+            Intent.Cast=>Pose.Magic,
+            _=>spot.Kind switch{
+                SceneSpotKind.Meditate=>Pose.Meditation,
+                SceneSpotKind.Sleep=>Pose.Sleep,
+                SceneSpotKind.Read=>Pose.ReadBook,
+                SceneSpotKind.Sit=>Pose.Sit,
+                _=>Pose.Idle
+            }
+        };
+        if(dist<H*0.2){
+            flip=spot.PreferFlipLeft;
+            Select(endPose,endPose==Pose.Meditation?12:endPose==Pose.Sleep?8:5);
+            return true;
+        }
+        arrivalFlip=spot.PreferFlipLeft;
+        Pose movePose=plan.RequiresFlight?Pose.Fly:(dist>0.8*H?Pose.Run:Pose.Walk);
+        Move(movePose,destX,destY,endPose);
+        return true;
+    }
+#endif
     void Choose(){
 #if NET10_0_OR_GREATER
         if(HasOpenCompanionPanel()&&!Testing){
@@ -783,6 +853,11 @@ public partial class Pet:Window
         var mouse=Forms.Cursor.Position;
         bool near=Math.Abs(mouse.X-x-W/2)<W && Math.Abs(mouse.Y-y-H/2)<H*.7;
         var intent=routine.Decide(now,p.Quiet,Native.Inactive(),activeSince>0&&now-activeSince>=20000,near,rng.Next(12));
+#if NET10_0_OR_GREATER
+        if(IsSceneNavigationActive && activeScene!=null && intent is not (Intent.Greet or Intent.Assist or Intent.Cursor or Intent.Perch or Intent.Visit)){
+            if(ChooseInScene(activeScene,intent))return;
+        }
+#endif
         double a=work.Left+rng.NextDouble()*(work.Width-W),b=work.Bottom-H;
         switch(intent){
             case Intent.Meditate:Select(Pose.Meditation,12);break;
@@ -870,7 +945,15 @@ public partial class Pet:Window
                 Save();
             }
             if(old!=reason||now>=save)Save();
-            if(!drag && perch==0 && work!=screen.WorkingArea)Place();
+            if(!drag && perch==0 && work!=screen.WorkingArea){
+#if NET10_0_OR_GREATER
+                if(IsSceneNavigationActive){
+                    work=screen.WorkingArea;
+                    (x,y)=SceneNavigationEngine.ToScreenCoordinates(sceneNormX,sceneNormY,work.Left,work.Top,work.Width,work.Height,W,H);
+                }
+#endif
+                Place();
+            }
             if(now>=scan&&!reading&&reason=="Đang tích lũy"&&!paused&&!p.Quiet){scan=now+(target==null?16000:2000);ReadIcons();}
             UpdateRealmMenu();
             RefreshProfile();

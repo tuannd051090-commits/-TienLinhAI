@@ -1403,12 +1403,12 @@ P0 | TASK-801 | DONE | assets/scenes/thanh-van-tien-dao, src/Core/SceneModels.cs
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-802 | TODO | src/Core/SceneSyncEngine.cs, src/Core/SceneNavigationEngine.cs | chưa build | chưa test | — | Chờ TASK-802
+P0 | TASK-802 | DONE | src/Core/SceneEventBus.cs, src/Core/SceneNavigationEngine.cs, src/Core/SceneSyncEngine.cs, src/Desktop/Program.cs | Release 0 warning, 0 error | 99/99 xUnit đạt | đang commit | Kiểm thử live chuyển cảnh/DPI với Lively chạy thực tế
 
-- [ ] Xây dựng `SceneManager`, `SceneEventBus`, `SceneSyncEngine` (đồng hồ đơn điệu thống nhất).
-- [ ] Xây dựng `SceneNavigationEngine` (đi bộ/chạy trên địa hình, bay ngự kiếm theo quỹ đạo giữa các đảo, tìm điểm đả tọa/ngủ/đọc sách/ngồi).
-- [ ] Hỗ trợ chuyển đổi giữa chế độ Tiên Cảnh và Desktop tự do khi kéo nhân vật ra ngoài vùng tương tác.
-- [ ] Hỗ trợ tính lại tọa độ khi đổi độ phân giải / DPI / màn hình.
+- [x] Xây dựng `SceneManager`, `SceneEventBus`, `SceneSyncEngine` (đồng hồ đơn điệu thống nhất).
+- [x] Xây dựng `SceneNavigationEngine` (đi bộ/chạy trên địa hình, bay ngự kiếm theo quỹ đạo giữa các đảo, tìm điểm đả tọa/ngủ/đọc sách/ngồi).
+- [x] Hỗ trợ chuyển đổi giữa chế độ Tiên Cảnh và Desktop tự do khi kéo nhân vật ra ngoài vùng tương tác.
+- [x] Hỗ trợ tính lại tọa độ khi đổi độ phân giải / DPI / màn hình.
 
 ## TASK-804: Giai đoạn 4 — Pháp thuật, Đột phá & Combo Studio
 

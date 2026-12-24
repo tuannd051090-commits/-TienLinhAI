@@ -1,0 +1,94 @@
+using Xunit;
+
+namespace TienLinh.Tests;
+
+public sealed class SceneNavigationAndSyncTests
+{
+    static SceneDefinition LoadThanhVan()
+    {
+        var mgr = new SceneManager();
+        mgr.Reload();
+        return mgr.Find("thanh-van-tien-dao")!.Definition;
+    }
+
+    [Fact]
+    public void Navigation_DetectsWalkableAndBlockedAreas()
+    {
+        var scene = LoadThanhVan();
+        var nav = new SceneNavigationEngine();
+
+        Assert.True(nav.IsPointInWalkableArea(scene, 0.50, 0.78));
+        Assert.False(nav.IsPointInWalkableArea(scene, 0.10, 0.20)); // sky / icon safe zone
+        Assert.False(nav.IsPointInWalkableArea(scene, 0.10, 0.95)); // blocked waterfall abyss
+    }
+
+    [Fact]
+    public void Navigation_ClampsOutOfBoundsToNearestWalkable()
+    {
+        var scene = LoadThanhVan();
+        var nav = new SceneNavigationEngine();
+
+        var clamped = nav.ClampToNearestWalkable(scene, 0.05, 0.10);
+        Assert.InRange(clamped.X, 0.25, 0.95);
+        Assert.InRange(clamped.Y, 0.65, 0.90);
+    }
+
+    [Fact]
+    public void Navigation_PlansSwordFlightBetweenIslands()
+    {
+        var scene = LoadThanhVan();
+        var nav = new SceneNavigationEngine();
+
+        var nearPlan = nav.PlanMove(scene, 0.48, 0.78, 0.54, 0.78, allowFlight: true);
+        Assert.False(nearPlan.RequiresFlight);
+
+        var swordSpot = nav.FindRandomSpot(scene, SceneSpotKind.SwordMount, new Random(1));
+        Assert.NotNull(swordSpot);
+        var islandPlan = nav.PlanMove(scene, 0.40, 0.78, swordSpot!.X, swordSpot.Y, allowFlight: true, spot: swordSpot);
+        Assert.True(islandPlan.RequiresFlight);
+    }
+
+    [Fact]
+    public void Navigation_DetectsDragOutOfSceneAndScalesAcrossResolutions()
+    {
+        var scene = LoadThanhVan();
+        var nav = new SceneNavigationEngine();
+
+        Assert.True(nav.IsDraggedOutOfScene(scene, 0.05, 0.10));
+        Assert.False(nav.IsDraggedOutOfScene(scene, 0.50, 0.78));
+
+        var (x1080, y1080) = SceneNavigationEngine.ToScreenCoordinates(0.50, 0.75, 0, 0, 1920, 1080, 180, 210);
+        var (x4k, y4k) = SceneNavigationEngine.ToScreenCoordinates(0.50, 0.75, 0, 0, 3840, 2160, 180, 210);
+        Assert.True(x4k > x1080 * 1.8);
+        Assert.True(y4k > y1080 * 1.8);
+
+        var (nx, ny) = SceneNavigationEngine.ToNormalizedCoordinates(x4k, y4k, 0, 0, 3840, 2160, 180, 210);
+        Assert.InRange(nx, 0.49, 0.51);
+        Assert.InRange(ny, 0.74, 0.76);
+    }
+
+    [Fact]
+    public void SyncEngine_PublishesEventsAndProducesPackets()
+    {
+        var bus = new SceneEventBus();
+        var actions = new List<CharacterActionEvent>();
+        var spells = new List<SpellCastEvent>();
+        using var sub1 = bus.Subscribe<CharacterActionEvent>(e => actions.Add(e));
+        using var sub2 = bus.Subscribe<SpellCastEvent>(e => spells.Add(e));
+
+        var sync = new SceneSyncEngine(bus);
+        var s1 = sync.Update(1000, "Meditation", 800, 600, 0.5, 0.75, 0, 0, false, 1, 1920, 1080, 0, null, 0, 1.0, false);
+        var s2 = sync.Update(1050, "SummonSword", 850, 580, 0.52, 0.72, 100, -40, false, 1, 1920, 1080, 0, "WanJian", 1050, 3.0, false);
+
+        Assert.Equal(2, actions.Count);
+        Assert.Single(spells);
+        Assert.Equal("WanJian", spells[0].SpellId);
+        Assert.Equal(1.0, s2.AuraIntensity);
+        Assert.Equal("#9ce8ff", s2.AuraColor);
+
+        var packet = SceneSyncEngine.ToPacket(s2);
+        Assert.Equal(1050, packet.TimestampMs);
+        Assert.Equal("WanJian", packet.ActiveSpell);
+        Assert.True(s1.AuraIntensity < s2.AuraIntensity);
+    }
+}
