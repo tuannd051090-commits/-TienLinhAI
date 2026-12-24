@@ -11,10 +11,14 @@ internal sealed class WallpaperWindow : Window
 {
     readonly IWallpaperEngine engine;
     readonly WallpaperSyncBridge bridge;
+    readonly SceneManager sceneManager;
+    readonly int currentRealmIndex;
     readonly WallpaperSettings settings;
     readonly Action saveSettings;
     readonly Func<Task> syncLifecycle;
 
+    readonly ComboBox sceneBox;
+    readonly TextBlock sceneDescText;
     readonly CheckBox enableCb;
     readonly CheckBox autoStartCb;
     readonly CheckBox pauseFsCb;
@@ -30,12 +34,16 @@ internal sealed class WallpaperWindow : Window
     public WallpaperWindow(
         IWallpaperEngine engine,
         WallpaperSyncBridge bridge,
+        SceneManager sceneManager,
+        int currentRealmIndex,
         WallpaperSettings settings,
         Action saveSettings,
         Func<Task> syncLifecycle)
     {
         this.engine = engine;
         this.bridge = bridge;
+        this.sceneManager = sceneManager;
+        this.currentRealmIndex = currentRealmIndex;
         this.settings = settings;
         this.saveSettings = saveSettings;
         this.syncLifecycle = syncLifecycle;
@@ -54,6 +62,49 @@ internal sealed class WallpaperWindow : Window
             Margin = new Thickness(0, 0, 0, 10)
         };
         body.Children.Add(statusText);
+
+        var sceneRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+        sceneRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(130) });
+        sceneRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var sceneLabels = sceneManager.Scenes.Select(s =>
+            sceneManager.IsUnlocked(s.Definition, currentRealmIndex)
+                ? s.Definition.Name
+                : $"{s.Definition.Name} (Mở ở {Stage.All[Math.Clamp(s.Definition.UnlockRealmIndex, 0, Stage.All.Length - 1)].Name})").ToList();
+        sceneBox = new ComboBox { ItemsSource = sceneLabels, Margin = new Thickness(0, 0, 0, 4) };
+        int selSceneIdx = -1;
+        for (int i = 0; i < sceneManager.Scenes.Count; i++)
+        {
+            if (string.Equals(sceneManager.Scenes[i].Definition.Id, settings.ActiveSceneId, StringComparison.OrdinalIgnoreCase))
+            {
+                selSceneIdx = i;
+                break;
+            }
+        }
+        if (selSceneIdx < 0 && sceneManager.Scenes.Count > 0) selSceneIdx = 0;
+        sceneBox.SelectedIndex = selSceneIdx;
+        AddRow(sceneRow, 0, "Tiên cảnh mẫu:", sceneBox);
+        body.Children.Add(sceneRow);
+
+        sceneDescText = new TextBlock
+        {
+            Foreground = ImmortalUi.MutedText,
+            FontSize = 11.5,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 8)
+        };
+        body.Children.Add(sceneDescText);
+
+        sceneBox.SelectionChanged += (_, _) =>
+        {
+            int idx = sceneBox.SelectedIndex;
+            if (idx < 0 || idx >= sceneManager.Scenes.Count) return;
+            var entry = sceneManager.Scenes[idx];
+            if (!sceneManager.IsUnlocked(entry.Definition, currentRealmIndex)) return;
+            settings.ActiveSceneId = entry.Definition.Id;
+            settings.ActiveSourcePath = entry.DirectoryPath;
+            saveSettings();
+            UpdateLabels();
+        };
 
         enableCb = new CheckBox
         {
@@ -284,8 +335,20 @@ internal sealed class WallpaperWindow : Window
             ? $"SyncBridge: 127.0.0.1:{bridge.Port} ({bridge.ConnectedClientCount} kết nối)"
             : "SyncBridge: Chưa bật";
         statusText.Text = $"{engineStatus}  •  {bridgeStatus}";
+        if (sceneBox.SelectedIndex >= 0 && sceneBox.SelectedIndex < sceneManager.Scenes.Count)
+        {
+            var entry = sceneManager.Scenes[sceneBox.SelectedIndex];
+            bool unlocked = sceneManager.IsUnlocked(entry.Definition, currentRealmIndex);
+            sceneDescText.Text = unlocked
+                ? entry.Definition.Description
+                : $"[Chưa mở khóa] {entry.Definition.Description}";
+        }
+        else
+        {
+            sceneDescText.Text = "Chưa tìm thấy tiên cảnh trong assets/scenes.";
+        }
         sourceText.Text = string.IsNullOrWhiteSpace(settings.ActiveSourcePath)
-            ? "Nguồn hiện tại: Chưa chọn (hãy nhập MP4/WebM/GIF/HTML hoặc chờ Tiên Cảnh Giai đoạn 2)"
+            ? "Nguồn hiện tại: Mặc định (Thanh Vân Tiên Đảo)"
             : $"Nguồn hiện tại: {settings.ActiveSourcePath}";
     }
 }

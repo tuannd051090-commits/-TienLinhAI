@@ -66,6 +66,7 @@ public partial class Pet:Window
     readonly ICharacterRenderer fairy=new CharacterRenderer();
     readonly IWallpaperEngine wallpaperEngine=new LivelyWallpaperAdapter();
     readonly WallpaperSyncBridge syncBridge=new();
+    readonly SceneManager sceneManager=new();
     WallpaperWindow? wallpaperWin;
     bool wallpaperAutoPaused;
     long lastWallpaperSyncMs;
@@ -158,8 +159,9 @@ public partial class Pet:Window
             Assets.Shared.Changed+=OnAssetsChanged;
             Assets.Shared.Start();
             if(!Testing){
+                sceneManager.Reload();
                 try{syncBridge.Start();}catch(Exception ex){Program.Log(ex);}
-                if(p.Wallpaper.Enabled && p.Wallpaper.AutoStartWithApp && !string.IsNullOrWhiteSpace(p.Wallpaper.ActiveSourcePath))
+                if(p.Wallpaper.Enabled && p.Wallpaper.AutoStartWithApp)
                     _=SyncWallpaperLifecycleAsync();
             }
 #endif
@@ -506,7 +508,8 @@ public partial class Pet:Window
     void OpenWallpaperSettings(){
         SyncThemeMode();
         if(wallpaperWin==null){
-            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
+            sceneManager.Reload();
+            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,sceneManager,Stage.At(p.Total).Index,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
             wallpaperWin.Closed+=(_,_)=>wallpaperWin=null;
         }
         wallpaperWin.UpdateLabels();
@@ -522,8 +525,19 @@ public partial class Pet:Window
             wallpaperAutoPaused=false;
             return;
         }
-        if(!string.IsNullOrWhiteSpace(p.Wallpaper.ActiveSourcePath)){
-            await wallpaperEngine.ApplyAsync(p.Wallpaper.ActiveSourcePath,p.Wallpaper.TargetMonitorIndex,p.Wallpaper.Layout);
+        string target=p.Wallpaper.ActiveSourcePath;
+        if(string.IsNullOrWhiteSpace(target)){
+            var entry=sceneManager.Find(p.Wallpaper.ActiveSceneId)??sceneManager.Scenes.FirstOrDefault();
+            if(entry!=null){
+                target=entry.DirectoryPath;
+                p.Wallpaper.ActiveSceneId=entry.Definition.Id;
+                p.Wallpaper.ActiveSourcePath=target;
+            }
+        }
+        if(!string.IsNullOrWhiteSpace(target)){
+            if(Directory.Exists(target) && File.Exists(Path.Combine(target,"index.html")))
+                syncBridge.WriteSceneConfigJs(target);
+            await wallpaperEngine.ApplyAsync(target,p.Wallpaper.TargetMonitorIndex,p.Wallpaper.Layout);
             await wallpaperEngine.SetVolumeAsync(p.Wallpaper.Volume);
         }
     }

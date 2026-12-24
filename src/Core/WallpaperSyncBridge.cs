@@ -78,6 +78,15 @@ public sealed class WallpaperSyncBridge : IDisposable
         return $"{uri}{sep}ws={Uri.EscapeDataString(WebSocketUrl)}&token={Uri.EscapeDataString(token)}";
     }
 
+    public void WriteSceneConfigJs(string sceneDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(sceneDirectory) || !Directory.Exists(sceneDirectory)) return;
+        string payload = JsonSerializer.Serialize(new { ws = WebSocketUrl, token });
+        File.WriteAllText(
+            Path.Combine(sceneDirectory, "sync-config.js"),
+            $"window.TIENLINH_SYNC = {payload};\n");
+    }
+
     public bool ValidateToken(string? candidate)
     {
         if (string.IsNullOrEmpty(candidate)) return false;

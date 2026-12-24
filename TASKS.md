@@ -1392,12 +1392,12 @@ P0 | 5c1d2e9 | DONE | src/Core/WallpaperEngine.cs, src/Core/WallpaperSyncBridge.
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P0 | TASK-801 | TODO | assets/scenes/thanh-van-tien-dao | chưa build | chưa test | — | Chờ TASK-801
+P0 | TASK-801 | DONE | assets/scenes/thanh-van-tien-dao, src/Core/SceneModels.cs, src/Core/SceneManager.cs, docs/SCENE_ART_ASSET_LIST.md | Release 0 warning, 0 error | 94/94 xUnit đạt | đang commit | Kiểm thử hiển thị live qua Lively + nâng cấp lớp tranh vẽ tay nếu có
 
-- [ ] Xây dựng cấu trúc `scene.json` chuẩn hóa tọa độ `0..1` (walking polygon, paths, meditation, sleep, sit, read, sword flight, spell zones, icon-safe zones).
-- [ ] Tạo tiên cảnh HTML/Canvas nhiều lớp (Background, Midground, Terrain, Foreground, CloudLayer, WaterLayer, ParticleLayer, LightingLayer, EnvironmentVFX).
-- [ ] Hiệu ứng mây trôi, thác nước, cánh hoa đào rơi, linh khí lơ lửng, ánh sáng ngày/đêm mượt mà (camera đứng yên).
-- [ ] Lập danh sách tài nguyên đồ họa chất lượng cao cần bổ sung nếu thiếu.
+- [x] Xây dựng cấu trúc `scene.json` chuẩn hóa tọa độ `0..1` (walking polygon, paths, meditation, sleep, sit, read, sword flight, spell zones, icon-safe zones).
+- [x] Tạo tiên cảnh HTML/Canvas nhiều lớp (Background, Midground, Terrain, Foreground, CloudLayer, WaterLayer, ParticleLayer, LightingLayer, EnvironmentVFX).
+- [x] Hiệu ứng mây trôi, thác nước, cánh hoa đào rơi, linh khí lơ lửng, ánh sáng ngày/đêm mượt mà (camera đứng yên).
+- [x] Lập danh sách tài nguyên đồ họa chất lượng cao cần bổ sung nếu thiếu.
 
 ## TASK-803: Giai đoạn 3 — Đồng bộ nhân vật & Điều hướng
 

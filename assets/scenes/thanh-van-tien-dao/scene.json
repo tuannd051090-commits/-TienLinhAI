@@ -1,0 +1,109 @@
+{
+  "id": "thanh-van-tien-dao",
+  "name": "Thanh Vân Tiên Đảo",
+  "description": "Tiên đảo lơ lửng giữa biển mây, có thác nước, cây đào nở hoa, đình nghỉ chân, cầu đá và bãi đá tu luyện.",
+  "entryHtml": "index.html",
+  "designWidth": 1920,
+  "designHeight": 1080,
+  "unlockRealmIndex": 0,
+  "focusFriendly": false,
+  "layers": [
+    { "id": "sky-far", "kind": "background", "zIndex": 0, "opacity": 1.0, "animated": true },
+    { "id": "floating-peaks", "kind": "midground", "zIndex": 1, "opacity": 1.0, "animated": true },
+    { "id": "sea-of-clouds", "kind": "cloudLayer", "zIndex": 2, "opacity": 0.92, "animated": true },
+    { "id": "island-waterfall", "kind": "waterLayer", "zIndex": 3, "opacity": 0.95, "animated": true },
+    { "id": "main-terrace", "kind": "terrain", "zIndex": 4, "opacity": 1.0, "animated": false },
+    { "id": "peach-blossom-tree", "kind": "foreground", "zIndex": 5, "opacity": 1.0, "animated": true },
+    { "id": "petals-and-qi", "kind": "particleLayer", "zIndex": 6, "opacity": 1.0, "animated": true },
+    { "id": "soft-immortal-light", "kind": "lightingLayer", "zIndex": 7, "opacity": 0.85, "animated": true },
+    { "id": "spell-environment-fx", "kind": "environmentVFX", "zIndex": 8, "opacity": 1.0, "animated": true }
+  ],
+  "walkablePolygons": [
+    {
+      "id": "main-island-terrace",
+      "points": [
+        { "x": 0.28, "y": 0.72 },
+        { "x": 0.56, "y": 0.69 },
+        { "x": 0.74, "y": 0.72 },
+        { "x": 0.76, "y": 0.85 },
+        { "x": 0.52, "y": 0.89 },
+        { "x": 0.29, "y": 0.85 }
+      ]
+    },
+    {
+      "id": "stone-bridge-and-east-isle",
+      "points": [
+        { "x": 0.72, "y": 0.73 },
+        { "x": 0.89, "y": 0.68 },
+        { "x": 0.93, "y": 0.76 },
+        { "x": 0.75, "y": 0.80 }
+      ]
+    }
+  ],
+  "blockedPolygons": [
+    {
+      "id": "waterfall-abyss",
+      "points": [
+        { "x": 0.0, "y": 0.88 },
+        { "x": 0.28, "y": 0.88 },
+        { "x": 0.28, "y": 1.0 },
+        { "x": 0.0, "y": 1.0 }
+      ]
+    }
+  ],
+  "iconSafeZones": [
+    { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
+  ],
+  "spellZones": [
+    { "x": 0.30, "y": 0.45, "width": 0.55, "height": 0.45 }
+  ],
+  "paths": [
+    {
+      "id": "main-stone-path",
+      "isFlightRoute": false,
+      "points": [
+        { "x": 0.34, "y": 0.79 },
+        { "x": 0.45, "y": 0.77 },
+        { "x": 0.58, "y": 0.76 },
+        { "x": 0.70, "y": 0.76 },
+        { "x": 0.84, "y": 0.72 }
+      ]
+    }
+  ],
+  "flightRoutes": [
+    {
+      "id": "island-hop-arc",
+      "isFlightRoute": true,
+      "points": [
+        { "x": 0.55, "y": 0.76 },
+        { "x": 0.42, "y": 0.48 },
+        { "x": 0.26, "y": 0.52 },
+        { "x": 0.65, "y": 0.42 },
+        { "x": 0.86, "y": 0.71 }
+      ]
+    }
+  ],
+  "spots": [
+    { "id": "stand-center", "name": "Sân đá trung tâm", "kind": "stand", "x": 0.52, "y": 0.79, "preferFlipLeft": false },
+    { "id": "sit-peach", "name": "Gốc cây đào", "kind": "sit", "x": 0.64, "y": 0.74, "preferFlipLeft": true },
+    { "id": "read-pavilion", "name": "Đình nghỉ chân", "kind": "read", "x": 0.36, "y": 0.77, "preferFlipLeft": false },
+    { "id": "meditate-stone", "name": "Bãi đá tụ linh", "kind": "meditate", "x": 0.50, "y": 0.75, "preferFlipLeft": false },
+    { "id": "sleep-cloud", "name": "Đám mây tĩnh giấc", "kind": "sleep", "x": 0.42, "y": 0.62, "preferFlipLeft": true },
+    { "id": "view-cliff", "name": "Mỏm đá ngắm thác", "kind": "view", "x": 0.31, "y": 0.80, "preferFlipLeft": true },
+    { "id": "sword-east-isle", "name": "Đảo ngự kiếm", "kind": "swordMount", "x": 0.86, "y": 0.71, "preferFlipLeft": true },
+    { "id": "spell-terrace", "name": "Đài thi triển pháp thuật", "kind": "spellCast", "x": 0.56, "y": 0.77, "preferFlipLeft": false }
+  ],
+  "weather": {
+    "defaultWeather": "Petals",
+    "supportedWeathers": ["Clear", "Breeze", "Mist", "Petals", "Rain", "Thunder"],
+    "particleDensity": 1.0
+  },
+  "dayNight": {
+    "followSystemClock": true,
+    "fixedHour": 10.0,
+    "morningTint": "#ffdce9",
+    "dayTint": "#d7f4ef",
+    "duskTint": "#f7cba8",
+    "nightTint": "#352862"
+  }
+}
