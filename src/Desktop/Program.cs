@@ -73,6 +73,8 @@ public partial class Pet:Window
     readonly EnvironmentVfxEngine envVfx;
     readonly WeatherEngine weatherEngine;
     readonly DayNightEngine dayNightEngine;
+    readonly PerformanceManager perfManager=new();
+    readonly SceneAssetManager sceneAssets=new();
     WallpaperWindow? wallpaperWin;
     SceneEditorWindow? sceneEditorWin;
     SceneDefinition? activeScene;
@@ -137,6 +139,8 @@ public partial class Pet:Window
         dayNightEngine=new DayNightEngine(sceneEventBus);
         db=storage;p=db.Load();
         p.WindowInteraction??=new();
+        perfManager.Profile=p.Wallpaper.Performance;
+        perfManager.PreferredFpsCap=p.Wallpaper.FpsCap;
 #if NET10_0_OR_GREATER
         p.Effects??=new();
         IsVisibleChanged+=(_,_)=>{if(!IsVisible)StopEffects();};
@@ -534,7 +538,7 @@ public partial class Pet:Window
         SyncThemeMode();
         if(wallpaperWin==null){
             sceneManager.Reload();
-            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,sceneManager,weatherEngine,dayNightEngine,OpenSceneEditor,Stage.At(p.Total).Index,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
+            wallpaperWin=new WallpaperWindow(wallpaperEngine,syncBridge,sceneManager,weatherEngine,dayNightEngine,perfManager,OpenSceneEditor,Stage.At(p.Total).Index,p.Wallpaper,Save,SyncWallpaperLifecycleAsync){Topmost=Topmost};
             wallpaperWin.Closed+=(_,_)=>wallpaperWin=null;
         }
         wallpaperWin.UpdateLabels();
@@ -576,10 +580,14 @@ public partial class Pet:Window
         }
         RefreshActiveScene();
         if(!string.IsNullOrWhiteSpace(target)){
-            if(Directory.Exists(target) && File.Exists(Path.Combine(target,"index.html")))
+            if(Directory.Exists(target) && File.Exists(Path.Combine(target,"index.html"))){
                 syncBridge.WriteSceneConfigJs(target);
+                sceneAssets.MarkActive(p.Wallpaper.ActiveSceneId);
+            }
             await wallpaperEngine.ApplyAsync(target,p.Wallpaper.TargetMonitorIndex,p.Wallpaper.Layout);
             await wallpaperEngine.SetVolumeAsync(p.Wallpaper.Volume);
+        }else{
+            sceneAssets.ReleaseAll();
         }
     }
     bool IsSceneNavigationActive=>p.Wallpaper.Enabled&&activeScene!=null&&!freeDesktopMode&&!Testing;
@@ -1108,6 +1116,8 @@ public partial class Pet:Window
         if(perch!=0)delay=Math.Min(delay,80);
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
         delay=Math.Min(delay,check-renderTime);
+        double minFrameMs=perfManager.ResolveMinFrameDelayMs(duration>0&&!paused,activeSpell!=null,rest);
+        delay=Math.Max(delay,minFrameMs);
         timer.Interval=TimeSpan.FromMilliseconds(Math.Max(1,delay-(Environment.TickCount64-renderTime)));
     }
     void CheckReactions(){

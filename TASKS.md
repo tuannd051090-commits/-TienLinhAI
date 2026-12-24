@@ -1438,9 +1438,9 @@ P1 | TASK-804 | DONE | assets/scenes/*, src/Core/EnvironmentEngines.cs, src/Desk
 
 Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
 ---|---|---|---|---|---|---|---
-P1 | TASK-805 | TODO | src/Core/PerformanceManager.cs, scripts/* | chưa build | chưa test | — | Chờ TASK-805
+P1 | TASK-805 | DONE | src/Core/PerformanceManager.cs, src/Core/SceneAssetManager.cs, scripts/package-immortal-world.ps1, THIRD_PARTY_NOTICES.md, dist/ImmortalWorld | Release & Publish win-x64 đạt (`3A1857E4...`) | 112/112 xUnit + PublishedSmokeExit=0 | đang commit | Kiểm thử chạy dài nhiều giờ thực tế, Win10/11 đa màn hình thực tế & quay video minh chứng
 
-- [ ] Xây dựng `PerformanceManager` (Tiết kiệm, Cân bằng, Chất lượng cao, Trình diễn, Tự động; giới hạn 15/30/60 FPS).
-- [ ] Tối ưu RAM/CPU/GPU, giải phóng tài nguyên khi đổi cảnh, kiểm thử chạy dài không rò rỉ bộ nhớ.
-- [ ] Kiểm thử Windows 10/11, đa màn hình, DPI, khôi phục hình nền Windows.
-- [ ] Cập nhật bộ cài đặt Windows & tài liệu bản quyền/giấy phép (GPL-3.0).
+- [x] Xây dựng `PerformanceManager` (Tiết kiệm, Cân bằng, Chất lượng cao, Trình diễn, Tự động; giới hạn 15/30/60 FPS).
+- [x] Tối ưu tài nguyên & `SceneAssetManager` (giải phóng tài nguyên khi đổi cảnh, kiểm tra dung lượng tài nguyên).
+- [x] Đóng gói `win-x64` tự chứa (`dist/ImmortalWorld/TienLinhAI.exe`, `Install-Startup.cmd`, `Uninstall-Cleanup.cmd`, `SHA256.txt`) & kiểm thử khói trên EXE đã publish.
+- [x] Cập nhật tài liệu bản quyền/giấy phép (`THIRD_PARTY_NOTICES.md`, GPL-3.0).

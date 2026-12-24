@@ -14,6 +14,7 @@ internal sealed class WallpaperWindow : Window
     readonly SceneManager sceneManager;
     readonly WeatherEngine weatherEngine;
     readonly DayNightEngine dayNightEngine;
+    readonly PerformanceManager perfManager;
     readonly Action openSceneEditor;
     readonly int currentRealmIndex;
     readonly WallpaperSettings settings;
@@ -31,6 +32,8 @@ internal sealed class WallpaperWindow : Window
     readonly ComboBox monitorBox;
     readonly ComboBox weatherBox;
     readonly ComboBox dayNightBox;
+    readonly ComboBox perfBox;
+    readonly ComboBox fpsBox;
     readonly Slider volumeSlider;
     readonly TextBlock statusText;
     readonly TextBlock sourceText;
@@ -42,6 +45,7 @@ internal sealed class WallpaperWindow : Window
         SceneManager sceneManager,
         WeatherEngine weatherEngine,
         DayNightEngine dayNightEngine,
+        PerformanceManager perfManager,
         Action openSceneEditor,
         int currentRealmIndex,
         WallpaperSettings settings,
@@ -53,6 +57,7 @@ internal sealed class WallpaperWindow : Window
         this.sceneManager = sceneManager;
         this.weatherEngine = weatherEngine;
         this.dayNightEngine = dayNightEngine;
+        this.perfManager = perfManager;
         this.openSceneEditor = openSceneEditor;
         this.currentRealmIndex = currentRealmIndex;
         this.settings = settings;
@@ -168,6 +173,8 @@ internal sealed class WallpaperWindow : Window
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
         layoutBox = new ComboBox { ItemsSource = new[] { "Theo từng màn hình", "Trải rộng (Span)", "Nhân bản (Duplicate)" }, SelectedIndex = (int)settings.Layout, Margin = new Thickness(0, 0, 0, 6) };
         var displays = engine.GetDisplays();
@@ -176,17 +183,36 @@ internal sealed class WallpaperWindow : Window
         monitorBox = new ComboBox { ItemsSource = monItems, SelectedIndex = settings.TargetMonitorIndex > 0 && settings.TargetMonitorIndex <= displays.Count ? settings.TargetMonitorIndex : 0, Margin = new Thickness(0, 0, 0, 6) };
         weatherBox = new ComboBox { ItemsSource = new[] { "Quang đãng", "Gió nhẹ", "Sương mù", "Hoa rơi", "Mưa phùn", "Lôi kiếp" }, SelectedIndex = (int)weatherEngine.Current, Margin = new Thickness(0, 0, 0, 6) };
         dayNightBox = new ComboBox { ItemsSource = new[] { "Theo giờ hệ thống", "Buổi sáng", "Buổi trưa", "Hoàng hôn", "Ban đêm" }, SelectedIndex = Math.Clamp((int)dayNightEngine.Mode, 0, 4), Margin = new Thickness(0, 0, 0, 6) };
+        perfBox = new ComboBox { ItemsSource = new[] { "Tiết kiệm", "Cân bằng", "Chất lượng cao", "Trình diễn", "Tự động" }, SelectedIndex = Math.Clamp((int)settings.Performance, 0, 4), Margin = new Thickness(0, 0, 0, 6) };
+        fpsBox = new ComboBox { ItemsSource = new[] { 15, 30, 60 }, SelectedItem = settings.FpsCap is 15 or 30 or 60 ? settings.FpsCap : 30, Margin = new Thickness(0, 0, 0, 6) };
         volumeSlider = new Slider { Minimum = 0, Maximum = 100, Value = settings.Volume, VerticalAlignment = VerticalAlignment.Center };
 
         AddRow(grid, 0, "Bố cục đa màn:", layoutBox);
         AddRow(grid, 1, "Màn hình:", monitorBox);
         AddRow(grid, 2, "Thời tiết:", weatherBox);
         AddRow(grid, 3, "Ngày / Đêm:", dayNightBox);
-        AddRow(grid, 4, "Âm lượng:", volumeSlider);
+        AddRow(grid, 4, "Hiệu năng:", perfBox);
+        AddRow(grid, 5, "Giới hạn FPS:", fpsBox);
+        AddRow(grid, 6, "Âm lượng:", volumeSlider);
         body.Children.Add(grid);
 
         weatherBox.SelectionChanged += (_, _) => weatherEngine.SetWeather((WeatherKind)Math.Clamp(weatherBox.SelectedIndex, 0, 5), 1.0, Environment.TickCount64);
         dayNightBox.SelectionChanged += (_, _) => dayNightEngine.SetMode((DayNightMode)Math.Clamp(dayNightBox.SelectedIndex, 0, 4), 10.0, Environment.TickCount64);
+        perfBox.SelectionChanged += (_, _) =>
+        {
+            settings.Performance = (PerformanceProfile)Math.Clamp(perfBox.SelectedIndex, 0, 4);
+            perfManager.Profile = settings.Performance;
+            saveSettings();
+        };
+        fpsBox.SelectionChanged += (_, _) =>
+        {
+            if (fpsBox.SelectedItem is int f)
+            {
+                settings.FpsCap = f;
+                perfManager.PreferredFpsCap = f;
+                saveSettings();
+            }
+        };
 
         sourceText = new TextBlock
         {

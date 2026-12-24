@@ -51,6 +51,8 @@ public sealed class WallpaperSettings
     public string ActiveSceneId { get; set; } = "thanh-van-tien-dao";
     public string ActiveSourcePath { get; set; } = "";
     public List<string> CustomWallpapers { get; set; } = [];
+    public PerformanceProfile Performance { get; set; } = PerformanceProfile.Auto;
+    public int FpsCap { get; set; } = 30;
 }
 
 public sealed class WallpaperSnapshot
