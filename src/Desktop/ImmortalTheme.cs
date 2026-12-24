@@ -740,12 +740,13 @@ internal static class ImmortalUi
             Cursor = Cursors.Hand
         };
         AutomationProperties.SetName(btn, text);
+        string rStr = radius.ToString(System.Globalization.CultureInfo.InvariantCulture);
         btn.Template = (ControlTemplate)XamlReader.Parse($$"""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                              TargetType="Button">
                 <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{{radius}}" Padding="{TemplateBinding Padding}">
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{{rStr}}" Padding="{TemplateBinding Padding}">
                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <ControlTemplate.Triggers>
