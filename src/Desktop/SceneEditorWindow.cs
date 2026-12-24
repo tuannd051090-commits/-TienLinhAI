@@ -14,26 +14,27 @@ namespace TienLinh;
 
 internal sealed class SceneEditorWindow : Window
 {
-    enum ToolMode { WalkPolygon, FlightRoute, SpotMeditate, SpotSleep, SpotSit, SpotRead }
+    enum ZoneTool { WalkRun, Fly, Meditate, Sit }
 
     readonly SceneManager sceneManager;
     readonly Action<string> onSceneSaved;
-    readonly TextBox nameBox = new() { Width = 190, Text = "Tiên cảnh của tôi" };
-    readonly ComboBox weatherBox = new() { Width = 110, ItemsSource = new[] { "Clear", "Petals", "Mist", "Breeze", "Rain" }, SelectedIndex = 1 };
-    readonly Grid stageHost = new() { Width = 520, Height = 292, ClipToBounds = true, Background = new SolidColorBrush(Color.FromRgb(26, 20, 48)) };
+    readonly TextBox nameBox = new() { Width = 200, Text = "Tiên cảnh của tôi" };
+    readonly Grid stageHost = new() { Width = 540, Height = 304, ClipToBounds = true, Background = new SolidColorBrush(Color.FromRgb(26, 20, 48)) };
     readonly Image bgImage = new() { Stretch = Stretch.UniformToFill, IsHitTestVisible = false };
     readonly MediaElement bgVideo = new() { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.UniformToFill, Volume = 0, IsHitTestVisible = false };
-    readonly Canvas editorCanvas = new() { Width = 520, Height = 292, Background = Brushes.Transparent };
+    readonly Canvas editorCanvas = new() { Width = 540, Height = 304, Background = Brushes.Transparent };
     readonly CharacterRenderer previewPet = new() { Width = 64, Height = 75, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     readonly TextBlock statusText = new() { Foreground = ImmortalUi.MutedText, FontSize = 11.5, Margin = new Thickness(0, 4, 0, 6) };
+    readonly Dictionary<ZoneTool, Button> toolButtons = new();
 
     readonly List<NormalizedPoint> walkPoly = [];
-    readonly List<NormalizedPoint> flightPts = [];
-    readonly List<SceneSpot> spots = [];
+    readonly List<NormalizedPoint> flyPts = [];
+    NormalizedPoint? meditatePt;
+    NormalizedPoint? sitPt;
+
     string? backgroundMediaPath;
-    bool isVideoBg;
     bool previewing;
-    ToolMode mode = ToolMode.WalkPolygon;
+    ZoneTool mode = ZoneTool.WalkRun;
 
     static readonly JsonSerializerOptions SaveJsonOptions = new()
     {
@@ -46,40 +47,37 @@ internal sealed class SceneEditorWindow : Window
         this.sceneManager = sceneManager;
         this.onSceneSaved = onSceneSaved;
 
-        Title = "Scene Editor • Thiết kế Tiên Cảnh";
-        Width = 580;
+        Title = "Scene Editor • Phân chia khu vực";
+        Width = 600;
         SizeToContent = SizeToContent.Height;
-        ImmortalUi.CreateCard(this, "Scene Editor", out var body, "1. Chọn Ảnh/Video nền → 2. Vẽ vùng đi bộ/bay → 3. Xem trước & Lưu", panelKey: "scene-editor");
+        ImmortalUi.CreateCard(this, "Scene Editor", out var body, "Chọn nền → Phân chia khu vực Đi bộ/Chạy nhảy, Bay, Tọa, Ngồi", panelKey: "scene-editor");
 
         var topRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         topRow.Children.Add(new TextBlock { Text = "Tên cảnh:", Foreground = ImmortalUi.MutedText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
         topRow.Children.Add(nameBox);
-        topRow.Children.Add(new TextBlock { Text = "Thời tiết:", Foreground = ImmortalUi.MutedText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 6, 0) });
-        topRow.Children.Add(weatherBox);
-        var bgBtn = ImmortalUi.PillButton("Chọn Ảnh / Video nền...", false, (_, _) => PickBackground(), 11.5);
+        var bgBtn = ImmortalUi.PillButton("Chọn Ảnh / Video nền...", false, (_, _) => PickBackground(), 12);
         bgBtn.Margin = new Thickness(10, 0, 0, 0);
         topRow.Children.Add(bgBtn);
         body.Children.Add(topRow);
 
         var toolRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
-        void AddTool(string label, ToolMode m)
+        void AddTool(string label, ZoneTool t)
         {
-            var btn = ImmortalUi.PillButton(label, m == mode, (_, _) =>
-            {
-                mode = m;
-                statusText.Text = $"Đang chọn công cụ: {label}. Nhấp lên khung ảnh bên dưới để đặt điểm.";
-            }, 11);
-            btn.Margin = new Thickness(0, 0, 5, 4);
+            var btn = ImmortalUi.PillButton(label, t == mode, (_, _) => SelectTool(t), 12);
+            btn.Margin = new Thickness(0, 0, 6, 4);
+            toolButtons[t] = btn;
             toolRow.Children.Add(btn);
         }
-        AddTool("Vùng đi bộ (Xanh lá)", ToolMode.WalkPolygon);
-        AddTool("Đường bay (Xanh dương)", ToolMode.FlightRoute);
-        AddTool("Đả tọa", ToolMode.SpotMeditate);
-        AddTool("Ngủ", ToolMode.SpotSleep);
-        AddTool("Ngồi", ToolMode.SpotSit);
-        AddTool("Đọc sách", ToolMode.SpotRead);
-        var clearBtn = ImmortalUi.PillButton("Xóa nét", false, (_, _) => { walkPoly.Clear(); flightPts.Clear(); spots.Clear(); Redraw(); }, 11);
+        AddTool("1. Đi bộ / Chạy nhảy", ZoneTool.WalkRun);
+        AddTool("2. Bay", ZoneTool.Fly);
+        AddTool("3. Tọa", ZoneTool.Meditate);
+        AddTool("4. Ngồi", ZoneTool.Sit);
+
+        var undoBtn = ImmortalUi.PillButton("Hoàn tác", false, (_, _) => UndoLast(), 12);
+        undoBtn.Margin = new Thickness(4, 0, 6, 4);
+        var clearBtn = ImmortalUi.PillButton("Xóa hết", false, (_, _) => ClearAll(), 12);
         clearBtn.Margin = new Thickness(0, 0, 0, 4);
+        toolRow.Children.Add(undoBtn);
         toolRow.Children.Add(clearBtn);
         body.Children.Add(toolRow);
 
@@ -104,18 +102,54 @@ internal sealed class SceneEditorWindow : Window
         body.Children.Add(statusText);
 
         var footer = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
-        var previewBtn = ImmortalUi.PillButton("▶ Xem trước Thanh Y di chuyển", false, async (_, _) => await PreviewWalkAsync(), 12);
-        var importBtn = ImmortalUi.PillButton("Nhập scene.json", false, (_, _) => ImportScene(), 12);
+        var previewBtn = ImmortalUi.PillButton("▶ Xem trước Thanh Y", false, async (_, _) => await PreviewAsync(), 12);
         var saveBtn = ImmortalUi.PillButton("Lưu & Áp dụng ngay", true, (_, _) => SaveScene(), 12);
-        foreach (var b in new[] { previewBtn, importBtn, saveBtn })
-        {
-            b.Margin = new Thickness(6, 0, 0, 0);
-            footer.Children.Add(b);
-        }
+        previewBtn.Margin = new Thickness(0, 0, 8, 0);
+        footer.Children.Add(previewBtn);
+        footer.Children.Add(saveBtn);
         body.Children.Add(footer);
 
         Closed += (_, _) => { previewing = false; try { bgVideo.Stop(); bgVideo.Close(); } catch { } };
+        SelectTool(ZoneTool.WalkRun);
         Redraw();
+    }
+
+    void SelectTool(ZoneTool t)
+    {
+        mode = t;
+        foreach (var kv in toolButtons)
+            kv.Value.BorderBrush = kv.Key == t ? ImmortalUi.GoldBrush : ImmortalUi.ItemBorder;
+
+        statusText.Text = t switch
+        {
+            ZoneTool.WalkRun => "Nhấp liên tiếp lên nền để khoanh vùng Đi bộ / Chạy nhảy (tối thiểu 3 điểm).",
+            ZoneTool.Fly => "Nhấp liên tiếp lên bầu trời/núi để vẽ đường Bay ngự kiếm (tối thiểu 2 điểm).",
+            ZoneTool.Meditate => "Nhấp 1 điểm trên nền để đặt vị trí Đả tọa.",
+            ZoneTool.Sit => "Nhấp 1 điểm trên nền để đặt vị trí Ngồi nghỉ.",
+            _ => ""
+        };
+    }
+
+    void UndoLast()
+    {
+        switch (mode)
+        {
+            case ZoneTool.WalkRun when walkPoly.Count > 0: walkPoly.RemoveAt(walkPoly.Count - 1); break;
+            case ZoneTool.Fly when flyPts.Count > 0: flyPts.RemoveAt(flyPts.Count - 1); break;
+            case ZoneTool.Meditate: meditatePt = null; break;
+            case ZoneTool.Sit: sitPt = null; break;
+        }
+        Redraw();
+    }
+
+    void ClearAll()
+    {
+        walkPoly.Clear();
+        flyPts.Clear();
+        meditatePt = null;
+        sitPt = null;
+        Redraw();
+        statusText.Text = "Đã xóa toàn bộ vùng đã vẽ.";
     }
 
     void PickBackground()
@@ -124,9 +158,9 @@ internal sealed class SceneEditorWindow : Window
         if (dlg.ShowDialog(this) != true) return;
         backgroundMediaPath = dlg.FileName;
         var kind = WallpaperMediaDetector.Detect(backgroundMediaPath);
-        isVideoBg = kind is WallpaperMediaKind.Mp4 or WallpaperMediaKind.WebM;
+        bool isVideo = kind is WallpaperMediaKind.Mp4 or WallpaperMediaKind.WebM;
 
-        if (isVideoBg)
+        if (isVideo)
         {
             bgImage.Source = null;
             bgVideo.Source = new Uri(backgroundMediaPath);
@@ -150,25 +184,21 @@ internal sealed class SceneEditorWindow : Window
 
         switch (mode)
         {
-            case ToolMode.WalkPolygon:
+            case ZoneTool.WalkRun:
                 walkPoly.Add(new NormalizedPoint(nx, ny));
-                statusText.Text = $"Đã thêm đỉnh vùng đi bộ ({walkPoly.Count} điểm).";
+                statusText.Text = $"Vùng Đi bộ / Chạy nhảy: {walkPoly.Count} điểm.";
                 break;
-            case ToolMode.FlightRoute:
-                flightPts.Add(new NormalizedPoint(nx, ny));
-                statusText.Text = $"Đã thêm điểm đường bay ({flightPts.Count} điểm).";
+            case ZoneTool.Fly:
+                flyPts.Add(new NormalizedPoint(nx, ny));
+                statusText.Text = $"Đường Bay: {flyPts.Count} điểm.";
                 break;
-            default:
-                var kind = mode switch
-                {
-                    ToolMode.SpotMeditate => SceneSpotKind.Meditate,
-                    ToolMode.SpotSleep => SceneSpotKind.Sleep,
-                    ToolMode.SpotSit => SceneSpotKind.Sit,
-                    _ => SceneSpotKind.Read
-                };
-                spots.RemoveAll(s => s.Kind == kind);
-                spots.Add(new SceneSpot { Id = $"custom-{kind.ToString().ToLowerInvariant()}", Name = kind.ToString(), Kind = kind, X = nx, Y = ny });
-                statusText.Text = $"Đã đặt điểm {kind} tại ({nx:0.00}, {ny:0.00}).";
+            case ZoneTool.Meditate:
+                meditatePt = new NormalizedPoint(nx, ny);
+                statusText.Text = $"Đã đặt điểm Tọa tại ({nx:0.00}, {ny:0.00}).";
+                break;
+            case ZoneTool.Sit:
+                sitPt = new NormalizedPoint(nx, ny);
+                statusText.Text = $"Đã đặt điểm Ngồi tại ({nx:0.00}, {ny:0.00}).";
                 break;
         }
         Redraw();
@@ -177,50 +207,73 @@ internal sealed class SceneEditorWindow : Window
     void Redraw()
     {
         editorCanvas.Children.Clear();
+
         if (walkPoly.Count >= 2)
         {
             var poly = new Polygon
             {
                 Stroke = Brushes.LightGreen,
                 StrokeThickness = 2,
-                Fill = new SolidColorBrush(Color.FromArgb(48, 120, 255, 160)),
+                Fill = new SolidColorBrush(Color.FromArgb(55, 110, 255, 150)),
                 Points = new PointCollection(walkPoly.Select(p => new Point(p.X * editorCanvas.Width, p.Y * editorCanvas.Height)))
             };
             editorCanvas.Children.Add(poly);
         }
+        foreach (var p in walkPoly) DrawPin(p, Brushes.LightGreen, null);
 
-        if (flightPts.Count >= 2)
+        if (flyPts.Count >= 2)
         {
             var line = new Polyline
             {
                 Stroke = Brushes.DeepSkyBlue,
-                StrokeThickness = 2,
+                StrokeThickness = 2.2,
                 StrokeDashArray = [5, 3],
-                Points = new PointCollection(flightPts.Select(p => new Point(p.X * editorCanvas.Width, p.Y * editorCanvas.Height)))
+                Points = new PointCollection(flyPts.Select(p => new Point(p.X * editorCanvas.Width, p.Y * editorCanvas.Height)))
             };
             editorCanvas.Children.Add(line);
         }
+        foreach (var p in flyPts) DrawPin(p, Brushes.DeepSkyBlue, null);
 
-        foreach (var s in spots)
+        if (meditatePt != null) DrawPin(meditatePt, ImmortalUi.GoldBrush, "Tọa");
+        if (sitPt != null) DrawPin(sitPt, Brushes.Violet, "Ngồi");
+    }
+
+    void DrawPin(NormalizedPoint p, Brush color, string? label)
+    {
+        double px = p.X * editorCanvas.Width;
+        double py = p.Y * editorCanvas.Height;
+        var dot = new Ellipse { Width = 11, Height = 11, Fill = color, Stroke = Brushes.White, StrokeThickness = 1.4 };
+        Canvas.SetLeft(dot, px - 5.5);
+        Canvas.SetTop(dot, py - 5.5);
+        editorCanvas.Children.Add(dot);
+
+        if (!string.IsNullOrEmpty(label))
         {
-            var dot = new Ellipse { Width = 12, Height = 12, Fill = ImmortalUi.GoldBrush, Stroke = Brushes.White, StrokeThickness = 1.4, ToolTip = s.Kind.ToString() };
-            Canvas.SetLeft(dot, s.X * editorCanvas.Width - 6);
-            Canvas.SetTop(dot, s.Y * editorCanvas.Height - 6);
-            editorCanvas.Children.Add(dot);
+            var tag = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(190, 24, 16, 44)),
+                CornerRadius = new CornerRadius(5),
+                Padding = new Thickness(5, 1, 5, 1),
+                Child = new TextBlock { Text = label, Foreground = Brushes.White, FontSize = 10.5, FontWeight = FontWeights.SemiBold }
+            };
+            Canvas.SetLeft(tag, px + 8);
+            Canvas.SetTop(tag, py - 9);
+            editorCanvas.Children.Add(tag);
         }
     }
 
-    async Task PreviewWalkAsync()
+    async Task PreviewAsync()
     {
         if (previewing) { previewing = false; previewPet.Visibility = Visibility.Collapsed; return; }
         var route = new List<(NormalizedPoint Pt, Pose Pose)>();
         foreach (var p in walkPoly) route.Add((p, Pose.Walk));
-        foreach (var p in flightPts) route.Add((p, Pose.Fly));
-        foreach (var s in spots) route.Add((new(s.X, s.Y), s.Kind == SceneSpotKind.Meditate ? Pose.Meditation : s.Kind == SceneSpotKind.Sleep ? Pose.Sleep : Pose.Sit));
+        foreach (var p in flyPts) route.Add((p, Pose.Fly));
+        if (meditatePt != null) route.Add((meditatePt, Pose.Meditation));
+        if (sitPt != null) route.Add((sitPt, Pose.Sit));
 
         if (route.Count < 2)
         {
-            statusText.Text = "Hãy vẽ ít nhất 2 điểm (vùng đi bộ hoặc đường bay) để xem trước Thanh Y.";
+            statusText.Text = "Hãy đặt ít nhất 2 điểm (Đi bộ, Bay, Tọa hoặc Ngồi) để xem trước.";
             return;
         }
 
@@ -228,7 +281,7 @@ internal sealed class SceneEditorWindow : Window
         previewPet.Visibility = Visibility.Visible;
         previewPet.HorizontalAlignment = HorizontalAlignment.Left;
         previewPet.VerticalAlignment = VerticalAlignment.Top;
-        statusText.Text = "Đang xem trước Tiểu Thanh Y di chuyển theo đường đã vẽ...";
+        statusText.Text = "Đang xem trước Tiểu Thanh Y hoạt động theo các khu vực đã chọn...";
 
         for (int i = 0; i < route.Count && previewing; i++)
         {
@@ -251,62 +304,38 @@ internal sealed class SceneEditorWindow : Window
         statusText.Text = "Hoàn tất xem trước.";
     }
 
-    void ImportScene()
-    {
-        var dlg = new OpenFileDialog { Filter = "Scene JSON|scene.json;*.json" };
-        if (dlg.ShowDialog(this) != true) return;
-        try
-        {
-            var def = JsonSerializer.Deserialize<SceneDefinition>(File.ReadAllText(dlg.FileName), new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-                Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, true) }
-            });
-            List<string> errs = [];
-            if (def == null || !SceneManager.Validate(def, out errs))
-            {
-                statusText.Text = "Tệp scene.json không hợp lệ: " + string.Join(", ", errs);
-                return;
-            }
-            nameBox.Text = def.Name;
-            walkPoly.Clear();
-            if (def.WalkablePolygons.Count > 0) walkPoly.AddRange(def.WalkablePolygons[0].Points);
-            flightPts.Clear();
-            if (def.FlightRoutes.Count > 0) flightPts.AddRange(def.FlightRoutes[0].Points);
-            spots.Clear();
-            spots.AddRange(def.Spots);
-            Redraw();
-            statusText.Text = $"Đã nạp tiên cảnh \"{def.Name}\".";
-        }
-        catch { statusText.Text = "Không thể đọc tệp scene.json."; }
-    }
-
     void SaveScene()
     {
-        string rawName = string.IsNullOrWhiteSpace(nameBox.Text) ? "Tiên cảnh tùy chỉnh" : nameBox.Text.Trim();
+        string rawName = string.IsNullOrWhiteSpace(nameBox.Text) ? "Tiên cảnh của tôi" : nameBox.Text.Trim();
         string safeId = new string(rawName.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
         if (string.IsNullOrWhiteSpace(safeId)) safeId = "custom-scene";
 
         var finalPoly = walkPoly.Count >= 3
             ? walkPoly.ToList()
             : [new(0.28, 0.72), new(0.76, 0.72), new(0.76, 0.87), new(0.28, 0.87)];
-        var finalSpots = spots.Count > 0
-            ? spots.ToList()
-            : [new SceneSpot { Id = "custom-meditate", Name = "Điểm tu luyện", Kind = SceneSpotKind.Meditate, X = 0.52, Y = 0.78 }];
+
+        var finalSpots = new List<SceneSpot>();
+        if (meditatePt != null)
+            finalSpots.Add(new SceneSpot { Id = "custom-meditate", Name = "Điểm Tọa", Kind = SceneSpotKind.Meditate, X = meditatePt.X, Y = meditatePt.Y });
+        if (sitPt != null)
+            finalSpots.Add(new SceneSpot { Id = "custom-sit", Name = "Điểm Ngồi", Kind = SceneSpotKind.Sit, X = sitPt.X, Y = sitPt.Y });
+        if (flyPts.Count > 0)
+            finalSpots.Add(new SceneSpot { Id = "custom-fly", Name = "Điểm Bay", Kind = SceneSpotKind.SwordMount, X = flyPts[^1].X, Y = flyPts[^1].Y });
+        if (finalSpots.Count == 0)
+            finalSpots.Add(new SceneSpot { Id = "custom-meditate", Name = "Điểm Tọa", Kind = SceneSpotKind.Meditate, X = 0.52, Y = 0.78 });
 
         var def = new SceneDefinition
         {
             Id = safeId,
             Name = rawName,
-            Description = "Tiên cảnh do người dùng thiết kế bằng Scene Editor.",
+            Description = "Tiên cảnh phân chia khu vực từ Scene Editor.",
             DesignWidth = 1920,
             DesignHeight = 1080,
             UnlockRealmIndex = 0,
             Layers = [new SceneLayerConfig { Id = "bg", Kind = SceneLayerKind.Background, ZIndex = 0 }],
-            WalkablePolygons = [new ScenePolygon { Id = "main", Points = finalPoly }],
-            FlightRoutes = flightPts.Count >= 2 ? [new ScenePath { Id = "flight", IsFlightRoute = true, Points = flightPts.ToList() }] : [],
-            Spots = finalSpots,
-            Weather = new SceneWeatherConfig { DefaultWeather = weatherBox.SelectedItem?.ToString() ?? "Petals" }
+            WalkablePolygons = [new ScenePolygon { Id = "walk-run", Points = finalPoly }],
+            FlightRoutes = flyPts.Count >= 2 ? [new ScenePath { Id = "fly-route", IsFlightRoute = true, Points = flyPts.ToList() }] : [],
+            Spots = finalSpots
         };
 
         if (!SceneManager.Validate(def, out var errors))
