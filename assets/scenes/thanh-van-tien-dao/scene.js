@@ -23,12 +23,12 @@
   };
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = 1;
     width = Math.max(640, window.innerWidth);
     height = Math.max(360, window.innerHeight);
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = width;
+    canvas.height = height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   window.addEventListener("resize", resize);
   resize();
@@ -467,12 +467,11 @@
     }
   }
 
-  let lastTs = performance.now();
+  let lastTs = 0;
   function frame(ts) {
-    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-    lastTs = ts;
-
-    if (!document.hidden && !syncState.paused) {
+    if (!document.hidden && !syncState.paused && ts - lastTs >= 41) {
+      const dt = Math.min(0.06, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
       const t = ts / 1000;
       const day = getDayFactor();
       drawBackground(t, day);

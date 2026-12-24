@@ -144,7 +144,9 @@ public partial class Pet:Window
         db=storage;p=db.Load();
         p.WindowInteraction??=new();
         perfManager.Profile=p.Wallpaper.Performance;
-        perfManager.PreferredFpsCap=p.Wallpaper.FpsCap;
+        // On software-rendered adapters (RenderCapability.Tier < 2), cap FPS to prevent CPU saturation
+        bool softwareGpu=(RenderCapability.Tier>>16)<2;
+        perfManager.PreferredFpsCap=softwareGpu?Math.Min(p.Wallpaper.FpsCap,24):p.Wallpaper.FpsCap;
 #if NET10_0_OR_GREATER
         p.Effects??=new();
         IsVisibleChanged+=(_,_)=>{if(!IsVisible)StopEffects();};
@@ -616,7 +618,8 @@ public partial class Pet:Window
     void UpdateWallpaperPlaybackAndSync(long now,bool isFullscreen){
         if(Testing||!p.Wallpaper.Enabled||!wallpaperEngine.IsRunning)return;
         bool shouldPause=(p.Wallpaper.PauseOnFullscreen && isFullscreen)
-            ||(p.Wallpaper.PauseWhenDesktopHidden && (locked||dark||asleep));
+            ||(p.Wallpaper.PauseWhenDesktopHidden && (locked||dark||asleep))
+            ||(wallpaperWin?.IsVisible==true||sceneEditorWin?.IsVisible==true);
         if(shouldPause && !wallpaperAutoPaused){
             wallpaperAutoPaused=true;
             _=wallpaperEngine.PauseAsync();

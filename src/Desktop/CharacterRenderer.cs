@@ -197,7 +197,8 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     void ApplyAmbientVisuals(Pose pose,bool silent){
         if(effectPose==pose&&effectQuiet==silent)return;
         effectPose=pose;effectQuiet=silent;
-        if(silent){
+        // Skip expensive software Gaussian DropShadowEffect when no hardware GPU acceleration is available (Tier < 2)
+        if(silent||(RenderCapability.Tier>>16)<2){
             image.Effect=null;
             return;
         }
