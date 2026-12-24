@@ -330,12 +330,13 @@ public partial class Pet:Window
     }
     void SaveProd()=>db.SaveProductivity(prod);
     void SyncThemeMode()=>ImmortalUi.UseOpaqueFallback=p.Effects.ReduceMotion||!p.Effects.Enabled;
+    double BubbleHeadTopY()=>y+H*(pose==Pose.PeekWindow?0.42:0.22);
     void ShowBubble(string text,double seconds=4,bool allowInFocus=false){
         if(hidden||full||p.Quiet||(focusActive&&!allowInFocus))return;
         bubble??=new();
         bubbleText=text;
         bubbleUntil=Environment.TickCount64+(long)(seconds*1000);
-        bubble.ShowMessage(text,x+W/2,y,new Rect(work.Left,work.Top,work.Width,work.Height),Topmost);
+        bubble.ShowMessage(text,x+W/2,BubbleHeadTopY(),new Rect(work.Left,work.Top,work.Width,work.Height),Topmost);
     }
     void ClearCustomPose(){
         if(customPoseUntil==0)return;
@@ -1028,7 +1029,7 @@ public partial class Pet:Window
         if(customPoseUntil>0&&now>=customPoseUntil)ClearCustomPose();
         if(bubble?.IsVisible==true){
             if(now>=bubbleUntil||hidden||full||p.Quiet)bubble.Hide();
-            else bubble.ShowMessage(bubbleText,x+W/2,y,new Rect(work.Left,work.Top,work.Width,work.Height),Topmost);
+            else bubble.ShowMessage(bubbleText,x+W/2,BubbleHeadTopY(),new Rect(work.Left,work.Top,work.Width,work.Height),Topmost);
         }
 #endif
         if(activeSpell is SpellId runningSpell){

@@ -70,7 +70,7 @@ internal sealed class SpeechBubble : Window
         double h = ActualHeight > 0 ? ActualHeight : 44;
         var dpi = VisualTreeHelper.GetDpi(this);
         double dipX = petCenterX / dpi.DpiScaleX - w / 2;
-        double dipY = petTopY / dpi.DpiScaleY - h + 6;
+        double dipY = petTopY / dpi.DpiScaleY - h + 12;
         double minX = workArea.Left / dpi.DpiScaleX;
         double maxX = workArea.Right / dpi.DpiScaleX - w;
         double minY = workArea.Top / dpi.DpiScaleY;
