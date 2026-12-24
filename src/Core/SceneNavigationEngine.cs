@@ -94,9 +94,28 @@ public sealed class SceneNavigationEngine
 
     public NormalizedPoint? FindRandomFlightPoint(SceneDefinition scene, Random rng)
     {
-        var pts = scene.FlightRoutes.SelectMany(r => r.Points).ToList();
-        if (pts.Count == 0) return null;
-        return pts[rng.Next(pts.Count)];
+        var routes = scene.FlightRoutes.Where(r => r.Points.Count >= 2).ToList();
+        if (routes.Count == 0) return null;
+
+        var route = routes[rng.Next(routes.Count)];
+        if (route.Points.Count >= 3)
+        {
+            double minX = route.Points.Min(p => p.X), maxX = route.Points.Max(p => p.X);
+            double minY = route.Points.Min(p => p.Y), maxY = route.Points.Max(p => p.Y);
+            for (int attempt = 0; attempt < 24; attempt++)
+            {
+                double rx = minX + rng.NextDouble() * Math.Max(0.01, maxX - minX);
+                double ry = minY + rng.NextDouble() * Math.Max(0.01, maxY - minY);
+                if (PointInPolygon(rx, ry, route.Points))
+                    return new(rx, ry);
+            }
+            return new(route.Points.Average(p => p.X), route.Points.Average(p => p.Y));
+        }
+
+        var a = route.Points[0];
+        var b = route.Points[1];
+        double u = rng.NextDouble();
+        return new(a.X + (b.X - a.X) * u, a.Y + (b.Y - a.Y) * u);
     }
 
     public SceneMovePlan PlanMove(SceneDefinition scene, double fromNx, double fromNy, double toNx, double toNy, bool allowFlight = true, SceneSpot? spot = null)

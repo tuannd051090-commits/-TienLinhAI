@@ -74,7 +74,7 @@ internal sealed class SceneEditorWindow : Window
             toolRow.Children.Add(btn);
         }
         AddTool("Đi bộ (Xanh lá)", ZoneTool.WalkRun);
-        AddTool("Đường bay (Xanh dương)", ZoneTool.Fly);
+        AddTool("Vùng bay (Xanh dương)", ZoneTool.Fly);
         AddTool("Đả tọa (Vàng)", ZoneTool.Meditate);
         AddTool("Ngủ (Tím)", ZoneTool.Sleep);
         AddTool("Ngồi (Hồng)", ZoneTool.Sit);
@@ -130,9 +130,7 @@ internal sealed class SceneEditorWindow : Window
         foreach (var kv in toolButtons)
             kv.Value.BorderBrush = kv.Key == t ? ImmortalUi.GoldBrush : ImmortalUi.ItemBorder;
 
-        statusText.Text = t == ZoneTool.Fly
-            ? "Nhấp liên tiếp lên bầu trời/núi để vẽ Đường bay (tối thiểu 2 điểm)."
-            : $"Nhấp các điểm trên ảnh để khoanh vùng [{ZoneLabel(t)}] (tối thiểu 3 điểm để thành vùng kín).";
+        statusText.Text = $"Nhấp các điểm trên ảnh để khoanh vùng [{ZoneLabel(t)}] (tối thiểu 3 điểm để thành vùng kín).";
     }
 
     static string ZoneLabel(ZoneTool t) => t switch
@@ -215,20 +213,7 @@ internal sealed class SceneEditorWindow : Window
             var col = ZoneColor(kv.Key);
             var stroke = new SolidColorBrush(col);
 
-            if (kv.Key == ZoneTool.Fly)
-            {
-                if (pts.Count >= 2)
-                {
-                    editorCanvas.Children.Add(new Polyline
-                    {
-                        Stroke = stroke,
-                        StrokeThickness = 2.2,
-                        StrokeDashArray = [5, 3],
-                        Points = new PointCollection(pts.Select(p => new Point(p.X * editorCanvas.Width, p.Y * editorCanvas.Height)))
-                    });
-                }
-            }
-            else if (pts.Count >= 2)
+            if (pts.Count >= 2)
             {
                 editorCanvas.Children.Add(new Polygon
                 {
