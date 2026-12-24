@@ -64,7 +64,11 @@ public partial class Pet:Window
     readonly Store db;
     readonly Progress p;
     readonly ICharacterRenderer fairy=new CharacterRenderer();
-    readonly IWallpaperEngine wallpaperEngine=new LivelyWallpaperAdapter();
+    readonly IWallpaperEngine wallpaperEngine=CreateDefaultWallpaperEngine();
+    static IWallpaperEngine CreateDefaultWallpaperEngine(){
+        string livelyCu=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Lively Wallpaper","livelycu.exe");
+        return File.Exists(livelyCu)?new LivelyWallpaperAdapter(livelyCu):new WorkerWWallpaperEngine();
+    }
     readonly WallpaperSyncBridge syncBridge=new();
     readonly SceneManager sceneManager=new();
     readonly SceneEventBus sceneEventBus=new();

@@ -39,7 +39,7 @@ public sealed record WallpaperDisplayInfo(
 
 public sealed class WallpaperSettings
 {
-    public bool Enabled { get; set; }
+    public bool Enabled { get; set; } = true;
     public bool AutoStartWithApp { get; set; } = true;
     public bool PauseOnFullscreen { get; set; } = true;
     public bool PauseWhenDesktopHidden { get; set; } = true;
