@@ -67,6 +67,8 @@ public sealed class ProductivityData
     public string NoteText { get; set; } = "";
     public string? SelectedNoteId { get; set; }
     public bool AutoTimestampNotes { get; set; } = true;
+    public bool ShowLunarCalendar { get; set; } = true;
+    public bool CalendarMonthExpanded { get; set; } = false;
     public int SpiritPoints { get; set; }
     public int FocusSessions { get; set; }
     public List<AlarmItem> Alarms { get; set; } = [];

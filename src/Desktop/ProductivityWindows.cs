@@ -11,9 +11,17 @@ namespace TienLinh;
 
 internal sealed class CalendarWindow : Window
 {
+    readonly DockPanel dock = new() { Height = 440 };
+    readonly Grid weekRow = new() { Margin = new Thickness(0, 0, 0, 12) };
     readonly Grid weekStrip = new();
+    readonly StackPanel monthPanel = new() { Margin = new Thickness(0, 0, 0, 10) };
+    readonly TextBlock monthTitleText = new() { Foreground = ImmortalUi.GoldText, FontSize = 13.5, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    readonly Grid monthGrid = new();
     readonly StackPanel schedList = new();
-    readonly TextBlock headerDateText = new() { Foreground = ImmortalUi.GoldText, FontSize = 12.5, HorizontalAlignment = HorizontalAlignment.Right };
+    readonly TextBlock headerDateText = new() { Foreground = ImmortalUi.GoldText, FontSize = 12.5, HorizontalAlignment = HorizontalAlignment.Right, TextAlignment = TextAlignment.Right };
+    readonly Button expandBtn;
+    readonly Button lunarBtn;
+    readonly Button todayBtn;
     readonly ProductivityData data;
     readonly Action save;
     public event Action? ScheduleChanged;
@@ -24,16 +32,42 @@ internal sealed class CalendarWindow : Window
         this.data = data;
         this.save = save;
         Width = 400;
-        Height = 545;
-        MinWidth = 320;
+        Height = 565;
+        MinWidth = 340;
         ImmortalUi.CreateCard(this, "Linh Lịch", out var body, panelKey: "calendar");
 
-        var dock = new DockPanel { Height = 422 };
-        headerDateText.Margin = new Thickness(0, -2, 0, 10);
-        DockPanel.SetDock(headerDateText, Dock.Top);
-        dock.Children.Add(headerDateText);
+        var topBar = new DockPanel { Margin = new Thickness(0, -2, 0, 10) };
+        var leftControls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+        expandBtn = MakeChipButton("⤢ Tháng", "Mở rộng xem lịch cả tháng", () =>
+        {
+            data.CalendarMonthExpanded = !data.CalendarMonthExpanded;
+            save();
+            Render();
+        });
+        lunarBtn = MakeChipButton("🌙 Âm lịch", "Bật/tắt xem kết hợp Âm lịch Việt Nam", () =>
+        {
+            data.ShowLunarCalendar = !data.ShowLunarCalendar;
+            save();
+            Render();
+        });
+        lunarBtn.Margin = new Thickness(6, 0, 0, 0);
+        todayBtn = MakeChipButton("Hôm nay", "Quay về ngày hôm nay", () =>
+        {
+            selectedDate = DateTime.Today;
+            Render();
+        });
+        todayBtn.Margin = new Thickness(6, 0, 0, 0);
 
-        var weekRow = new Grid { Margin = new Thickness(0, 0, 0, 14) };
+        leftControls.Children.Add(expandBtn);
+        leftControls.Children.Add(lunarBtn);
+        leftControls.Children.Add(todayBtn);
+        DockPanel.SetDock(leftControls, Dock.Left);
+        topBar.Children.Add(leftControls);
+        topBar.Children.Add(headerDateText);
+
+        DockPanel.SetDock(topBar, Dock.Top);
+        dock.Children.Add(topBar);
+
         weekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         weekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         weekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -55,6 +89,47 @@ internal sealed class CalendarWindow : Window
         DockPanel.SetDock(weekRow, Dock.Top);
         dock.Children.Add(weekRow);
 
+        // Month calendar panel (shown when expanded)
+        var monthNav = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+        monthNav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        monthNav.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        monthNav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var prevMonth = new Button { Content = "‹", Foreground = ImmortalUi.GoldText, Background = Brushes.Transparent, BorderThickness = new Thickness(0), FontSize = 20, Padding = new Thickness(8, 0, 8, 2), Cursor = Cursors.Hand, ToolTip = "Tháng trước" };
+        prevMonth.Click += (_, _) => { selectedDate = ShiftMonth(selectedDate, -1); Render(); };
+        var nextMonth = new Button { Content = "›", Foreground = ImmortalUi.GoldText, Background = Brushes.Transparent, BorderThickness = new Thickness(0), FontSize = 20, Padding = new Thickness(8, 0, 8, 2), Cursor = Cursors.Hand, ToolTip = "Tháng sau" };
+        nextMonth.Click += (_, _) => { selectedDate = ShiftMonth(selectedDate, 1); Render(); };
+        Grid.SetColumn(monthTitleText, 1);
+        Grid.SetColumn(nextMonth, 2);
+        monthNav.Children.Add(prevMonth);
+        monthNav.Children.Add(monthTitleText);
+        monthNav.Children.Add(nextMonth);
+        monthPanel.Children.Add(monthNav);
+
+        var dowHeader = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+        string[] dowNames = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+        for (int i = 0; i < 7; i++)
+        {
+            dowHeader.ColumnDefinitions.Add(new ColumnDefinition());
+            var lbl = new TextBlock
+            {
+                Text = dowNames[i],
+                Foreground = i == 6 ? ImmortalUi.GoldText : ImmortalUi.MutedText,
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            Grid.SetColumn(lbl, i);
+            dowHeader.Children.Add(lbl);
+        }
+        monthPanel.Children.Add(dowHeader);
+
+        for (int c = 0; c < 7; c++) monthGrid.ColumnDefinitions.Add(new ColumnDefinition());
+        for (int r = 0; r < 6; r++) monthGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(42) });
+        monthPanel.Children.Add(monthGrid);
+
+        DockPanel.SetDock(monthPanel, Dock.Top);
+        dock.Children.Add(monthPanel);
+
         var footer = new StackPanel { Margin = new Thickness(0, 6, 0, 2) };
         footer.Children.Add(ImmortalUi.LotusDivider());
         var addBtn = ImmortalUi.PillButton("+ Thêm lịch", true, (_, _) => OpenScheduleDialog(null), 22);
@@ -74,6 +149,46 @@ internal sealed class CalendarWindow : Window
 
         Closing += (_, e) => { e.Cancel = true; Hide(); };
         Render();
+    }
+
+    static Button MakeChipButton(string text, string tooltip, Action onClick)
+    {
+        var b = new Button
+        {
+            Content = text,
+            Foreground = ImmortalUi.TextPrimary,
+            Background = ImmortalUi.OutlineBg,
+            BorderBrush = ImmortalUi.SubtleBorder,
+            BorderThickness = new Thickness(0.9),
+            Padding = new Thickness(8, 4, 8, 4),
+            FontSize = 11,
+            Cursor = Cursors.Hand,
+            ToolTip = tooltip
+        };
+        b.Template = (ControlTemplate)System.Windows.Markup.XamlReader.Parse("""
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             TargetType="Button">
+                <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="#FFF9DB98"/>
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+            """);
+        b.Click += (_, _) => onClick();
+        return b;
+    }
+
+    static DateTime ShiftMonth(DateTime date, int deltaMonths)
+    {
+        var first = new DateTime(date.Year, date.Month, 1).AddMonths(deltaMonths);
+        int day = Math.Min(date.Day, DateTime.DaysInMonth(first.Year, first.Month));
+        return new DateTime(first.Year, first.Month, day);
     }
 
     static string FormatViDate(DateTime d)
@@ -119,7 +234,12 @@ internal sealed class CalendarWindow : Window
             Margin = new Thickness(0, 4, 0, 6)
         };
         var remCustomRow = ImmortalUi.TimePickerRow(initRem.Hours, initRem.Minutes, out var getRemTime);
-        if (existing == null || string.IsNullOrWhiteSpace(existing.ReminderTime))
+        if (existing == null)
+        {
+            remMode.SelectedIndex = 1; // Mặc định nhắc đúng giờ như báo thức
+            remCustomRow.Visibility = Visibility.Collapsed;
+        }
+        else if (string.IsNullOrWhiteSpace(existing.ReminderTime))
         {
             remMode.SelectedIndex = 0;
             remCustomRow.Visibility = Visibility.Collapsed;
@@ -230,52 +350,195 @@ internal sealed class CalendarWindow : Window
 
     public int TodayCount => data.Schedules.Count(s => s.DateYmd == DateTime.Today.ToString("yyyy-MM-dd"));
 
+    static ControlTemplate DayCellTemplate() =>
+        (ControlTemplate)System.Windows.Markup.XamlReader.Parse("""
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             TargetType="Button">
+                <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="#FFF9DB98"/>
+                        <Setter TargetName="Bd" Property="Opacity" Value="0.92"/>
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+            """);
+
     public void Render()
     {
-        headerDateText.Text = FormatViDate(selectedDate);
-        weekStrip.Children.Clear();
-        int diff = ((int)selectedDate.DayOfWeek + 6) % 7;
-        var monday = selectedDate.AddDays(-diff);
-        string[] names = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-        for (int i = 0; i < 7; i++)
+        bool expanded = data.CalendarMonthExpanded;
+        bool showLunar = data.ShowLunarCalendar;
+
+        Width = expanded ? 500 : 400;
+        Height = expanded ? 700 : 565;
+        dock.Height = expanded ? 575 : 440;
+
+        expandBtn.Content = expanded ? "⤡ Thu gọn" : "⤢ Cả tháng";
+        expandBtn.ToolTip = expanded ? "Thu gọn về lịch tuần" : "Mở rộng xem lịch cả tháng";
+        expandBtn.Background = expanded ? ImmortalUi.PillBg : ImmortalUi.OutlineBg;
+        expandBtn.BorderBrush = expanded ? ImmortalUi.GoldBrush : ImmortalUi.SubtleBorder;
+
+        lunarBtn.Background = showLunar ? ImmortalUi.PillBg : ImmortalUi.OutlineBg;
+        lunarBtn.BorderBrush = showLunar ? ImmortalUi.GoldBrush : ImmortalUi.SubtleBorder;
+        todayBtn.Visibility = selectedDate.Date == DateTime.Today ? Visibility.Collapsed : Visibility.Visible;
+
+        weekRow.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
+        monthPanel.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+
+        if (showLunar)
         {
-            var d = monday.AddDays(i);
-            bool active = d.Date == selectedDate.Date;
-            var b = new Button
+            var selLunar = VietnameseLunarCalendar.FromSolar(selectedDate);
+            headerDateText.Text = $"{FormatViDate(selectedDate)}\nÂm: {selLunar.FullLabel} ({VietnameseLunarCalendar.GetYearCanChi(selLunar.Year)})";
+        }
+        else
+        {
+            headerDateText.Text = FormatViDate(selectedDate);
+        }
+
+        var eventDates = new HashSet<string>(data.Schedules.Select(s => s.DateYmd), StringComparer.Ordinal);
+        var cellTemplate = DayCellTemplate();
+
+        if (!expanded)
+        {
+            weekStrip.Children.Clear();
+            int diff = ((int)selectedDate.DayOfWeek + 6) % 7;
+            var monday = selectedDate.AddDays(-diff);
+            string[] names = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+            for (int i = 0; i < 7; i++)
             {
-                Content = $"{names[i]}\n{d:dd/MM}",
-                Foreground = ImmortalUi.TextPrimary,
-                Background = active ? ImmortalUi.PillBg : ImmortalUi.ItemBg,
-                BorderBrush = active ? ImmortalUi.GoldBrush : ImmortalUi.SubtleBorder,
-                BorderThickness = new Thickness(active ? 1.3 : 0.8),
-                Padding = new Thickness(2, 6, 2, 6),
-                Margin = new Thickness(2, 0, 2, 0),
-                FontSize = 11,
-                FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal,
-                Cursor = Cursors.Hand,
-                ToolTip = FormatViDate(d)
-            };
-            b.Template = (ControlTemplate)System.Windows.Markup.XamlReader.Parse("""
-                <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                                 TargetType="Button">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FFF9DB98"/>
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.92"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-                """);
-            if (active && !ImmortalUi.UseOpaqueFallback)
-                b.Effect = new DropShadowEffect { Color = Color.FromRgb(255, 224, 140), BlurRadius = 10, ShadowDepth = 0, Opacity = 0.6 };
-            b.Click += (_, _) => { selectedDate = d; Render(); };
-            Grid.SetColumn(b, i);
-            weekStrip.Children.Add(b);
+                var d = monday.AddDays(i);
+                bool active = d.Date == selectedDate.Date;
+                bool isToday = d.Date == DateTime.Today;
+                bool hasEvent = eventDates.Contains(d.ToString("yyyy-MM-dd"));
+                var lunar = showLunar ? VietnameseLunarCalendar.FromSolar(d) : default;
+
+                var cellContent = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
+                cellContent.Children.Add(new TextBlock
+                {
+                    Text = $"{names[i]}\n{d:dd/MM}",
+                    Foreground = ImmortalUi.TextPrimary,
+                    FontSize = 11,
+                    FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal,
+                    TextAlignment = TextAlignment.Center
+                });
+                if (showLunar)
+                {
+                    bool highlightLunar = lunar.Day == 1 || lunar.Day == 15;
+                    cellContent.Children.Add(new TextBlock
+                    {
+                        Text = lunar.ShortLabel,
+                        Foreground = highlightLunar ? ImmortalUi.GoldText : ImmortalUi.MutedText,
+                        FontSize = 9.5,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Margin = new Thickness(0, 1, 0, 0)
+                    });
+                }
+                if (hasEvent)
+                {
+                    cellContent.Children.Add(new TextBlock
+                    {
+                        Text = "•",
+                        Foreground = ImmortalUi.GoldText,
+                        FontSize = 10,
+                        LineHeight = 8,
+                        HorizontalAlignment = HorizontalAlignment.Center
+                    });
+                }
+
+                var b = new Button
+                {
+                    Content = cellContent,
+                    Background = active ? ImmortalUi.PillBg : ImmortalUi.ItemBg,
+                    BorderBrush = active ? ImmortalUi.GoldBrush : (isToday ? new SolidColorBrush(Color.FromRgb(186, 134, 245)) : ImmortalUi.SubtleBorder),
+                    BorderThickness = new Thickness(active ? 1.4 : (isToday ? 1.1 : 0.8)),
+                    Padding = new Thickness(2, 5, 2, 5),
+                    Margin = new Thickness(2, 0, 2, 0),
+                    Cursor = Cursors.Hand,
+                    ToolTip = showLunar ? $"{FormatViDate(d)} • Âm lịch: {lunar.FullLabel}" : FormatViDate(d),
+                    Template = cellTemplate
+                };
+                if (active && !ImmortalUi.UseOpaqueFallback)
+                    b.Effect = new DropShadowEffect { Color = Color.FromRgb(255, 224, 140), BlurRadius = 10, ShadowDepth = 0, Opacity = 0.6 };
+                b.Click += (_, _) => { selectedDate = d; Render(); };
+                Grid.SetColumn(b, i);
+                weekStrip.Children.Add(b);
+            }
+        }
+        else
+        {
+            monthTitleText.Text = $"Tháng {selectedDate:MM / yyyy}";
+            monthGrid.Children.Clear();
+            var firstOfMonth = new DateTime(selectedDate.Year, selectedDate.Month, 1);
+            int startOffset = ((int)firstOfMonth.DayOfWeek + 6) % 7;
+            var gridStart = firstOfMonth.AddDays(-startOffset);
+
+            for (int idx = 0; idx < 42; idx++)
+            {
+                var d = gridStart.AddDays(idx);
+                bool inMonth = d.Month == selectedDate.Month;
+                bool active = d.Date == selectedDate.Date;
+                bool isToday = d.Date == DateTime.Today;
+                bool hasEvent = eventDates.Contains(d.ToString("yyyy-MM-dd"));
+                var lunar = showLunar ? VietnameseLunarCalendar.FromSolar(d) : default;
+
+                var cellContent = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                cellContent.Children.Add(new TextBlock
+                {
+                    Text = d.Day.ToString(),
+                    Foreground = active || inMonth ? ImmortalUi.TextPrimary : ImmortalUi.MutedText,
+                    Opacity = inMonth || active ? 1.0 : 0.45,
+                    FontSize = 12,
+                    FontWeight = active || isToday ? FontWeights.SemiBold : FontWeights.Normal,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+
+                if (showLunar)
+                {
+                    bool highlightLunar = lunar.Day == 1 || lunar.Day == 15;
+                    cellContent.Children.Add(new TextBlock
+                    {
+                        Text = hasEvent ? $"{lunar.ShortLabel} •" : lunar.ShortLabel,
+                        Foreground = highlightLunar || hasEvent ? ImmortalUi.GoldText : ImmortalUi.MutedText,
+                        Opacity = inMonth || active ? 0.95 : 0.4,
+                        FontSize = 9,
+                        HorizontalAlignment = HorizontalAlignment.Center
+                    });
+                }
+                else if (hasEvent)
+                {
+                    cellContent.Children.Add(new TextBlock
+                    {
+                        Text = "•",
+                        Foreground = ImmortalUi.GoldText,
+                        FontSize = 10,
+                        LineHeight = 8,
+                        HorizontalAlignment = HorizontalAlignment.Center
+                    });
+                }
+
+                var b = new Button
+                {
+                    Content = cellContent,
+                    Background = active ? ImmortalUi.PillBg : (inMonth ? ImmortalUi.ItemBg : Brushes.Transparent),
+                    BorderBrush = active ? ImmortalUi.GoldBrush : (isToday ? new SolidColorBrush(Color.FromRgb(186, 134, 245)) : ImmortalUi.SubtleBorder),
+                    BorderThickness = new Thickness(active ? 1.4 : (isToday ? 1.1 : 0.6)),
+                    Padding = new Thickness(1, 2, 1, 2),
+                    Margin = new Thickness(2),
+                    Cursor = Cursors.Hand,
+                    ToolTip = showLunar ? $"{FormatViDate(d)} • Âm lịch: {lunar.FullLabel}" : FormatViDate(d),
+                    Template = cellTemplate
+                };
+                if (active && !ImmortalUi.UseOpaqueFallback)
+                    b.Effect = new DropShadowEffect { Color = Color.FromRgb(255, 224, 140), BlurRadius = 9, ShadowDepth = 0, Opacity = 0.55 };
+                b.Click += (_, _) => { selectedDate = d; Render(); };
+                Grid.SetRow(b, idx / 7);
+                Grid.SetColumn(b, idx % 7);
+                monthGrid.Children.Add(b);
+            }
         }
 
         string ymd = selectedDate.ToString("yyyy-MM-dd");
@@ -292,7 +555,7 @@ internal sealed class CalendarWindow : Window
                 Padding = new Thickness(14, 10, 12, 10),
                 Margin = new Thickness(0, 0, 0, 10),
                 Cursor = Cursors.Hand,
-                ToolTip = string.IsNullOrEmpty(s.ReminderTime) ? $"{s.Time} • {s.Title} (Nhấn để sửa)" : $"{s.Time} • {s.Title} (Nhắc {s.ReminderTime})"
+                ToolTip = string.IsNullOrEmpty(s.ReminderTime) ? $"{s.Time} • {s.Title} (Nhấn để sửa)" : $"{s.Time} • {s.Title} (Nhắc báo thức lúc {s.ReminderTime})"
             };
             row.MouseLeftButtonUp += (_, _) => OpenScheduleDialog(s);
 
@@ -301,11 +564,25 @@ internal sealed class CalendarWindow : Window
             DockPanel.SetDock(editIcon, Dock.Right);
             dp.Children.Add(editIcon);
 
+            if (!string.IsNullOrEmpty(s.ReminderTime))
+            {
+                var bellBadge = new TextBlock
+                {
+                    Text = $"🔔 {s.ReminderTime}",
+                    Foreground = ImmortalUi.GoldText,
+                    FontSize = 11,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(8, 0, 0, 0)
+                };
+                DockPanel.SetDock(bellBadge, Dock.Right);
+                dp.Children.Add(bellBadge);
+            }
+
             var info = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             info.Children.Add(new TextBlock { Text = s.Icon, FontSize = 14, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
             info.Children.Add(new TextBlock { Text = s.Time, Foreground = ImmortalUi.GoldText, FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
             info.Children.Add(new TextBlock { Text = "  |  ", Foreground = ImmortalUi.SubtleBorder, FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
-            info.Children.Add(new TextBlock { Text = s.Title, Foreground = ImmortalUi.TextPrimary, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 220, VerticalAlignment = VerticalAlignment.Center });
+            info.Children.Add(new TextBlock { Text = s.Title, Foreground = ImmortalUi.TextPrimary, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = expanded ? 260 : 185, VerticalAlignment = VerticalAlignment.Center });
             dp.Children.Add(info);
             row.Child = dp;
             schedList.Children.Add(row);

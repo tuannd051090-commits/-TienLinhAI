@@ -109,7 +109,6 @@ public partial class Pet:Window
     SpellId? activeSpell;
     long spellStart,spellCooldownUntil;
     Pose spellReturnPose=Pose.Idle;
-    bool spellTestUnlock;
 #if NET10_0_OR_GREATER
     ProductivityData prod=null!;
     SpeechBubble? bubble;
@@ -591,12 +590,19 @@ public partial class Pet:Window
             return;
         }
         string target=p.Wallpaper.ActiveSourcePath;
-        if(string.IsNullOrWhiteSpace(target)){
-            var entry=sceneManager.Find(p.Wallpaper.ActiveSceneId)??sceneManager.Scenes.FirstOrDefault();
-            if(entry!=null){
-                target=entry.DirectoryPath;
-                p.Wallpaper.ActiveSceneId=entry.Definition.Id;
+        if(string.IsNullOrWhiteSpace(target)||(!File.Exists(target)&&!Directory.Exists(target))){
+            var defaultMp4=SceneManager.LocateDefaultWallpaperMp4();
+            if(defaultMp4!=null){
+                target=defaultMp4;
+                p.Wallpaper.ActiveSceneId="thanh-van-tien-dao";
                 p.Wallpaper.ActiveSourcePath=target;
+            }else{
+                var entry=sceneManager.Find(p.Wallpaper.ActiveSceneId)??sceneManager.Scenes.FirstOrDefault();
+                if(entry!=null){
+                    target=entry.DirectoryPath;
+                    p.Wallpaper.ActiveSceneId=entry.Definition.Id;
+                    p.Wallpaper.ActiveSourcePath=target;
+                }
             }
         }
         RefreshActiveScene();
@@ -613,7 +619,13 @@ public partial class Pet:Window
     }
     bool IsSceneNavigationActive=>p.Wallpaper.Enabled&&activeScene!=null&&!freeDesktopMode&&!Testing;
     void RefreshActiveScene(){
-        var entry=sceneManager.Find(p.Wallpaper.ActiveSceneId);
+        string sceneId=p.Wallpaper.ActiveSceneId;
+        if(!string.IsNullOrWhiteSpace(p.Wallpaper.ActiveSourcePath) &&
+           string.Equals(System.IO.Path.GetFileNameWithoutExtension(p.Wallpaper.ActiveSourcePath),"Tieu-Thanh-Y-Dao-Vien-Da-Toa",StringComparison.OrdinalIgnoreCase)){
+            sceneId="thanh-van-tien-dao";
+            p.Wallpaper.ActiveSceneId=sceneId;
+        }
+        var entry=sceneManager.Find(sceneId);
         activeScene=entry?.Definition;
         if(activeScene==null)return;
         freeDesktopMode=false;
@@ -745,8 +757,10 @@ public partial class Pet:Window
         if(rem!=null){
             rem.LastRemindedYmd=todayYmd;
             SaveProd();
-            if(activeSpell==null&&!focusActive)StartBellPatrol(6);
-            ShowBubble($"Nhắc lịch {rem.Time}: {rem.Title}",6);
+            string label=string.Equals(rem.ReminderTime,rem.Time,StringComparison.Ordinal)
+                ? $"Lịch: {rem.Title}"
+                : $"Nhắc lịch ({rem.Time}): {rem.Title}";
+            RingAlarm(new AlarmItem{Time=hhmm,Label=label});
             return;
         }
         if(!bellPatrolling&&!focusActive&&activeSpell==null&&activeCombo==null){
@@ -805,9 +819,9 @@ public partial class Pet:Window
     }
 #endif
     internal static int SpellRealm(SpellId id)=>id switch{
-        SpellId.WanJian=>4, // Hóa Thần
-        SpellId.ZiXiao=>6,  // Hợp Thể
-        SpellId.FaXiang=>7, // Đại Thừa
+        SpellId.WanJian=>0, // Luyện Khí
+        SpellId.ZiXiao=>1,  // Trúc Cơ
+        SpellId.FaXiang=>3, // Nguyên Anh
         _=>0
     };
     internal bool CastSpell(SpellId id,bool bypassRealm=false){
@@ -815,7 +829,7 @@ public partial class Pet:Window
         if(SpellPack.Shared is not SpellPack sp||!sp.Spells.TryGetValue(id.ToString(),out var def))return false;
         if(!p.Effects.Enabled||hidden||full||drag||locked||asleep||dark)return false;
         if(activeSpell!=null)return false;
-        if(!bypassRealm&&!Testing&&!spellTestUnlock){
+        if(!bypassRealm&&!Testing){
             if(Stage.At(p.Total).Index<SpellRealm(id))return false;
             if(now<spellCooldownUntil)return false;
         }
@@ -871,13 +885,13 @@ public partial class Pet:Window
             _=>null
         };
         if(intent is Intent.Visit or Intent.Perch or Intent.Cursor){
-            int pick=rng.Next(6);
+            int pick=rng.Next(20);
             desiredKind=pick switch{
-                0=>SceneSpotKind.Meditate,
-                1=>SceneSpotKind.Sit,
-                2=>SceneSpotKind.Stand,
-                3=>SceneSpotKind.Read,
-                4=>SceneSpotKind.Sleep,
+                0 or 1 or 2 or 3=>SceneSpotKind.Meditate,
+                4 or 5 or 6 or 7=>SceneSpotKind.Sit,
+                8 or 9 or 10 or 11=>SceneSpotKind.Stand,
+                12 or 13 or 14 or 15=>SceneSpotKind.Read,
+                19=>SceneSpotKind.Sleep,
                 _=>null
             };
         }
@@ -919,7 +933,8 @@ public partial class Pet:Window
 
         if(dist<H*0.2){
             if(spot!=null)flip=spot.PreferFlipLeft;
-            Select(endPose,endPose==Pose.Meditation?12:endPose==Pose.Sleep?8:5);
+            if(intent==Intent.Cast)CastAutoSpell(5);
+            else Select(endPose,endPose==Pose.Meditation?12:endPose==Pose.Sleep?8:5);
             return true;
         }
         arrivalFlip=spot?.PreferFlipLeft;
@@ -956,12 +971,34 @@ public partial class Pet:Window
             case Intent.Perch:Edge();break;
             case Intent.Glide:Move(Pose.Fly,a,b,Pose.Meditation);break;
             case Intent.Cursor:CursorTrip();break;
-            case Intent.Cast:Select(Pose.Magic,CastSeconds);break;
+            case Intent.Cast:CastAutoSpell();break;
             default:
                 if(Math.Abs(y-b)>20)FallFromEdge();
                 else Move(Math.Abs(a-x)>.8*H?Pose.Run:Pose.Walk,a,b,Pose.Landing);
                 break;
         }
+    }
+    void CastAutoSpell(double fallbackSeconds=CastSeconds){
+#if NET10_0_OR_GREATER
+        if(!Testing && !p.Quiet && p.Effects.Enabled &&
+           SpellPack.Shared is SpellPack sp && sp.Defaults.AllowAutoCast &&
+           activeSpell==null && Environment.TickCount64>=spellCooldownUntil){
+            int realmIdx=Stage.At(p.Total).Index;
+            var candidates=new List<SpellId?>{null};
+            if(realmIdx>=SpellRealm(SpellId.WanJian) && sp.Spells.ContainsKey(nameof(SpellId.WanJian))){
+                candidates.Add(SpellId.WanJian);
+                candidates.Add(SpellId.WanJian);
+                candidates.Add(SpellId.WanJian);
+            }
+            foreach(var id in new[]{SpellId.ZiXiao,SpellId.FaXiang}){
+                if(realmIdx>=SpellRealm(id) && sp.Spells.ContainsKey(id.ToString()))
+                    candidates.Add(id);
+            }
+            if(candidates.Count>1 && candidates[rng.Next(candidates.Count)] is SpellId chosen && CastSpell(chosen))
+                return;
+        }
+#endif
+        Select(Pose.Magic,fallbackSeconds);
     }
     void AfterPose(long now,bool inactive){
         if(p.Quiet||inactive){Choose();return;}
@@ -983,7 +1020,10 @@ public partial class Pet:Window
         switch(pose){
             case Pose.Thinking:Explore();break;
             case Pose.Angry:Select(Pose.Sad,1.6);break;
-            case Pose.Working:Select(Pose.Magic,CastSeconds);break;
+            case Pose.Working:
+                if(!IsSceneNavigationActive)CastAutoSpell();
+                else Select(Pose.Magic,CastSeconds);
+                break;
             case Pose.Magic:Select(Pose.Happy,1.5);break;
             case Pose.Landing:Select(Pose.Idle,2);break;
             case Pose.Idle when routine.Blink(now):Select(Pose.Blink,.34);break;
