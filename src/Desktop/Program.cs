@@ -1127,10 +1127,7 @@ public partial class Pet:Window
             }else if(now-spellStart>=def.DurationMs){
                 CancelSpell(true);
             }else if(runningSpell is SpellId.WanJian or SpellId.ZiXiao){
-                double u=Math.Clamp((now-spellStart)/(double)def.DurationMs,0,0.999);
-                int kf=runningSpell==SpellId.WanJian
-                    ?(u<0.12?0:u<0.28?1:u<0.47?2:u<0.64?3:u<0.88?4:5)
-                    :Math.Min(5,(int)(u*6));
+                int kf=SpellKeyframeTiming.ResolveKeyframe(runningSpell.ToString(),now-spellStart,def.DurationMs);
                 (fairy as CharacterRenderer)?.SetPinnedFrame(kf);
             }
         }

@@ -200,7 +200,7 @@ internal sealed class SpellEngine
         double shock=Env(t,hit+90,hit+260,hit+590,hit+1600);
         if(isBack){
             tex("gold-formation",0,.02,w:1.28,h:.44,alpha:.46*Env(t,0,750,2600,4600));
-            tex("sword-seal",x,y+.01,w:1.03+.14*Ramp(t,600,1800),h:.35,rot:0,alpha:.74*target);
+            tex("sword-seal",x,y+.01,w:1.03+.14*Ramp(t,600,1800),h:.35,rot:reduced?0:t/9000*Tau,alpha:.74*target);
             tex("thunder-cloud",x,-1.79+.035*Math.Sin(t/690),w:1.6,scale:.78+.24*cloud,alpha:.86*cloud);
             if(!reduced){
                 tex("thunder-bolt",x+.02,-1.65,h:1.67,py:0,alpha:.94*bolt);
@@ -210,8 +210,12 @@ internal sealed class SpellEngine
             }
             tex("ground-ripple",x,y,w:.55+2.05*after,h:.16+.52*after,alpha:shock*.78);
         }else{
-            tex("gold-glint",.33,-.44,w:.22,alpha:.77*Env(t,320,900,1840,2450),rot:t/1300);
-            tex("magic-ribbon",x,-.12,w:.92,alpha:.21*Env(t,hit,hit+250,hit+720,hit+1400),rot:.06);
+            // Hand-seal charge glint at chest (frames 2-3: 1150..2060ms) -> extended hand release glint (frame 4: 2060..3250ms)
+            double sealGlow=Env(t,1100,1580,1980,2240);
+            tex("gold-glint",.04,-.45,w:.18+.06*Ramp(t,1550,2060),alpha:.82*sealGlow,rot:t/900);
+            double handGlow=Env(t,hit,hit+160,hit+680,hit+1180);
+            tex("gold-glint",.36,-.48,w:.22,alpha:.78*handGlow,rot:-t/1100);
+            tex("magic-ribbon",x*.55,-.24,w:.95,alpha:.22*Env(t,hit,hit+250,hit+720,hit+1400),rot:.08);
             tex("gold-glint",x,y-.10,w:.36+.36*after,alpha:.80*Env(t,hit+120,hit+250,hit+410,hit+940));
             if(!reduced){
                 for(int i=0;i<28;i++){

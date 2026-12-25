@@ -92,12 +92,8 @@ public sealed partial class AnimationPreview:Window
         3=>SpellId.FaXiang,
         _=>null
     };
-    static int SpellKeyframe(SpellId id,double elapsedMs,int durationMs){
-        double u=Math.Clamp(elapsedMs/Math.Max(1,durationMs),0,0.999);
-        if(id==SpellId.WanJian)
-            return u<0.12?0:u<0.28?1:u<0.47?2:u<0.64?3:u<0.88?4:5;
-        return Math.Min(5,(int)(u*6));
-    }
+    static int SpellKeyframe(SpellId id,double elapsedMs,int durationMs)=>
+        SpellKeyframeTiming.ResolveKeyframe(id.ToString(),elapsedMs,durationMs);
     void Render(){
         var now=watch.Elapsed.TotalSeconds;
         if(playing)time+=(now-previous)*(double)speed.SelectedItem;
