@@ -335,6 +335,7 @@ internal static class Program
             scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, [targetPath]);
             scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, [workingDir]);
             scType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, [description]);
+            scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, [$"{targetPath},0"]);
             if (!string.IsNullOrEmpty(arguments))
             {
                 scType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, [arguments]);
@@ -365,6 +366,10 @@ internal sealed class InstallerForm : Form
     public InstallerForm()
     {
         Text = "Cài đặt Tiên Linh AI (v1.0.0)";
+        if (!string.IsNullOrEmpty(Environment.ProcessPath))
+        {
+            Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath);
+        }
         Width = 520;
         Height = 360;
         FormBorderStyle = FormBorderStyle.FixedDialog;

@@ -19,7 +19,9 @@ try {
     }
 
     Write-Host "Compressing $PackageDir into $payloadZip..."
-    Compress-Archive -Path (Join-Path $PackageDir "*") -DestinationPath $payloadZip -CompressionLevel Optimal
+    Start-Sleep -Milliseconds 800
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $PackageDir).Path, $payloadZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 
     Write-Host "Building self-contained TienLinhAI-Setup.exe..."
     dotnet publish src/Installer/Installer.csproj -c Release -r win-x64 --self-contained true `

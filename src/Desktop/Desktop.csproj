@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><AssemblyName>TienLinhAI</AssemblyName></PropertyGroup>
+<PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><AssemblyName>TienLinhAI</AssemblyName><ApplicationIcon>../../assets/app.ico</ApplicationIcon></PropertyGroup>
 <ItemGroup>
 <Using Remove="System.Windows.Forms"/><Using Remove="System.Drawing"/>
 <InternalsVisibleTo Include="Tests"/>
