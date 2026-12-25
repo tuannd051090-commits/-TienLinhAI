@@ -35,13 +35,23 @@ public sealed class DailyTaskItem
     public bool RewardGranted { get; set; }
 }
 
+public sealed class NoteImageItem
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string FileName { get; set; } = "";
+    public string Caption { get; set; } = "";
+    public string AddedIso { get; set; } = DateTime.Now.ToString("o");
+}
+
 public sealed class NoteItem
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Title { get; set; } = "Ghi chú mới";
     public string Content { get; set; } = "";
     public bool Pinned { get; set; }
+    public string CreatedIso { get; set; } = DateTime.Now.ToString("o");
     public string UpdatedIso { get; set; } = DateTime.Now.ToString("o");
+    public List<NoteImageItem> Images { get; set; } = [];
 }
 
 public sealed class DailyActivityRecord
@@ -56,6 +66,7 @@ public sealed class ProductivityData
 {
     public string NoteText { get; set; } = "";
     public string? SelectedNoteId { get; set; }
+    public bool AutoTimestampNotes { get; set; } = true;
     public int SpiritPoints { get; set; }
     public int FocusSessions { get; set; }
     public List<AlarmItem> Alarms { get; set; } = [];
@@ -88,6 +99,17 @@ public sealed class ProductivityData
                 Pinned = true
             });
         }
+
+        string fallbackIso = DateTime.Now.ToString("o");
+        foreach (var note in Notes)
+        {
+            note.Images ??= [];
+            if (string.IsNullOrWhiteSpace(note.UpdatedIso))
+                note.UpdatedIso = string.IsNullOrWhiteSpace(note.CreatedIso) ? fallbackIso : note.CreatedIso;
+            if (string.IsNullOrWhiteSpace(note.CreatedIso))
+                note.CreatedIso = note.UpdatedIso;
+        }
+
         if (string.IsNullOrEmpty(SelectedNoteId) || Notes.All(n => n.Id != SelectedNoteId))
             SelectedNoteId = Notes.OrderByDescending(n => n.Pinned).First().Id;
     }

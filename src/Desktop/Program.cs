@@ -96,7 +96,7 @@ public partial class Pet:Window
     IconSpot[] icons=[];
     RectI work,active;
     double x,y,tx,ty,originY,startX,elapsed,duration;
-    bool flip,immersive,previewing;
+    bool flip,immersive,previewing,exiting;
     string SignalName=>Testing?Program.PreviewSignal+"."+Environment.ProcessId:Program.PreviewSignal;
     bool PreviewActive(){
         if(previewing)return true;
@@ -226,9 +226,6 @@ public partial class Pet:Window
         Closed+=(_,_)=>{
             #if NET10_0_OR_GREATER
             Assets.Shared.Changed-=OnAssetsChanged;
-            if(!Testing && p.Wallpaper.Enabled && p.Wallpaper.RestoreOriginalOnDisable){
-                try{wallpaperEngine.RestoreOriginalAsync().GetAwaiter().GetResult();}catch(Exception ex){Program.Log(ex);}
-            }
             envVfx.Dispose();
             syncBridge.Dispose();
             wallpaperEngine.Dispose();
@@ -237,6 +234,21 @@ public partial class Pet:Window
             if(power!=0)Native.UnregisterPowerSettingNotification(power);
             tray.Visible=false;tray.Dispose();Save();
         };
+    }
+    async void RequestExit(){
+        if(exiting)return;
+        exiting=true;
+        timer.Stop();
+        Hide();
+        tray.Visible=false;
+#if NET10_0_OR_GREATER
+        if(!Testing && p.Wallpaper.Enabled && p.Wallpaper.RestoreOriginalOnDisable){
+            using var cts=new CancellationTokenSource(2500);
+            try{await wallpaperEngine.RestoreOriginalAsync(cts.Token);}catch(Exception ex){Program.Log(ex);}
+        }
+#endif
+        Close();
+        Application.Current?.Shutdown();
     }
     #if NET10_0_OR_GREATER
     void OnAssetsChanged()=>notifyError=Assets.Shared.LoadFailed;
@@ -332,13 +344,13 @@ public partial class Pet:Window
     }
     void SaveProd()=>db.SaveProductivity(prod);
     void SyncThemeMode()=>ImmortalUi.UseOpaqueFallback=p.Effects.ReduceMotion||!p.Effects.Enabled;
-    double BubbleHeadTopY()=>y+H*(pose==Pose.PeekWindow?0.42:0.22);
+    double BubbleHeadTopRatio()=>pose==Pose.PeekWindow?0.42:0.22;
     void ShowBubble(string text,double seconds=4,bool allowInFocus=false){
         if(hidden||full||p.Quiet||(focusActive&&!allowInFocus))return;
         bubble??=new();
         bubbleText=text;
         bubbleUntil=Environment.TickCount64+(long)(seconds*1000);
-        bubble.ShowMessage(text,x+W/2,BubbleHeadTopY(),new Rect(work.Left,work.Top,work.Width,work.Height),Topmost);
+        bubble.ShowMessage(text,new Rect(x,y,W,H),!flip,BubbleHeadTopRatio(),new Rect(work.Left,work.Top,work.Width,work.Height),Topmost,handle);
     }
     void ClearCustomPose(){
         if(customPoseUntil==0)return;
@@ -1065,7 +1077,7 @@ public partial class Pet:Window
         if(customPoseUntil>0&&now>=customPoseUntil)ClearCustomPose();
         if(bubble?.IsVisible==true){
             if(now>=bubbleUntil||hidden||full||p.Quiet)bubble.Hide();
-            else bubble.ShowMessage(bubbleText,x+W/2,BubbleHeadTopY(),new Rect(work.Left,work.Top,work.Width,work.Height),Topmost);
+            else bubble.ShowMessage(bubbleText,new Rect(x,y,W,H),!flip,BubbleHeadTopRatio(),new Rect(work.Left,work.Top,work.Width,work.Height),Topmost,handle);
         }
 #endif
         if(activeSpell is SpellId runningSpell){

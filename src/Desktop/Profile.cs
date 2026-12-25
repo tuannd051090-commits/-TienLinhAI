@@ -289,7 +289,7 @@ public partial class Pet
         }
         menu.Opening+=(_,_)=>UpdateRealmMenu();
         UpdateRealmMenu();
-        menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",Close);
+        menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",()=>Dispatcher.BeginInvoke(RequestExit));
         tray.Icon=System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
     }

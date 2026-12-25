@@ -190,7 +190,11 @@ public sealed class WorkerWWallpaperEngine : IWallpaperEngine
 
     public async Task<bool> CloseWallpaperAsync(int monitorIndex = -1, CancellationToken ct = default)
     {
-        await Application.Current.Dispatcher.InvokeAsync(CloseHostsInternal);
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher == null || dispatcher.CheckAccess())
+            CloseHostsInternal();
+        else
+            await dispatcher.InvokeAsync(CloseHostsInternal);
         IsPaused = false;
         return true;
     }
@@ -284,8 +288,11 @@ public sealed class WorkerWWallpaperEngine : IWallpaperEngine
     {
         if (disposed) return;
         disposed = true;
-        if (Application.Current?.Dispatcher != null)
-            Application.Current.Dispatcher.Invoke(CloseHostsInternal);
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher == null || dispatcher.CheckAccess())
+            CloseHostsInternal();
+        else
+            dispatcher.Invoke(CloseHostsInternal);
     }
 
     delegate bool EnumWindowsProc(nint hWnd, nint lParam);

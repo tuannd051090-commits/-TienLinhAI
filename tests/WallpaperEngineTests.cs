@@ -215,4 +215,24 @@ public sealed class WallpaperEngineTests
             if (File.Exists(dbFile)) File.Delete(dbFile);
         }
     }
+
+    [Fact]
+    public void WorkerWWallpaperEngine_RestoreOriginal_DoesNotDeadlockOnStaThread()
+    {
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var engine = new WorkerWWallpaperEngine(new FakeWindowsWallpaper());
+                Assert.True(engine.RestoreOriginalAsync().GetAwaiter().GetResult());
+                engine.Dispose();
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(5)), "WorkerWWallpaperEngine.RestoreOriginalAsync deadlocked on STA thread");
+        if (error != null) throw error;
+    }
 }
