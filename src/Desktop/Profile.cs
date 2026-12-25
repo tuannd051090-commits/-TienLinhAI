@@ -217,9 +217,9 @@ public partial class Pet
         bool ready=SpellPack.Shared!=null&&p.Effects.Enabled&&activeSpell==null&&!drag&&!hidden&&!full&&wait==0;
         foreach(var (id,label,item) in spellItems){
             int req=SpellRealm(id);
-            bool realmOk=Testing||spellTestUnlock||unlocked>=req;
-            item.Enabled=realmOk&&(Testing||spellTestUnlock||ready);
-            item.Text=realmOk?(wait>0&&!Testing&&!spellTestUnlock?$"{label} ({wait}s)":label):$"{label} ({Stage.All[req].Name})";
+            bool realmOk=Testing||unlocked>=req;
+            item.Enabled=realmOk&&(Testing||ready);
+            item.Text=realmOk?(wait>0&&!Testing?$"{label} ({wait}s)":label):$"{label} ({Stage.All[req].Name})";
         }
 #endif
     }
@@ -235,34 +235,22 @@ public partial class Pet
             BackColor=System.Drawing.Color.FromArgb(41,33,70),
             ForeColor=System.Drawing.Color.FromArgb(245,240,255)
         };
-        void Add(string text,Action run)=>menu.Items.Add(text,null,(_,_)=>run());
-        void Toggle(string text,bool value,Action<bool> run){
+        void AddTo(Forms.ToolStripItemCollection items,string text,Action run)=>items.Add(text,null,(_,_)=>run());
+        void ToggleTo(Forms.ToolStripItemCollection items,string text,bool value,Action<bool> run){
             var item=new Forms.ToolStripMenuItem(text){Checked=value,CheckOnClick=true};
-            item.Click+=(_,_)=>{run(item.Checked);Save();};menu.Items.Add(item);
+            item.Click+=(_,_)=>{run(item.Checked);Save();};items.Add(item);
         }
-        Add("Tiểu Thanh Y  •  Hồ sơ và cài đặt",Profile);
 #if NET10_0_OR_GREATER
-        Add("Linh Lịch",OpenCalendar);
-        Add("Việc hôm nay",OpenTasks);
-        Add("Đả tọa tập trung",OpenFocus);
-        Add("Linh Chung",OpenAlarms);
-        Add("Ghi chú",OpenNotes);
-        Add("Nhật ký tu luyện",OpenJournal);
-        Add("Combo Studio",OpenComboStudio);
-        Add("Tiên Cảnh & Hình nền động",OpenWallpaperSettings);
-        Add("Tương tác cửa sổ",OpenWindowInteractionSettings);
+        AddTo(menu.Items,"Linh Lịch",OpenCalendar);
+        AddTo(menu.Items,"Việc hôm nay",OpenTasks);
+        AddTo(menu.Items,"Đả tọa tập trung",OpenFocus);
+        AddTo(menu.Items,"Linh Chung",OpenAlarms);
+        AddTo(menu.Items,"Ghi chú",OpenNotes);
+        AddTo(menu.Items,"Nhật ký tu luyện",OpenJournal);
         menu.Items.Add(new Forms.ToolStripSeparator());
-        Add("Xem trước hoạt ảnh",()=>OpenPreview());
-        Add("Tải lại tài nguyên",async ()=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload(),SpellPack.Reload()));
 #endif
-        Toggle("Ẩn nhân vật",false,b=>{hidden=b;if(b)Hide();else if(!full)Show();ResetClock();});
-        Toggle("Tạm dừng di chuyển",false,b=>paused=b);
-        Toggle("Yên tĩnh",p.Quiet,b=>{p.Quiet=b;Select(Pose.Idle,1);});
-        Toggle("Luôn trên cùng",p.Top,b=>Topmost=p.Top=b);
-        Toggle("Cho chuột xuyên qua",through,b=>{through=b;SyncClickThrough();});
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        Add("Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Bottom-H,Pose.Fly));
-        Add("Đả tọa",()=>Select(Pose.Meditation,30));
+        AddTo(menu.Items,"Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Bottom-H,Pose.Fly));
+        AddTo(menu.Items,"Đả tọa",()=>Select(Pose.Meditation,30));
 #if NET10_0_OR_GREATER
         var spellsMenu=new Forms.ToolStripMenuItem("Pháp thuật");
         var basicCast=new Forms.ToolStripMenuItem("Thi triển pháp thuật");
@@ -275,21 +263,41 @@ public partial class Pet
             spellsMenu.DropDownItems.Add(item);
             spellItems.Add((id,label,item));
         }
-        spellsMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
-        var unlockSpells=new Forms.ToolStripMenuItem("Mở khóa thử nghiệm"){CheckOnClick=true};
-        unlockSpells.Click+=(_,_)=>{spellTestUnlock=unlockSpells.Checked;UpdateRealmMenu();};
-        spellsMenu.DropDownItems.Add(unlockSpells);
         menu.Items.Add(spellsMenu);
 #endif
+        menu.Items.Add(new Forms.ToolStripSeparator());
+
+        var settingsMenu=new Forms.ToolStripMenuItem("Cài đặt");
+        AddTo(settingsMenu.DropDownItems,"Tiểu Thanh Y  •  Hồ sơ và cài đặt",Profile);
+#if NET10_0_OR_GREATER
+        AddTo(settingsMenu.DropDownItems,"Tiên Cảnh & Hình nền động",OpenWallpaperSettings);
+        AddTo(settingsMenu.DropDownItems,"Tương tác cửa sổ",OpenWindowInteractionSettings);
+        AddTo(settingsMenu.DropDownItems,"Combo Studio",OpenComboStudio);
+#endif
+        settingsMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
+        ToggleTo(settingsMenu.DropDownItems,"Ẩn nhân vật",false,b=>{hidden=b;if(b)Hide();else if(!full)Show();ResetClock();});
+        ToggleTo(settingsMenu.DropDownItems,"Tạm dừng di chuyển",false,b=>paused=b);
+        ToggleTo(settingsMenu.DropDownItems,"Yên tĩnh",p.Quiet,b=>{p.Quiet=b;Select(Pose.Idle,1);});
+        ToggleTo(settingsMenu.DropDownItems,"Luôn trên cùng",p.Top,b=>Topmost=p.Top=b);
+        ToggleTo(settingsMenu.DropDownItems,"Cho chuột xuyên qua",through,b=>{through=b;SyncClickThrough();});
+        settingsMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
         foreach(int index in Enumerable.Range(1,Stage.All.Length-1)){
             var item=new Forms.ToolStripMenuItem("Hiệu ứng đột phá "+Stage.All[index].Name);
             item.Click+=(_,_)=>ReplayRealm(index);
             realmItems.Add(item);
-            menu.Items.Add(item);
+            settingsMenu.DropDownItems.Add(item);
         }
+#if NET10_0_OR_GREATER
+        AddTo(settingsMenu.DropDownItems,"Xem trước hoạt ảnh",()=>OpenPreview());
+        AddTo(settingsMenu.DropDownItems,"Tải lại tài nguyên",async ()=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload(),SpellPack.Reload()));
+#endif
+        AddTo(settingsMenu.DropDownItems,"Sao lưu tiến trình",Backup);
+        menu.Items.Add(settingsMenu);
+
         menu.Opening+=(_,_)=>UpdateRealmMenu();
         UpdateRealmMenu();
-        menu.Items.Add(new Forms.ToolStripSeparator());Add("Sao lưu tiến trình",Backup);Add("Thoát",()=>Dispatcher.BeginInvoke(RequestExit));
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        AddTo(menu.Items,"Thoát",()=>Dispatcher.BeginInvoke(RequestExit));
         tray.Icon=(!string.IsNullOrEmpty(Environment.ProcessPath)?System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath):null)??System.Drawing.SystemIcons.Application;tray.Text="Tiểu Thanh Y";tray.ContextMenuStrip=menu;
         tray.DoubleClick+=(_,_)=>Profile();tray.Visible=true;
     }
