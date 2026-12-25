@@ -519,6 +519,12 @@ public partial class Pet:Window
             calWin.ScheduleChanged+=()=>{
                 if(activeSpell==null&&!focusActive&&!bellPatrolling)TriggerReadCalendar(true);
             };
+            calWin.TasksChanged+=()=>tasksWin?.Render();
+            calWin.TaskRewarded+=_=>{
+                journalWin?.Render();
+                Select(Pose.Happy,2.5);
+                ShowBubble("Hoàn thành việc! +5 Linh lực.",3.5);
+            };
         }
         calWin.Render();
         ShowPanelNearPet(calWin,"calendar",castPose:false);
@@ -530,17 +536,7 @@ public partial class Pet:Window
             (fairy as CharacterRenderer)?.SetPinnedFrame(3);
             customPoseUntil=Environment.TickCount64+2000;
         }
-        string today=DateTime.Today.ToString("yyyy-MM-dd");
-        var todayEvents=prod.Schedules.Where(s=>s.DateYmd==today).OrderBy(s=>s.Time).ToList();
-        string nowHm=DateTime.Now.ToString("HH:mm");
-        var nextEv=todayEvents.FirstOrDefault(s=>string.CompareOrdinal(s.Time,nowHm)>=0)??todayEvents.FirstOrDefault();
-        string msg=updated
-            ?"Đã ghi lại lịch trình mới!"
-            :todayEvents.Count==0
-                ?"Hôm nay chưa có lịch nào."
-                :nextEv!=null
-                    ?$"Hôm nay có {todayEvents.Count} lịch. Sắp tới: {nextEv.Time} {nextEv.Title}"
-                    :$"Đạo hữu có {todayEvents.Count} lịch hôm nay.";
+        string msg=CalendarSummaryHelper.BuildTodayBubbleMessage(prod.Schedules,DateTime.Now,updated);
         ShowBubble(msg,4.5);
     }
     void OpenComboStudio(){
@@ -670,6 +666,8 @@ public partial class Pet:Window
         SyncThemeMode();
         if(tasksWin==null){
             tasksWin=new TasksWindow(prod,SaveProd){Topmost=Topmost};
+            tasksWin.TasksChanged+=()=>calWin?.Render();
+            tasksWin.ScheduleChanged+=()=>calWin?.Render();
             tasksWin.TaskRewarded+=_=>{
                 journalWin?.Render();
                 Select(Pose.Happy,2.5);

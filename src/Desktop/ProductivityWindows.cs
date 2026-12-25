@@ -25,6 +25,8 @@ internal sealed class CalendarWindow : Window
     readonly ProductivityData data;
     readonly Action save;
     public event Action? ScheduleChanged;
+    public event Action<DailyTaskItem>? TaskRewarded;
+    public event Action? TasksChanged;
     DateTime selectedDate = DateTime.Today;
 
     public CalendarWindow(ProductivityData data, Action save)
@@ -399,7 +401,9 @@ internal sealed class CalendarWindow : Window
             headerDateText.Text = FormatViDate(selectedDate);
         }
 
-        var eventDates = new HashSet<string>(data.Schedules.Select(s => s.DateYmd), StringComparer.Ordinal);
+        var eventDates = new HashSet<string>(
+            data.Schedules.Select(s => s.DateYmd).Concat(data.DailyTasks.Select(t => t.DateYmd)),
+            StringComparer.Ordinal);
         var cellTemplate = DayCellTemplate();
 
         if (!expanded)
@@ -542,29 +546,47 @@ internal sealed class CalendarWindow : Window
         }
 
         string ymd = selectedDate.ToString("yyyy-MM-dd");
+        var now = DateTime.Now;
         schedList.Children.Clear();
         foreach (var s in data.Schedules.Where(x => x.DateYmd == ymd).OrderBy(x => x.Time))
         {
+            bool isPast = CalendarSummaryHelper.IsPastSchedule(s, now);
             var row = new Border
             {
                 Background = ImmortalUi.ItemBg,
                 BorderBrush = ImmortalUi.SubtleBorder,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),
-                MinHeight = 48,
-                Padding = new Thickness(14, 10, 12, 10),
-                Margin = new Thickness(0, 0, 0, 10),
+                MinHeight = 46,
+                Padding = new Thickness(14, 9, 12, 9),
+                Margin = new Thickness(0, 0, 0, 8),
+                Opacity = isPast ? 0.65 : 1.0,
                 Cursor = Cursors.Hand,
-                ToolTip = string.IsNullOrEmpty(s.ReminderTime) ? $"{s.Time} • {s.Title} (Nhấn để sửa)" : $"{s.Time} • {s.Title} (Nhắc báo thức lúc {s.ReminderTime})"
+                ToolTip = isPast
+                    ? $"{s.Time} • {s.Title} (Đã qua — nhấn để sửa)"
+                    : (string.IsNullOrEmpty(s.ReminderTime) ? $"{s.Time} • {s.Title} (Nhấn để sửa)" : $"{s.Time} • {s.Title} (Nhắc báo thức lúc {s.ReminderTime})")
             };
             row.MouseLeftButtonUp += (_, _) => OpenScheduleDialog(s);
 
             var dp = new DockPanel();
-            var editIcon = new TextBlock { Text = "✎", Foreground = ImmortalUi.GoldText, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            var editIcon = new TextBlock { Text = "✎", Foreground = isPast ? ImmortalUi.MutedText : ImmortalUi.GoldText, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             DockPanel.SetDock(editIcon, Dock.Right);
             dp.Children.Add(editIcon);
 
-            if (!string.IsNullOrEmpty(s.ReminderTime))
+            if (isPast)
+            {
+                var pastBadge = new TextBlock
+                {
+                    Text = "Đã qua",
+                    Foreground = ImmortalUi.MutedText,
+                    FontSize = 11,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(8, 0, 0, 0)
+                };
+                DockPanel.SetDock(pastBadge, Dock.Right);
+                dp.Children.Add(pastBadge);
+            }
+            else if (!string.IsNullOrEmpty(s.ReminderTime))
             {
                 var bellBadge = new TextBlock
                 {
@@ -580,9 +602,9 @@ internal sealed class CalendarWindow : Window
 
             var info = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             info.Children.Add(new TextBlock { Text = s.Icon, FontSize = 14, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
-            info.Children.Add(new TextBlock { Text = s.Time, Foreground = ImmortalUi.GoldText, FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
+            info.Children.Add(new TextBlock { Text = s.Time, Foreground = isPast ? ImmortalUi.MutedText : ImmortalUi.GoldText, FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
             info.Children.Add(new TextBlock { Text = "  |  ", Foreground = ImmortalUi.SubtleBorder, FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
-            info.Children.Add(new TextBlock { Text = s.Title, Foreground = ImmortalUi.TextPrimary, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = expanded ? 260 : 185, VerticalAlignment = VerticalAlignment.Center });
+            info.Children.Add(new TextBlock { Text = s.Title, Foreground = isPast ? ImmortalUi.MutedText : ImmortalUi.TextPrimary, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = expanded ? 250 : 175, VerticalAlignment = VerticalAlignment.Center });
             dp.Children.Add(info);
             row.Child = dp;
             schedList.Children.Add(row);
@@ -596,17 +618,195 @@ internal sealed class CalendarWindow : Window
                 BorderBrush = ImmortalUi.SubtleBorder,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(14, 16, 14, 16),
+                Padding = new Thickness(14, 12, 14, 12),
+                Margin = new Thickness(0, 0, 0, 8),
                 Child = new TextBlock
                 {
-                    Text = "Chưa có lịch trong ngày này.\nNhấn \"+ Thêm lịch\" bên dưới để tạo mới.",
+                    Text = "Chưa có lịch hẹn trong ngày này.",
                     Foreground = ImmortalUi.MutedText,
-                    FontSize = 13,
-                    TextAlignment = TextAlignment.Center,
-                    TextWrapping = TextWrapping.Wrap
+                    FontSize = 12.5,
+                    TextAlignment = TextAlignment.Center
                 }
             });
         }
+
+        // Daily tasks section linked for selectedDate (Things 3 / TickTick style)
+        var dayTasks = data.DailyTasks.Where(t => t.DateYmd == ymd).OrderByDescending(t => t.Priority).ToList();
+        int doneTasks = dayTasks.Count(t => t.Done);
+        var taskHeader = new DockPanel { Margin = new Thickness(2, 6, 2, 6) };
+        var addTaskChip = MakeChipButton("+ Thêm việc", $"Thêm việc cho ngày {selectedDate:dd/MM}", () => OpenQuickTaskDialog(selectedDate, null));
+        DockPanel.SetDock(addTaskChip, Dock.Right);
+        taskHeader.Children.Add(addTaskChip);
+        taskHeader.Children.Add(new TextBlock
+        {
+            Text = $"☑ Việc ngày này ({doneTasks}/{dayTasks.Count})",
+            Foreground = ImmortalUi.GoldText,
+            FontSize = 12.5,
+            FontWeight = FontWeights.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        schedList.Children.Add(taskHeader);
+
+        foreach (var t in dayTasks)
+        {
+            var tRow = new Border
+            {
+                Background = ImmortalUi.ItemBg,
+                BorderBrush = ImmortalUi.SubtleBorder,
+                BorderThickness = new Thickness(0.9),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(12, 7, 10, 7),
+                Margin = new Thickness(0, 0, 0, 6),
+                Opacity = t.Done ? 0.65 : 1.0
+            };
+            var tDp = new DockPanel();
+            var tEdit = new Button
+            {
+                Content = "✎",
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Foreground = ImmortalUi.GoldText,
+                Cursor = Cursors.Hand,
+                Padding = new Thickness(6, 0, 2, 0),
+                ToolTip = "Sửa việc"
+            };
+            tEdit.Click += (_, _) => OpenQuickTaskDialog(selectedDate, t);
+            DockPanel.SetDock(tEdit, Dock.Right);
+            tDp.Children.Add(tEdit);
+
+            if (t.Priority)
+            {
+                var prio = new TextBlock { Text = "★", Foreground = ImmortalUi.GoldText, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 2, 0), ToolTip = "Ưu tiên" };
+                DockPanel.SetDock(prio, Dock.Right);
+                tDp.Children.Add(prio);
+            }
+
+            var cb = new CheckBox
+            {
+                IsChecked = t.Done,
+                VerticalAlignment = VerticalAlignment.Center,
+                Content = new TextBlock
+                {
+                    Text = t.Title,
+                    FontSize = 13,
+                    Foreground = t.Done ? ImmortalUi.MutedText : ImmortalUi.TextPrimary,
+                    TextDecorations = t.Done ? TextDecorations.Strikethrough : null,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    MaxWidth = expanded ? 300 : 210
+                }
+            };
+            cb.Checked += (_, _) =>
+            {
+                t.Done = true;
+                if (data.TryGrantTaskReward(t, 5, DateTime.Today))
+                    TaskRewarded?.Invoke(t);
+                save();
+                TasksChanged?.Invoke();
+                Render();
+            };
+            cb.Unchecked += (_, _) =>
+            {
+                t.Done = false;
+                save();
+                TasksChanged?.Invoke();
+                Render();
+            };
+            tDp.Children.Add(cb);
+            tRow.Child = tDp;
+            schedList.Children.Add(tRow);
+        }
+
+        if (dayTasks.Count == 0)
+        {
+            schedList.Children.Add(new TextBlock
+            {
+                Text = "Chưa có việc cần làm trong ngày này.",
+                Foreground = ImmortalUi.MutedText,
+                FontSize = 12,
+                Margin = new Thickness(4, 2, 4, 6)
+            });
+        }
+    }
+
+    void OpenQuickTaskDialog(DateTime targetDate, DailyTaskItem? existing)
+    {
+        var dlg = new Window
+        {
+            Owner = this,
+            Width = 340,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Topmost = Topmost
+        };
+        ImmortalUi.CreateCard(dlg, existing == null ? $"Thêm việc ({targetDate:dd/MM})" : "Chỉnh sửa việc", out var body);
+        body.Children.Add(new TextBlock { Text = "Nội dung công việc", Foreground = ImmortalUi.MutedText, FontSize = 12.5 });
+        var titleBox = new TextBox { Text = existing?.Title ?? "", Margin = new Thickness(0, 4, 0, 10) };
+        body.Children.Add(titleBox);
+        var prioChk = new CheckBox { Content = "Đánh dấu Ưu tiên", IsChecked = existing?.Priority ?? false, Margin = new Thickness(0, 2, 0, 10) };
+        body.Children.Add(prioChk);
+        var errText = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(255, 197, 203)), FontSize = 12, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 8) };
+        body.Children.Add(errText);
+
+        var row = new Grid();
+        row.ColumnDefinitions.Add(new ColumnDefinition());
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+        row.ColumnDefinitions.Add(new ColumnDefinition());
+        if (existing != null)
+        {
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+            row.ColumnDefinitions.Add(new ColumnDefinition());
+        }
+        var cancel = ImmortalUi.PillButton("Hủy", false, (_, _) => dlg.Close());
+        var saveBtn = ImmortalUi.PillButton("Lưu", true, (_, _) =>
+        {
+            string t = titleBox.Text.Trim();
+            if (string.IsNullOrEmpty(t))
+            {
+                errText.Text = "Vui lòng nhập nội dung việc cần làm.";
+                errText.Visibility = Visibility.Visible;
+                return;
+            }
+            if (existing == null)
+            {
+                data.DailyTasks.Add(new DailyTaskItem
+                {
+                    DateYmd = targetDate.ToString("yyyy-MM-dd"),
+                    Title = t,
+                    Priority = prioChk.IsChecked == true,
+                    Done = false
+                });
+            }
+            else
+            {
+                existing.Title = t;
+                existing.Priority = prioChk.IsChecked == true;
+            }
+            save();
+            TasksChanged?.Invoke();
+            Render();
+            dlg.Close();
+        });
+        Grid.SetColumn(saveBtn, 2);
+        row.Children.Add(cancel);
+        row.Children.Add(saveBtn);
+        if (existing != null)
+        {
+            var delBtn = ImmortalUi.PillButton("Xóa", false, (_, _) =>
+            {
+                if (ImmortalUi.Confirm(dlg, "Xóa công việc", $"Bạn có chắc muốn xóa \"{existing.Title}\"?"))
+                {
+                    data.DailyTasks.Remove(existing);
+                    save();
+                    TasksChanged?.Invoke();
+                    Render();
+                    dlg.Close();
+                }
+            });
+            Grid.SetColumn(delBtn, 4);
+            row.Children.Add(delBtn);
+        }
+        body.Children.Add(row);
+        dlg.ShowDialog();
     }
 }
 
@@ -626,6 +826,8 @@ internal sealed class TasksWindow : Window
     readonly ProductivityData data;
     readonly Action save;
     public event Action<DailyTaskItem>? TaskRewarded;
+    public event Action? TasksChanged;
+    public event Action? ScheduleChanged;
 
     public TasksWindow(ProductivityData data, Action save)
     {
@@ -732,6 +934,7 @@ internal sealed class TasksWindow : Window
                 existing.Priority = prioChk.IsChecked == true;
             }
             save();
+            TasksChanged?.Invoke();
             Render();
             dlg.Close();
         });
@@ -784,11 +987,27 @@ internal sealed class TasksWindow : Window
                 {
                     data.DailyTasks.Remove(t);
                     save();
+                    TasksChanged?.Invoke();
                     Render();
                 }
             };
             DockPanel.SetDock(delBtn, Dock.Right);
             dp.Children.Add(delBtn);
+
+            var schedBtn = new Button
+            {
+                Content = "🔔",
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Foreground = ImmortalUi.GoldText,
+                Cursor = Cursors.Hand,
+                Padding = new Thickness(4, 2, 4, 2),
+                ToolTip = "Đặt giờ vào Linh Lịch (có báo thức)"
+            };
+            AutomationProperties.SetName(schedBtn, $"Đặt giờ {t.Title}");
+            schedBtn.Click += (_, _) => OpenScheduleFromTaskDialog(t);
+            DockPanel.SetDock(schedBtn, Dock.Right);
+            dp.Children.Add(schedBtn);
 
             var editBtn = new Button
             {
@@ -842,12 +1061,14 @@ internal sealed class TasksWindow : Window
                 if (data.TryGrantTaskReward(t, 5, DateTime.Today))
                     TaskRewarded?.Invoke(t);
                 save();
+                TasksChanged?.Invoke();
                 Render();
             };
             cb.Unchecked += (_, _) =>
             {
                 t.Done = false;
                 save();
+                TasksChanged?.Invoke();
                 Render();
             };
             dp.Children.Add(cb);
@@ -874,6 +1095,52 @@ internal sealed class TasksWindow : Window
                 }
             });
         }
+    }
+
+    void OpenScheduleFromTaskDialog(DailyTaskItem task)
+    {
+        var dlg = new Window
+        {
+            Owner = this,
+            Width = 340,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Topmost = Topmost
+        };
+        ImmortalUi.CreateCard(dlg, "Đặt giờ vào Linh Lịch", out var body);
+        body.Children.Add(new TextBlock { Text = task.Title, Foreground = ImmortalUi.GoldText, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+
+        var defTime = DateTime.Now.AddMinutes(15);
+        body.Children.Add(new TextBlock { Text = "Giờ bắt đầu & nhắc báo thức", Foreground = ImmortalUi.MutedText, FontSize = 12.5 });
+        var timeRow = ImmortalUi.TimePickerRow(defTime.Hour, defTime.Minute, out var getStartTime);
+        body.Children.Add(timeRow);
+
+        var row = new Grid { Margin = new Thickness(0, 8, 0, 0) };
+        row.ColumnDefinitions.Add(new ColumnDefinition());
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+        row.ColumnDefinitions.Add(new ColumnDefinition());
+        var cancel = ImmortalUi.PillButton("Hủy", false, (_, _) => dlg.Close());
+        var saveBtn = ImmortalUi.PillButton("Đặt lịch", true, (_, _) =>
+        {
+            var ts = getStartTime();
+            string hhmm = $"{ts.Hours:D2}:{ts.Minutes:D2}";
+            data.Schedules.Add(new ScheduleItem
+            {
+                DateYmd = task.DateYmd,
+                Time = hhmm,
+                ReminderTime = hhmm,
+                Icon = "📌",
+                Title = task.Title
+            });
+            save();
+            ScheduleChanged?.Invoke();
+            dlg.Close();
+        });
+        Grid.SetColumn(saveBtn, 2);
+        row.Children.Add(cancel);
+        row.Children.Add(saveBtn);
+        body.Children.Add(row);
+        dlg.ShowDialog();
     }
 }
 #endif
