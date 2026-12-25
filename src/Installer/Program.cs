@@ -315,37 +315,81 @@ internal static class Program
 
     private static void CreateShortcut(string shortcutPath, string targetPath, string workingDir, string description, string arguments = "")
     {
-        Type? shellType = Type.GetTypeFromProgID("WScript.Shell");
-        if (shellType == null) return;
-
-        object? shell = Activator.CreateInstance(shellType);
-        if (shell == null) return;
-
-        try
+        Exception? threadError = null;
+        var sta = new Thread(() =>
         {
-            object? shortcut = shellType.InvokeMember(
-                "CreateShortcut",
-                BindingFlags.InvokeMethod,
-                null,
-                shell,
-                [shortcutPath]);
-
-            if (shortcut == null) return;
-            Type scType = shortcut.GetType();
-            scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, [targetPath]);
-            scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, [workingDir]);
-            scType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, [description]);
-            scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, [$"{targetPath},0"]);
-            if (!string.IsNullOrEmpty(arguments))
+            try
             {
-                scType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, [arguments]);
+                string? dir = Path.GetDirectoryName(shortcutPath);
+                if (!string.IsNullOrEmpty(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+
+                Type? shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType == null) return;
+
+                object? shell = Activator.CreateInstance(shellType);
+                if (shell == null) return;
+
+                try
+                {
+                    object? shortcut = shellType.InvokeMember(
+                        "CreateShortcut",
+                        BindingFlags.InvokeMethod,
+                        null,
+                        shell,
+                        [shortcutPath]);
+
+                    if (shortcut == null) return;
+                    Type scType = shortcut.GetType();
+                    scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, [targetPath]);
+                    scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, [workingDir]);
+                    scType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, [description]);
+                    scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, [$"{targetPath},0"]);
+                    if (!string.IsNullOrEmpty(arguments))
+                    {
+                        scType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, [arguments]);
+                    }
+                    scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
+                    Marshal.FinalReleaseComObject(shortcut);
+                }
+                finally
+                {
+                    Marshal.FinalReleaseComObject(shell);
+                }
             }
-            scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
-            Marshal.FinalReleaseComObject(shortcut);
-        }
-        finally
+            catch (Exception ex)
+            {
+                threadError = ex;
+            }
+        });
+        sta.SetApartmentState(ApartmentState.STA);
+        sta.Start();
+        sta.Join();
+
+        // Fallback: if COM shortcut fails (e.g. restricted WSH policy), do not abort installation.
+        if (threadError != null)
         {
-            Marshal.FinalReleaseComObject(shell);
+            try
+            {
+                string psScript = $"$s=(New-Object -COM WScript.Shell).CreateShortcut('{shortcutPath.Replace("'", "''")}');" +
+                    $"$s.TargetPath='{targetPath.Replace("'", "''")}';" +
+                    $"$s.WorkingDirectory='{workingDir.Replace("'", "''")}';" +
+                    $"$s.Description='{description.Replace("'", "''")}';" +
+                    $"$s.IconLocation='{targetPath.Replace("'", "''")},0';" +
+                    (string.IsNullOrEmpty(arguments) ? "" : $"$s.Arguments='{arguments.Replace("'", "''")}';") +
+                    "$s.Save()";
+                using var p = Process.Start(new ProcessStartInfo
+                {
+                    FileName = "powershell.exe",
+                    Arguments = $"-NoProfile -WindowStyle Hidden -Command \"{psScript}\"",
+                    CreateNoWindow = true,
+                    UseShellExecute = false
+                });
+                p?.WaitForExit(5000);
+            }
+            catch { }
         }
     }
 }
@@ -388,6 +432,7 @@ internal sealed class InstallerForm : Form
         var lblSub = new Label
         {
             Text = "Trợ lý desktop & hình nền động Tiên Cảnh (bao gồm .NET Runtime & tài nguyên).",
+            UseMnemonic = false,
             ForeColor = Color.DimGray,
             Location = new Point(20, 46),
             AutoSize = true
@@ -516,7 +561,8 @@ internal sealed class InstallerForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Lỗi khi cài đặt:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            string detail = ex.InnerException?.Message ?? ex.Message;
+            MessageBox.Show(this, $"Lỗi khi cài đặt:\n{detail}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             btnInstall.Enabled = true;
             btnBrowse.Enabled = true;
             txtPath.Enabled = true;
