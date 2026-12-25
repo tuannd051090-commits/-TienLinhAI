@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>TienLinhAI-Setup</AssemblyName>
+    <Version>1.0.0</Version>
+    <Product>Tien Linh AI</Product>
+    <Company>TienLinhAI</Company>
+    <Description>Trinh cai dat Tien Linh AI cho Windows x64</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="payload.zip" Condition="Exists('payload.zip')" LogicalName="TienLinhAI.payload.zip" />
+  </ItemGroup>
+</Project>
