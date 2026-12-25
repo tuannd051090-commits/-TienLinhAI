@@ -9,4 +9,6 @@
 <EmbeddedResource Include="../../assets/characters/thanh-y/manifest.json" LogicalName="manifest.json"/>
 <Content Include="../../assets/characters/thanh-y/**/*" Exclude="../../assets/characters/thanh-y/**/.gitkeep;../../assets/characters/thanh-y/vfx/textures/sword-comet.png;../../assets/characters/thanh-y/vfx/textures/sword-ribbon.png" Link="assets/characters/thanh-y/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
 <Content Include="../../assets/scenes/**/*" Exclude="../../assets/scenes/**/.gitkeep" Link="assets/scenes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+<Content Include="../../assets/wallpapers/**/*" Exclude="../../assets/wallpapers/**/.gitkeep" Link="assets/wallpapers/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+<Content Include="../../assets/wallpapers/**/*" Exclude="../../assets/wallpapers/**/.gitkeep" Link="assets/wallpapers/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
 </ItemGroup></Project>
