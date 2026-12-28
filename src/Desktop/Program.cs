@@ -330,9 +330,6 @@ public partial class Pet:Window
 #endif
         swordTrip=settling=false;
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
-#if NET10_0_OR_GREATER
-        SyncAmbience();
-#endif
     }
     void Move(Pose state,double a,double b,Pose end){
         Pose prevPose=pose;
@@ -362,9 +359,6 @@ public partial class Pet:Window
                 ?Math.Clamp(distance/(H*(state==Pose.Walk?.42:1.2)),.38,7)
                 :Math.Clamp(distance/230,.5,7);
         pose=state;
-#if NET10_0_OR_GREATER
-        SyncAmbience();
-#endif
     }
 #if NET10_0_OR_GREATER
     void PlayPoseTransitionAudio(Pose from,Pose to){
@@ -390,9 +384,8 @@ public partial class Pet:Window
             return;
         }
         bool isNight=DateTime.Now.Hour>=20||DateTime.Now.Hour<5;
-        bool isCultivating=pose is Pose.Meditation or Pose.Sit or Pose.CastHandSeal||focusActive;
         bool sceneActive=p.Wallpaper.Enabled&&activeScene!=null&&!freeDesktopMode;
-        string? target=AudioSceneMapper.ResolveAmbienceEvent(activeScene?.Id,isCultivating,isNight,sceneActive);
+        string? target=AudioSceneMapper.ResolveAmbienceEvent(activeScene?.Id,isCultivating:false,isNight,sceneActive);
         if(force||!string.Equals(target,AudioManager.Shared.CurrentAmbienceEvent,StringComparison.OrdinalIgnoreCase))
             AudioManager.Shared.SetAmbience(target,1.5);
     }
