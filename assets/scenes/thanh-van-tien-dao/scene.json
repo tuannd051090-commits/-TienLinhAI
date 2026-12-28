@@ -22,10 +22,10 @@
     {
       "id": "walkway",
       "points": [
-        { "x": 0.025, "y": 0.835 },
-        { "x": 0.975, "y": 0.835 },
-        { "x": 0.975, "y": 0.885 },
-        { "x": 0.025, "y": 0.885 }
+        { "x": 0.025, "y": 0.830 },
+        { "x": 0.975, "y": 0.830 },
+        { "x": 0.975, "y": 0.865 },
+        { "x": 0.025, "y": 0.865 }
       ]
     },
     {
@@ -132,11 +132,11 @@
       "id": "bottom-stone-path",
       "isFlightRoute": false,
       "points": [
-        { "x": 0.06, "y": 0.86 },
-        { "x": 0.28, "y": 0.86 },
-        { "x": 0.50, "y": 0.86 },
-        { "x": 0.72, "y": 0.86 },
-        { "x": 0.94, "y": 0.86 }
+        { "x": 0.06, "y": 0.848 },
+        { "x": 0.28, "y": 0.848 },
+        { "x": 0.50, "y": 0.848 },
+        { "x": 0.72, "y": 0.848 },
+        { "x": 0.94, "y": 0.848 }
       ]
     },
     {
@@ -162,7 +162,7 @@
     }
   ],
   "spots": [
-    { "id": "stand-center", "name": "Giữa đường đá", "kind": "stand", "x": 0.50, "y": 0.86, "preferFlipLeft": false },
+    { "id": "stand-center", "name": "Giữa đường đá", "kind": "stand", "x": 0.50, "y": 0.848, "preferFlipLeft": false },
     { "id": "sit-rest-pavilion", "name": "Ghế đá dưới hoa", "kind": "sit", "x": 0.92, "y": 0.716, "preferFlipLeft": true },
     { "id": "read-pavilion", "name": "Đình đọc sách trên đỉnh", "kind": "read", "x": 0.11, "y": 0.414, "preferFlipLeft": false },
     { "id": "sleep-pavilion", "name": "Trường kỷ nghỉ ngơi", "kind": "sleep", "x": 0.11, "y": 0.414, "preferFlipLeft": true },

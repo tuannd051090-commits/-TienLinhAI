@@ -219,7 +219,8 @@ public partial class Pet:Window
         fairy.View.LostMouseCapture+=(_,_)=>{drag=false;
 #if NET10_0_OR_GREATER
             if(p.Wallpaper.Enabled && activeScene!=null && !Testing){
-                var (nx,ny)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
+                var wb=GetWallpaperBounds();
+                var (nx,ny)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
                 if(sceneNav.IsDraggedOutOfScene(activeScene,nx,ny)){
                     freeDesktopMode=true;
                     ShowBubble("Chuyển sang chế độ Desktop tự do.",3);
@@ -708,10 +709,11 @@ public partial class Pet:Window
         if(activeScene==null)return;
         freeDesktopMode=false;
         sceneEventBus.Publish(new SceneChangedEvent(activeScene.Id,activeScene.Name,Environment.TickCount64));
-        var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
+        var wb=GetWallpaperBounds();
+        var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
         var nearest=sceneNav.ClampToNearestWalkable(activeScene,curNx,curNy);
         sceneNormX=nearest.X;sceneNormY=nearest.Y;
-        (x,y)=SceneNavigationEngine.ToScreenCoordinates(sceneNormX,sceneNormY,work.Left,work.Top,work.Width,work.Height,W,H);
+        (x,y)=SceneNavigationEngine.ToScreenCoordinates(sceneNormX,sceneNormY,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
         Place();
         // Trigger an immediate walk/fly inside the newly applied scene so the user sees Thanh Y move right away
         if(p.Wallpaper.Enabled && !paused && !drag && !Testing)
@@ -733,7 +735,8 @@ public partial class Pet:Window
         if(now-lastWallpaperSyncMs>=33){
             lastWallpaperSyncMs=now;
             var scr=Forms.Screen.FromHandle(handle);
-            var (nx,ny)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
+            var wb=scr.Bounds;
+            var (nx,ny)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
             if(IsSceneNavigationActive && !drag){sceneNormX=nx;sceneNormY=ny;}
             double vx=duration>0?(tx-startX)/Math.Max(0.1,duration):0;
             double vy=duration>0?(ty-originY)/Math.Max(0.1,duration):0;
@@ -969,8 +972,11 @@ public partial class Pet:Window
     long activeSince;
     bool notifyError;
 #if NET10_0_OR_GREATER
+    System.Drawing.Rectangle GetWallpaperBounds()=>
+        (handle!=0?Forms.Screen.FromHandle(handle):Forms.Screen.FromPoint(new((int)Math.Round(x+W/2),(int)Math.Round(y+H/2)))).Bounds;
     bool ChooseInScene(SceneDefinition scene,Intent intent){
-        var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,work.Left,work.Top,work.Width,work.Height,W,H);
+        var wb=GetWallpaperBounds();
+        var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
         SceneSpotKind? desiredKind=intent switch{
             Intent.Meditate=>SceneSpotKind.Meditate,
             Intent.Sleep=>SceneSpotKind.Sleep,
@@ -1014,7 +1020,7 @@ public partial class Pet:Window
         }
 
         var plan=sceneNav.PlanMove(scene,curNx,curNy,targetNx,targetNy,allowFlight:true,spot:spot);
-        var (destX,destY)=SceneNavigationEngine.ToScreenCoordinates(plan.TargetNormalizedX,plan.TargetNormalizedY,work.Left,work.Top,work.Width,work.Height,W,H);
+        var (destX,destY)=SceneNavigationEngine.ToScreenCoordinates(plan.TargetNormalizedX,plan.TargetNormalizedY,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
         double dist=Math.Sqrt(Math.Pow(destX-x,2)+Math.Pow(destY-y,2));
 
         Pose endPose=intent==Intent.Cast?Pose.Magic:desiredKind switch{
@@ -1177,7 +1183,8 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
                 if(IsSceneNavigationActive){
                     work=screen.WorkingArea;
-                    (x,y)=SceneNavigationEngine.ToScreenCoordinates(sceneNormX,sceneNormY,work.Left,work.Top,work.Width,work.Height,W,H);
+                    var wb=screen.Bounds;
+                    (x,y)=SceneNavigationEngine.ToScreenCoordinates(sceneNormX,sceneNormY,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
                 }
 #endif
                 Place();

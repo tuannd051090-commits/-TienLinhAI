@@ -22,10 +22,10 @@
     {
       "id": "walkway",
       "points": [
-        { "x": 0.025, "y": 0.785 },
-        { "x": 0.975, "y": 0.785 },
-        { "x": 0.975, "y": 0.835 },
-        { "x": 0.025, "y": 0.835 }
+        { "x": 0.025, "y": 0.790 },
+        { "x": 0.975, "y": 0.790 },
+        { "x": 0.975, "y": 0.822 },
+        { "x": 0.025, "y": 0.822 }
       ]
     },
     {
@@ -58,10 +58,10 @@
     {
       "id": "platform_4",
       "points": [
-        { "x": 0.50, "y": 0.440 },
-        { "x": 0.68, "y": 0.440 },
-        { "x": 0.68, "y": 0.476 },
-        { "x": 0.50, "y": 0.476 }
+        { "x": 0.48, "y": 0.440 },
+        { "x": 0.60, "y": 0.440 },
+        { "x": 0.60, "y": 0.476 },
+        { "x": 0.48, "y": 0.476 }
       ]
     },
     {
@@ -129,10 +129,10 @@
     { "id": "stand-stream", "name": "Hành lang rừng trúc", "kind": "stand", "x": 0.50, "y": 0.81, "preferFlipLeft": false },
     { "id": "read-desk", "name": "Thư phòng trúc lâm", "kind": "read", "x": 0.13, "y": 0.593, "preferFlipLeft": false },
     { "id": "sleep-pavilion", "name": "Trường kỷ thư phòng", "kind": "sleep", "x": 0.13, "y": 0.593, "preferFlipLeft": true },
-    { "id": "sit-pavilion", "name": "Đình gỗ trên đồi", "kind": "sit", "x": 0.56, "y": 0.454, "preferFlipLeft": true },
+    { "id": "sit-pavilion", "name": "Đình gỗ trên đồi", "kind": "sit", "x": 0.54, "y": 0.456, "preferFlipLeft": true },
     { "id": "view-bridge", "name": "Cầu gỗ qua suối", "kind": "view", "x": 0.42, "y": 0.63, "preferFlipLeft": false },
     { "id": "meditate-bamboo", "name": "Thềm đá tĩnh tâm", "kind": "meditate", "x": 0.84, "y": 0.502, "preferFlipLeft": true },
-    { "id": "sword-gazebo", "name": "Ngự kiếm qua rừng trúc", "kind": "swordMount", "x": 0.58, "y": 0.458, "preferFlipLeft": true },
+    { "id": "sword-gazebo", "name": "Ngự kiếm qua rừng trúc", "kind": "swordMount", "x": 0.54, "y": 0.456, "preferFlipLeft": true },
     { "id": "spell-terrace", "name": "Thềm đá tụ linh", "kind": "spellCast", "x": 0.84, "y": 0.502, "preferFlipLeft": false }
   ],
   "weather": { "defaultWeather": "Clear", "supportedWeathers": ["Clear", "Breeze", "Mist"], "particleDensity": 0.5 },

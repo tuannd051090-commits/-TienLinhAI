@@ -29,7 +29,6 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     public CharacterRenderer(){
         HorizontalContentAlignment=HorizontalAlignment.Stretch;
         VerticalContentAlignment=VerticalAlignment.Stretch;
-        Content=fallback;
 #if NET10_0_OR_GREATER
         canvas.Children.Add(outgoing);
         canvas.Children.Add(image);
@@ -38,8 +37,11 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
         tg.Children.Add(poseRotate);
         image.RenderTransform=tg;
         box.Child=canvas;
+        Content=box;
         Loaded+=(_,_)=>{Assets.Shared.Changed+=Refresh;Refresh();};
         Unloaded+=(_,_)=>Assets.Shared.Changed-=Refresh;
+#else
+        Content=fallback;
 #endif
     }
     void Refresh()=>Draw(current,last,left,quiet);
@@ -182,6 +184,11 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
             return;
         }
         owner=null;active=null;image.Source=null;
+        current=pose;
+        if(Directory.Exists(Assets.Locate())){
+            if(Content!=box)Content=box;
+            return;
+        }
 #endif
         current=pose;
         if(Content!=fallback)Content=fallback;
@@ -198,7 +205,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
         if(effectPose==pose&&effectQuiet==silent)return;
         effectPose=pose;effectQuiet=silent;
         // Skip expensive software Gaussian DropShadowEffect when no hardware GPU acceleration is available (Tier < 2)
-        if(silent||(RenderCapability.Tier>>16)<2){
+        if(silent||(RenderCapability.Tier>>16)<2||pose is Pose.Fly or Pose.Jump or Pose.Fall or Pose.Landing or Pose.Walk or Pose.Run or Pose.RunBell or Pose.Dragged){
             image.Effect=null;
             return;
         }

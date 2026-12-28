@@ -141,7 +141,32 @@ public partial class Pet
         displayStack.Children.Add(new TextBlock{Text="Hiển thị nhân vật",FontSize=13.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,6)});
         SliderRow(displayStack,"Chiều cao",120,340,Height,v=>{Height=p.Size=v;Width=v*180/210;Place();});
         SliderRow(displayStack,"Độ rõ",.25,1,Opacity,v=>Opacity=p.Alpha=v);
-        tabProfile.Children.Add(SectionCard(displayStack,new Thickness(0)));
+        tabProfile.Children.Add(SectionCard(displayStack));
+
+        var updateStack=new StackPanel();
+        var curVer=GitHubUpdateChecker.GetCurrentVersion().ToString(3);
+        updateStack.Children.Add(new TextBlock{Text="Cập nhật từ GitHub",FontSize=13.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,6)});
+        var updateRow=new Grid();
+        updateRow.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+        updateRow.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+        var updateStatus=new TextBlock{Text=$"Phiên bản hiện tại: v{curVer}",Foreground=mutedColor,FontSize=12,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
+        Button? checkUpdateBtn=null;
+        checkUpdateBtn=ImmortalUi.PillButton("Kiểm tra cập nhật",false,async (_,_)=>{
+            if(checkUpdateBtn==null)return;
+            checkUpdateBtn.IsEnabled=false;
+            checkUpdateBtn.Content="Đang kiểm tra...";
+            updateStatus.Text="Đang kết nối GitHub...";
+            try{
+                await RunUpdateCheckAsync(updateStatus);
+            }finally{
+                checkUpdateBtn.Content="Kiểm tra cập nhật";
+                checkUpdateBtn.IsEnabled=true;
+            }
+        },12);
+        Grid.SetColumn(checkUpdateBtn,1);
+        updateRow.Children.Add(updateStatus);updateRow.Children.Add(checkUpdateBtn);
+        updateStack.Children.Add(updateRow);
+        tabProfile.Children.Add(SectionCard(updateStack,new Thickness(0)));
 
         // Tab 2: VFX & Breakthrough History
         var v=p.Effects;
@@ -268,6 +293,38 @@ public partial class Pet
         catch(Exception e){Program.Log(e);AudioManager.Shared.PlayError();MessageBox.Show("Không thể sao lưu. Hãy kiểm tra thư mục dữ liệu.");}
     }
 #if NET10_0_OR_GREATER
+    async Task RunUpdateCheckAsync(TextBlock? statusTarget=null){
+        var res=await GitHubUpdateChecker.CheckForUpdatesAsync();
+        if(!res.Success){
+            AudioManager.Shared.PlayError();
+            string err=res.ErrorMessage??"Không thể kiểm tra cập nhật.";
+            if(statusTarget!=null)statusTarget.Text=err;
+            else MessageBox.Show(err,"Kiểm tra cập nhật");
+            return;
+        }
+        if(res.UpdateAvailable){
+            AudioManager.Shared.PlayNotification();
+            string msg=$"Đã có bản mới v{res.LatestVersion} (hiện tại v{res.CurrentVersion}).";
+            if(statusTarget!=null)statusTarget.Text=msg;
+            string url=res.InstallerDownloadUrl??res.ReleaseUrl;
+            var ans=MessageBox.Show(
+                $"{msg}\n\n{res.ReleaseName}\n\nMở trang tải bản cài đặt từ GitHub ngay?",
+                "Cập nhật Tiên Linh AI",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Information);
+            if(ans==MessageBoxResult.Yes){
+                try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url){UseShellExecute=true});}
+                catch(Exception ex){Program.Log(ex);}
+            }
+        }else{
+            AudioManager.Shared.PlaySuccess();
+            string msg=res.ErrorMessage??$"Bạn đang dùng bản mới nhất (v{res.CurrentVersion}).";
+            if(statusTarget!=null)statusTarget.Text=msg;
+            else MessageBox.Show(msg,"Kiểm tra cập nhật");
+        }
+    }
+#endif
+#if NET10_0_OR_GREATER
     AnimationPreview? viewer;
     void OpenPreview(){
         if(viewer!=null){viewer.Activate();return;}
@@ -369,6 +426,9 @@ public partial class Pet
         AddTo(settingsMenu.DropDownItems,"Tải lại tài nguyên",async ()=>await Task.WhenAll(Assets.Shared.Reload(),VfxPack.Reload(),SpellPack.Reload()));
 #endif
         AddTo(settingsMenu.DropDownItems,"Sao lưu tiến trình",Backup);
+#if NET10_0_OR_GREATER
+        AddTo(settingsMenu.DropDownItems,"Kiểm tra cập nhật",async ()=>await RunUpdateCheckAsync());
+#endif
         menu.Items.Add(settingsMenu);
 
         menu.Opening+=(_,_)=>UpdateRealmMenu();
