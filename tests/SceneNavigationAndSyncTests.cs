@@ -132,4 +132,40 @@ public sealed class SceneNavigationAndSyncTests
         Assert.NotNull(mp);
         Assert.True(SceneNavigationEngine.PointInPolygon(mp!.X, mp.Y, scene.ActivityZones[0].Points));
     }
+
+    [Theory]
+    [InlineData("lien-hoa-linh-tri", 0.50, 0.775, 0.182, 0.632, 0.790)]
+    [InlineData("thanh-van-tien-dao", 0.50, 0.848, 0.180, 0.414, 0.865)]
+    [InlineData("truc-lam-tinh-vien", 0.50, 0.806, 0.217, 0.593, 0.822)]
+    [InlineData("nguyet-cung-tien-canh", 0.50, 0.756, 0.180, 0.550, 0.772)]
+    [InlineData("thien-kiep-linh-son", 0.50, 0.766, 0.145, 0.660, 0.782)]
+    public void Navigation_AllFiveScenes_EnforceWalkwayBlockedAndFlight(
+        string sceneId,
+        double walkX,
+        double walkY,
+        double blockedX,
+        double blockedY,
+        double walkwayMaxY)
+    {
+        var mgr = new SceneManager();
+        mgr.Reload();
+        var scene = mgr.Find(sceneId)!.Definition;
+        var nav = new SceneNavigationEngine();
+
+        Assert.True(nav.IsPointInWalkableArea(scene, walkX, walkY));
+        Assert.False(nav.IsPointInWalkableArea(scene, blockedX, blockedY));
+        Assert.False(nav.IsPointInWalkableArea(scene, 0.50, 0.93)); // below walkway / outer curb
+        Assert.False(nav.IsPointInWalkableArea(scene, 0.10, 0.15)); // sky / icon safe zone
+
+        var clamped = nav.ClampToNearestWalkable(scene, 0.50, 0.93);
+        Assert.InRange(clamped.Y, 0.20, walkwayMaxY + 0.001);
+
+        var walkPlan = nav.PlanMove(scene, 0.30, walkY, 0.70, walkY, allowFlight: true);
+        Assert.False(walkPlan.RequiresFlight);
+
+        var swordSpot = nav.FindRandomSpot(scene, SceneSpotKind.SwordMount, new Random(1));
+        Assert.NotNull(swordSpot);
+        var flightPlan = nav.PlanMove(scene, walkX, walkY, swordSpot!.X, swordSpot.Y, allowFlight: true, spot: swordSpot);
+        Assert.True(flightPlan.RequiresFlight);
+    }
 }

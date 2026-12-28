@@ -31,6 +31,12 @@ public partial class Pet
     }
 
     void Explore(){
+#if NET10_0_OR_GREATER
+        if(IsSceneNavigationActive && activeScene!=null){
+            ChooseInScene(activeScene,Intent.Roam);
+            return;
+        }
+#endif
         Place();
         var options=icons.Where(i=>work.Contains(i.Area)&&i.Area.Top>=work.Top+H
             && i.Area!=target?.Area && i.Area.Left+i.Area.Width/2>=work.Left+W/2
@@ -101,6 +107,16 @@ public partial class Pet
         Detach();
         var floorWork=Forms.Screen.FromPoint(new((int)(x+W/2),(int)(y+H/2))).WorkingArea;
         work=floorWork;
+#if NET10_0_OR_GREATER
+        if(IsSceneNavigationActive && activeScene!=null){
+            var wb=GetWallpaperBounds();
+            var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(x,y,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
+            var nearest=sceneNav.ClampToNearestWalkable(activeScene,curNx,curNy);
+            var (destX,destY)=SceneNavigationEngine.ToScreenCoordinates(nearest.X,nearest.Y,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
+            Move(Math.Abs(destY-y)>1.2*H?Pose.Fly:Pose.Fall,destX,destY,Pose.Landing);
+            return;
+        }
+#endif
         Move(Math.Abs(work.Bottom-H-y)>1.2*H?Pose.Fly:Pose.Fall,Math.Clamp(x,work.Left,Math.Max(work.Left,work.Right-W)),work.Bottom-H,Pose.Landing);
     }
 
@@ -118,6 +134,10 @@ public partial class Pet
             work=winWork;
             left=safe.X;
             top=safe.Y;
+            if(duration==0&&pose==Pose.PeekWindow&&!safe.IsTopEdge){
+                flip=safe.LookLeft;
+                Select(CompanionPoseFor(perchKind,focusActive,0,isTopEdge:false),6);
+            }
         }else if(target!=null){
             var spot=icons.Where(i=>i.Name==target.Name).OrderBy(i=>Math.Abs(i.Area.X-target.Area.X)+Math.Abs(i.Area.Y-target.Area.Y)).FirstOrDefault();
             if(spot==null||!work.Contains(spot.Area)||spot.Area.Top<work.Top+H){FallFromEdge();return;}

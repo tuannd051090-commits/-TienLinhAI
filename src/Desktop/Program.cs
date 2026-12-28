@@ -894,7 +894,14 @@ public partial class Pet:Window
                 double dist=step.RangeH*H;
                 double targetX=flip?Math.Max(work.Left,x-dist):Math.Min(work.Right-W,x+dist);
                 if(Math.Abs(targetX-x)<H*0.25)targetX=x>work.Left+work.Width/2?Math.Max(work.Left,x-dist):Math.Min(work.Right-W,x+dist);
-                Move(pId,targetX,work.Bottom-H,Pose.Idle);
+                double targetY=work.Bottom-H;
+                if(IsSceneNavigationActive && activeScene!=null){
+                    var wb=GetWallpaperBounds();
+                    var (curNx,curNy)=SceneNavigationEngine.ToNormalizedCoordinates(targetX,y,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
+                    var nearest=sceneNav.ClampToNearestWalkable(activeScene,curNx,curNy);
+                    (targetX,targetY)=SceneNavigationEngine.ToScreenCoordinates(nearest.X,nearest.Y,wb.Left,wb.Top,wb.Width,wb.Height,W,H);
+                }
+                Move(pId,targetX,targetY,Pose.Idle);
             }else if(pId==Pose.RunBell){
                 StartBellPatrol(sec);
             }else{
@@ -1121,7 +1128,14 @@ public partial class Pet:Window
             return;
         }
         switch(pose){
-            case Pose.Thinking:Explore();break;
+            case Pose.Thinking:
+#if NET10_0_OR_GREATER
+                if(IsSceneNavigationActive && activeScene!=null)ChooseInScene(activeScene,Intent.Roam);
+                else Explore();
+#else
+                Explore();
+#endif
+                break;
             case Pose.Angry:Select(Pose.Sad,1.6);break;
             case Pose.Working:
                 if(!IsSceneNavigationActive)CastAutoSpell();
