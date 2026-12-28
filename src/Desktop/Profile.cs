@@ -375,10 +375,10 @@ public partial class Pet
             item.Click+=(_,_)=>{run(item.Checked);Save();};items.Add(item);
         }
 #if NET10_0_OR_GREATER
-        AddTo(menu.Items,"Linh Lịch",OpenCalendar);
+        AddTo(menu.Items,"Lịch",OpenCalendar);
         AddTo(menu.Items,"Việc hôm nay",OpenTasks);
         AddTo(menu.Items,"Đả tọa tập trung",OpenFocus);
-        AddTo(menu.Items,"Linh Chung",OpenAlarms);
+        AddTo(menu.Items,"Báo thức",OpenAlarms);
         AddTo(menu.Items,"Ghi chú",OpenNotes);
         AddTo(menu.Items,"Nhật ký tu luyện",OpenJournal);
         menu.Items.Add(new Forms.ToolStripSeparator());

@@ -36,7 +36,7 @@ internal sealed class CalendarWindow : Window
         Width = 400;
         Height = 565;
         MinWidth = 340;
-        ImmortalUi.CreateCard(this, "Linh Lịch", out var body, panelKey: "calendar");
+        ImmortalUi.CreateCard(this, "Lịch", out var body, panelKey: "calendar");
 
         var topBar = new DockPanel { Margin = new Thickness(0, -2, 0, 10) };
         var leftControls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
@@ -1002,7 +1002,7 @@ internal sealed class TasksWindow : Window
                 Foreground = ImmortalUi.GoldText,
                 Cursor = Cursors.Hand,
                 Padding = new Thickness(4, 2, 4, 2),
-                ToolTip = "Đặt giờ vào Linh Lịch (có báo thức)"
+                ToolTip = "Đặt giờ vào Lịch (có báo thức)"
             };
             AutomationProperties.SetName(schedBtn, $"Đặt giờ {t.Title}");
             schedBtn.Click += (_, _) => OpenScheduleFromTaskDialog(t);
@@ -1107,7 +1107,7 @@ internal sealed class TasksWindow : Window
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Topmost = Topmost
         };
-        ImmortalUi.CreateCard(dlg, "Đặt giờ vào Linh Lịch", out var body);
+        ImmortalUi.CreateCard(dlg, "Đặt giờ vào Lịch", out var body);
         body.Children.Add(new TextBlock { Text = task.Title, Foreground = ImmortalUi.GoldText, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
 
         var defTime = DateTime.Now.AddMinutes(15);

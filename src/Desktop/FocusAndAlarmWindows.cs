@@ -353,7 +353,7 @@ internal sealed class AlarmWindow : Window
         Width = 400;
         Height = 545;
         MinWidth = 320;
-        ImmortalUi.CreateCard(this, "Linh Chung", out var body, panelKey: "alarm");
+        ImmortalUi.CreateCard(this, "Báo thức", out var body, panelKey: "alarm");
 
         var dock = new DockPanel { Height = 422 };
         DockPanel.SetDock(statusText, Dock.Top);

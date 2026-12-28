@@ -70,7 +70,7 @@ public static class ActionRegistry
     [
         // 5 hành động mới từ ThanhY-ActionConcept-V1
         new("RunBell", "Chạy lắc chuông", ActionCategory.Concept, 2800, 800, 15000, 2.4, 1.0, true, "default"),
-        new("ReadCalendar", "Đọc Linh Lịch", ActionCategory.Concept, 2400, 1000, 12000, 1.2, 1.0, true, "default"),
+        new("ReadCalendar", "Đọc Lịch", ActionCategory.Concept, 2400, 1000, 12000, 1.2, 1.0, true, "default"),
         new("WriteNotes", "Ngồi ghi chép", ActionCategory.Concept, 2600, 1000, 15000, 1.0, 1.0, true, "default"),
         new("CastHandSeal", "Kết ấn tụ khí", ActionCategory.Concept, 2000, 600, 8000, 1.8, 1.0, true, "default"),
         new("SummonSword", "Triệu hồi linh kiếm", ActionCategory.Concept, 3200, 1200, 10000, 2.8, 1.0, true, "sword"),
