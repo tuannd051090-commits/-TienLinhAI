@@ -575,8 +575,21 @@ internal static class ImmortalUi
             b.Click += onClick;
             return b;
         }
-        var closeBtn = WinBtn("✕", "Đóng", (_, _) => host.Hide());
-        var minBtn = WinBtn("—", "Thu gọn", (_, _) => host.Hide());
+        var closeBtn = WinBtn("✕", "Đóng", (_, _) => { AudioManager.Shared.PlayClick(); host.Hide(); });
+        var minBtn = WinBtn("—", "Thu gọn", (_, _) => { AudioManager.Shared.PlayClick(); host.Hide(); });
+        bool wasShown = false;
+        host.IsVisibleChanged += (_, _) =>
+        {
+            if (host.IsVisible)
+            {
+                wasShown = true;
+                AudioManager.Shared.PlayOpenPanel();
+            }
+            else if (wasShown)
+            {
+                AudioManager.Shared.PlayClosePanel();
+            }
+        };
         host.StateChanged += (_, _) =>
         {
             if (host.WindowState == WindowState.Minimized && !host.ShowInTaskbar)
@@ -765,6 +778,8 @@ internal static class ImmortalUi
                 </ControlTemplate.Triggers>
             </ControlTemplate>
             """);
+        btn.MouseEnter += (_, _) => AudioManager.Shared.PlayHover();
+        btn.Click += (_, _) => AudioManager.Shared.PlayClick();
         btn.Click += onClick;
         return btn;
     }

@@ -6,7 +6,10 @@
 <ProjectReference Include="../Core/Core.csproj"/>
 <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0"/>
 <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45"/>
+<PackageReference Include="NAudio" Version="3.4.0"/>
+<PackageReference Include="NAudio.Vorbis" Version="3.0.0"/>
 <EmbeddedResource Include="../../assets/characters/thanh-y/manifest.json" LogicalName="manifest.json"/>
+<Content Include="../../assets/audio/**/*" Exclude="../../assets/audio/**/.gitkeep" Link="assets/audio/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
 <Content Include="../../assets/characters/thanh-y/**/*" Exclude="../../assets/characters/thanh-y/**/.gitkeep;../../assets/characters/thanh-y/vfx/textures/sword-comet.png;../../assets/characters/thanh-y/vfx/textures/sword-ribbon.png" Link="assets/characters/thanh-y/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
 <Content Include="../../assets/scenes/**/*" Exclude="../../assets/scenes/**/.gitkeep" Link="assets/scenes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
 <Content Include="../../assets/wallpapers/**/*" Exclude="../../assets/wallpapers/**/.gitkeep" Link="assets/wallpapers/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>

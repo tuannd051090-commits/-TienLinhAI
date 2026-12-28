@@ -16,3 +16,9 @@ Tách bộ dựng hình khỏi Progress. Thêm nạp PNG, lưới, atlas, biến
 
 ## ThanhY HD V3.1
 Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự, giải mã theo kích thước hiển thị, bổ sung phản ứng cục bộ. Tách thời gian hai ngày tại nửa đêm. Ghi nhận mốc tu luyện trước khi phát hiệu ứng sau khi thả nhân vật. Xem docs/HD-V3.1-PERF.md.
+
+## Hệ thống Âm thanh Tiên Linh AI
+- Tích hợp 31 âm thanh nguyên bản từ `SoundPack` và `SkillSoundPack` vào `assets/audio/` (WAV cho UI/tu luyện/chiêu thức, OGG Vorbis cho nhạc nền).
+- Xây dựng `AudioManager` dùng `NAudio` + `NAudio.Vorbis` chạy hoàn toàn offline, preload hiệu ứng thường dùng, chống trùng/spam hover (180ms), giới hạn 6 kênh SFX đồng thời và crossfade nhạc nền 1.5 giây.
+- Đồng bộ âm thanh tương tác UI, tu luyện, chiêu thức (bao gồm trễ 1400ms cho Tử Tiêu Thần Lôi và chọn âm thanh trong Combo Studio) và nhạc nền thông minh theo 5 tiên cảnh.
+- Bổ sung tab cài đặt **Âm thanh** với thanh trượt âm lượng tổng, nhạc nền, tương tác, tu luyện, chiêu thức, nút nghe thử và lưu bền vững qua SQLite.

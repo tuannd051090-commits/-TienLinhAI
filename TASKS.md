@@ -1444,3 +1444,22 @@ P1 | TASK-805 | DONE | src/Core/PerformanceManager.cs, src/Core/SceneAssetManage
 - [x] Tối ưu tài nguyên & `SceneAssetManager` (giải phóng tài nguyên khi đổi cảnh, kiểm tra dung lượng tài nguyên).
 - [x] Đóng gói `win-x64` tự chứa (`dist/ImmortalWorld/TienLinhAI.exe`, `Install-Startup.cmd`, `Uninstall-Cleanup.cmd`, `SHA256.txt`) & kiểm thử khói trên EXE đã publish.
 - [x] Cập nhật tài liệu bản quyền/giấy phép (`THIRD_PARTY_NOTICES.md`, GPL-3.0).
+
+---
+
+# V. HỆ THỐNG ÂM THANH TIÊN LINH AI
+
+## TASK-901: Tích hợp hệ thống âm thanh Tiên Linh AI (31 âm thanh nguyên bản)
+
+Ưu tiên | Sau | Trạng thái | Tệp | Build | Test | Commit | Còn lại
+---|---|---|---|---|---|---|---
+P0 | TASK-806 | DONE | assets/audio, src/Core/AudioOptions.cs, src/Core/AudioManifest.cs, src/Core/AudioSceneMapper.cs, src/Core/Progress.cs, src/Desktop/AudioManager.cs, src/Desktop/Desktop.csproj, src/Desktop/ImmortalTheme.cs, src/Desktop/ImmortalMenu.cs, src/Desktop/Profile.cs, src/Desktop/Program.cs, src/Desktop/ComboStudioWindow.cs, tests/AudioTests.cs | Release 0 warning, 0 error | 172/172 xUnit đạt | đang commit | Smoke `--smoke` gặp lỗi sẵn có tại `VfxCheck.cs` (`Magic render` timeout)
+
+- [x] Giải nén `TienLinhAI-SoundPack-v1.0.zip` và `TienLinhAI-SkillSoundPack-v1.0.zip` vào `assets/audio/`.
+- [x] Đọc `manifest.json` và `skills_manifest.json` qua `AudioManifest` (WAV cho UI/tu luyện/chiêu thức, OGG cho nhạc nền).
+- [x] Xây dựng `AudioManager` dùng `NAudio` + `NAudio.Vorbis` chạy offline, preload hiệu ứng thường dùng, giới hạn hover (180ms) và polyphony (tối đa 6 voice).
+- [x] Tích hợp âm thanh tương tác UI (`startup`, `click`, `hover`, `open_panel`, `close_panel`, `notification`, `success`, `error`).
+- [x] Tích hợp âm thanh tu luyện và chiêu thức đồng bộ animation (`cultivation_start`, `cultivation_end`, `breakthrough`, `level_up`, `achievement`, `lotus_bloom`, `spirit_collect`, `sword_fly`, `ten_thousand_swords`, `heavenly_thunder`, `lotus_shield`, `sword_qi`, và chọn 10 chiêu thức trong Combo Studio).
+- [x] Tích hợp nhạc nền thông minh chuyển theo tiên cảnh với crossfade 1.5 giây (`lotus_pond`, `mountain_sanctuary`, `celestial_palace`, `night_cultivation`, `immortal_cave`).
+- [x] Bổ sung tab **Âm thanh** trong Hồ sơ & Cài đặt (bật/tắt, âm lượng tổng/từng nhóm, nút nghe thử, lưu vào SQLite).
+- [x] Kiểm thử 172/172 xUnit (bao gồm giải mã toàn bộ 26 WAV và 5 OGG) và build Release 0 warning, 0 error.

@@ -110,21 +110,25 @@ public partial class Pet
         heroStack.Children.Add(bar);
         cardBody.Children.Add(SectionCard(heroStack));
 
-        // Clean 2-tab switcher to prevent vertical clutter
+        // Clean 3-tab switcher to prevent vertical clutter
         var tabProfile=new StackPanel();
         var tabEffects=new StackPanel{Visibility=Visibility.Collapsed};
-        var tabBar=new UniformGrid{Columns=2,Margin=new Thickness(0,0,0,10)};
-        Button? b1=null,b2=null;
-        void SelectTab(bool profileTab){
-            tabProfile.Visibility=profileTab?Visibility.Visible:Visibility.Collapsed;
-            tabEffects.Visibility=profileTab?Visibility.Collapsed:Visibility.Visible;
-            if(b1!=null){b1.Background=profileTab?ImmortalUi.PillBg:ImmortalUi.OutlineBg;b1.BorderBrush=profileTab?ImmortalUi.GoldBrush:ImmortalUi.ItemBorder;}
-            if(b2!=null){b2.Background=!profileTab?ImmortalUi.PillBg:ImmortalUi.OutlineBg;b2.BorderBrush=!profileTab?ImmortalUi.GoldBrush:ImmortalUi.ItemBorder;}
+        var tabAudio=new StackPanel{Visibility=Visibility.Collapsed};
+        var tabBar=new UniformGrid{Columns=3,Margin=new Thickness(0,0,0,10)};
+        Button? b1=null,b2=null,b3=null;
+        void SelectTab(int idx){
+            tabProfile.Visibility=idx==0?Visibility.Visible:Visibility.Collapsed;
+            tabEffects.Visibility=idx==1?Visibility.Visible:Visibility.Collapsed;
+            tabAudio.Visibility=idx==2?Visibility.Visible:Visibility.Collapsed;
+            if(b1!=null){b1.Background=idx==0?ImmortalUi.PillBg:ImmortalUi.OutlineBg;b1.BorderBrush=idx==0?ImmortalUi.GoldBrush:ImmortalUi.ItemBorder;}
+            if(b2!=null){b2.Background=idx==1?ImmortalUi.PillBg:ImmortalUi.OutlineBg;b2.BorderBrush=idx==1?ImmortalUi.GoldBrush:ImmortalUi.ItemBorder;}
+            if(b3!=null){b3.Background=idx==2?ImmortalUi.PillBg:ImmortalUi.OutlineBg;b3.BorderBrush=idx==2?ImmortalUi.GoldBrush:ImmortalUi.ItemBorder;}
         }
-        b1=ImmortalUi.PillButton("Tiên y & Hiển thị",true,(_, _)=>SelectTab(true),12);
-        b2=ImmortalUi.PillButton("Hiệu ứng & Lịch sử",false,(_, _)=>SelectTab(false),12);
-        b1.Margin=new Thickness(0,0,4,0);b2.Margin=new Thickness(4,0,0,0);
-        tabBar.Children.Add(b1);tabBar.Children.Add(b2);
+        b1=ImmortalUi.PillButton("Tiên y & Hiển thị",true,(_, _)=>SelectTab(0),12);
+        b2=ImmortalUi.PillButton("Hiệu ứng & Lịch sử",false,(_, _)=>SelectTab(1),12);
+        b3=ImmortalUi.PillButton("Âm thanh",false,(_, _)=>SelectTab(2),12);
+        b1.Margin=new Thickness(0,0,3,0);b2.Margin=new Thickness(3,0,3,0);b3.Margin=new Thickness(3,0,0,0);
+        tabBar.Children.Add(b1);tabBar.Children.Add(b2);tabBar.Children.Add(b3);
         cardBody.Children.Add(tabBar);
 
         // Tab 1: Costume, Artifact, Size, Opacity
@@ -171,8 +175,81 @@ public partial class Pet
         histStack.Children.Add(new ScrollViewer{Content=history,MaxHeight=90,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
         tabEffects.Children.Add(SectionCard(histStack,new Thickness(0)));
 
+        // Tab 3: Audio Settings
+        var aud=p.Audio;
+        var audioStack=new StackPanel();
+        audioStack.Children.Add(new TextBlock{Text="Hệ thống âm thanh tiên hiệp",FontSize=13.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,8)});
+        var masterCb=new CheckBox{Content="Bật toàn bộ âm thanh",IsChecked=aud.Enabled,Foreground=textColor,Margin=new Thickness(0,2,0,8)};
+        masterCb.Click+=(_,_)=>{
+            aud.Enabled=masterCb.IsChecked==true;
+            AudioManager.Shared.RefreshVolumes();
+            if(aud.Enabled)SyncAmbience(force:true);
+            Save();
+        };
+        audioStack.Children.Add(masterCb);
+
+        void AudioSliderRow(string label,double current,Action<double> apply){
+            var row=new Grid{Margin=new Thickness(0,4,0,4)};
+            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(136)});
+            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(40)});
+            var lbl=new TextBlock{Text=label,Foreground=mutedColor,FontSize=12.5,VerticalAlignment=VerticalAlignment.Center};
+            var pct=new TextBlock{Text=$"{Math.Round(current*100):0}%",Foreground=mutedColor,FontSize=12,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Center};
+            var control=new Slider{Minimum=0,Maximum=1,Value=AudioOptions.Clamp01(current),VerticalAlignment=VerticalAlignment.Center};
+            control.ValueChanged+=(_,_)=>{
+                apply(control.Value);
+                pct.Text=$"{Math.Round(control.Value*100):0}%";
+                AudioManager.Shared.RefreshVolumes();
+                if(aud.Enabled&&aud.AmbienceVolume>0.001&&AudioManager.Shared.CurrentAmbienceEvent==null)SyncAmbience(force:true);
+                Save();
+            };
+            Grid.SetColumn(control,1);
+            Grid.SetColumn(pct,2);
+            row.Children.Add(lbl);row.Children.Add(control);row.Children.Add(pct);
+            audioStack.Children.Add(row);
+        }
+        AudioSliderRow("Âm lượng tổng",aud.MasterVolume,v=>aud.MasterVolume=v);
+        AudioSliderRow("Nhạc nền",aud.AmbienceVolume,v=>aud.AmbienceVolume=v);
+        AudioSliderRow("Tương tác UI",aud.UiVolume,v=>aud.UiVolume=v);
+        AudioSliderRow("Tu luyện",aud.CultivationVolume,v=>aud.CultivationVolume=v);
+        AudioSliderRow("Chiêu thức",aud.SkillVolume,v=>aud.SkillVolume=v);
+        tabAudio.Children.Add(SectionCard(audioStack));
+
+        var previewAudioStack=new StackPanel();
+        previewAudioStack.Children.Add(new TextBlock{Text="Nghe thử âm thanh",FontSize=13.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,0,0,8)});
+        var previewSamples=new (string Label,string Event)[]{
+            ("Tương tác • Thông báo","notification"),
+            ("Tương tác • Thành công","success"),
+            ("Tu luyện • Tụ khí","cultivation_start"),
+            ("Tu luyện • Đột phá","breakthrough"),
+            ("Chiêu thức • Vạn kiếm quy tông","ten_thousand_swords"),
+            ("Chiêu thức • Thiên lôi","heavenly_thunder"),
+            ("Chiêu thức • Liên hoa hộ thể","lotus_shield"),
+            ("Nhạc nền • Liên Hoa Linh Trì","lotus_pond"),
+            ("Nhạc nền • Tiên Sơn","mountain_sanctuary"),
+            ("Nhạc nền • Thiên Cung","celestial_palace"),
+            ("Nhạc nền • Đêm Tu Luyện","night_cultivation"),
+            ("Nhạc nền • Động Phủ","immortal_cave")
+        };
+        var previewRow=new Grid();
+        previewRow.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+        previewRow.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+        var sampleBox=new ComboBox{ItemsSource=previewSamples.Select(s=>s.Label).ToArray(),SelectedIndex=0,Margin=new Thickness(0,0,8,0),VerticalAlignment=VerticalAlignment.Center};
+        var testBtn=ImmortalUi.PillButton("Nghe thử",true,(_, _)=>{
+            int i=sampleBox.SelectedIndex;
+            if(i>=0&&i<previewSamples.Length)
+                AudioManager.Shared.Play(previewSamples[i].Event);
+        },14);
+        testBtn.MinHeight=32;
+        testBtn.Padding=new Thickness(14,5,14,5);
+        Grid.SetColumn(testBtn,1);
+        previewRow.Children.Add(sampleBox);previewRow.Children.Add(testBtn);
+        previewAudioStack.Children.Add(previewRow);
+        tabAudio.Children.Add(SectionCard(previewAudioStack,new Thickness(0)));
+
         cardBody.Children.Add(tabProfile);
         cardBody.Children.Add(tabEffects);
+        cardBody.Children.Add(tabAudio);
 #else
         void Title(string text)=>stack.Children.Add(new TextBlock{Text=text,FontSize=15.5,FontWeight=FontWeights.SemiBold,Foreground=titleColor,Margin=new Thickness(0,4,0,8)});
         stack.Children.Add(preview);
@@ -187,8 +264,8 @@ public partial class Pet
     }
     void Backup(){
         var file=System.IO.Path.Combine(Program.Folder,$"backup-{DateTime.Now:yyyyMMdd-HHmmss-fff}.db");
-        try{Save();db.Backup(file);MessageBox.Show("Đã sao lưu tại "+file);}
-        catch(Exception e){Program.Log(e);MessageBox.Show("Không thể sao lưu. Hãy kiểm tra thư mục dữ liệu.");}
+        try{Save();db.Backup(file);AudioManager.Shared.PlaySuccess();MessageBox.Show("Đã sao lưu tại "+file);}
+        catch(Exception e){Program.Log(e);AudioManager.Shared.PlayError();MessageBox.Show("Không thể sao lưu. Hãy kiểm tra thư mục dữ liệu.");}
     }
 #if NET10_0_OR_GREATER
     AnimationPreview? viewer;

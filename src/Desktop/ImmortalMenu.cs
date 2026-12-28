@@ -53,6 +53,7 @@ internal sealed class ImmortalMenu : Window
         {
             if (IsActive || subMenu?.IsActive == true) return;
             CloseSub();
+            if (IsVisible) AudioManager.Shared.PlayClosePanel();
             Hide();
         });
     }
@@ -81,6 +82,7 @@ internal sealed class ImmortalMenu : Window
         Top = Math.Clamp(py, work.Top / dpi.DpiScaleY, Math.Max(work.Top / dpi.DpiScaleY, maxY));
         Show();
         Activate();
+        AudioManager.Shared.PlayOpenPanel();
     }
 
     void BuildItems(Forms.ToolStripItemCollection collection)
@@ -136,6 +138,7 @@ internal sealed class ImmortalMenu : Window
             {
                 row.MouseEnter += (_, _) =>
                 {
+                    AudioManager.Shared.PlayHover();
                     row.Background = ImmortalUi.PillBg;
                     if (mi.HasDropDownItems) OpenSubMenu(mi, row);
                     else CloseSub();
@@ -143,6 +146,7 @@ internal sealed class ImmortalMenu : Window
                 row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
                 row.MouseLeftButtonUp += (_, _) =>
                 {
+                    AudioManager.Shared.PlayClick();
                     if (mi.HasDropDownItems) { OpenSubMenu(mi, row); return; }
                     CloseSub();
                     Hide();
@@ -202,9 +206,9 @@ internal sealed class ImmortalMenu : Window
             row.Child = dp;
             if (mi.Enabled)
             {
-                row.MouseEnter += (_, _) => row.Background = ImmortalUi.PillBg;
+                row.MouseEnter += (_, _) => { AudioManager.Shared.PlayHover(); row.Background = ImmortalUi.PillBg; };
                 row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
-                row.MouseLeftButtonUp += (_, _) => { closeParent(); mi.PerformClick(); };
+                row.MouseLeftButtonUp += (_, _) => { AudioManager.Shared.PlayClick(); closeParent(); mi.PerformClick(); };
             }
             itemsPanel.Children.Add(row);
         }

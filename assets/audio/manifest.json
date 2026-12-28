@@ -1,0 +1,178 @@
+{
+  "name": "Tiên Linh AI — Tiên hiệp thanh thoát",
+  "version": "1.0",
+  "sample_rate_hz": 48000,
+  "events": [
+    {
+      "event": "celestial_palace",
+      "file": "ambience/celestial_palace.ogg",
+      "duration_s": 28.5,
+      "loop": true,
+      "suggested_volume": 0.4,
+      "peak_dbfs": -13.6
+    },
+    {
+      "event": "immortal_cave",
+      "file": "ambience/immortal_cave.ogg",
+      "duration_s": 43.0,
+      "loop": true,
+      "suggested_volume": 0.4,
+      "peak_dbfs": -8.0
+    },
+    {
+      "event": "lotus_pond",
+      "file": "ambience/lotus_pond.ogg",
+      "duration_s": 43.5,
+      "loop": true,
+      "suggested_volume": 0.4,
+      "peak_dbfs": -8.4
+    },
+    {
+      "event": "mountain_sanctuary",
+      "file": "ambience/mountain_sanctuary.ogg",
+      "duration_s": 22.5,
+      "loop": true,
+      "suggested_volume": 0.4,
+      "peak_dbfs": -9.6
+    },
+    {
+      "event": "night_cultivation",
+      "file": "ambience/night_cultivation.ogg",
+      "duration_s": 28.5,
+      "loop": true,
+      "suggested_volume": 0.4,
+      "peak_dbfs": -11.0
+    },
+    {
+      "event": "achievement",
+      "file": "cultivation/achievement.wav",
+      "duration_s": 1.79,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.9
+    },
+    {
+      "event": "breakthrough",
+      "file": "cultivation/breakthrough.wav",
+      "duration_s": 2.92,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.0
+    },
+    {
+      "event": "cultivation_end",
+      "file": "cultivation/cultivation_end.wav",
+      "duration_s": 2.1,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.0
+    },
+    {
+      "event": "cultivation_start",
+      "file": "cultivation/cultivation_start.wav",
+      "duration_s": 1.16,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.8
+    },
+    {
+      "event": "level_up",
+      "file": "cultivation/level_up.wav",
+      "duration_s": 1.89,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.6
+    },
+    {
+      "event": "lotus_bloom",
+      "file": "cultivation/lotus_bloom.wav",
+      "duration_s": 0.85,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.0
+    },
+    {
+      "event": "spirit_collect",
+      "file": "cultivation/spirit_collect.wav",
+      "duration_s": 0.98,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -10.9
+    },
+    {
+      "event": "sword_fly",
+      "file": "cultivation/sword_fly.wav",
+      "duration_s": 0.56,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.0
+    },
+    {
+      "event": "click",
+      "file": "ui/click.wav",
+      "duration_s": 0.18,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -12.7
+    },
+    {
+      "event": "close_panel",
+      "file": "ui/close_panel.wav",
+      "duration_s": 1.04,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -11.4
+    },
+    {
+      "event": "error",
+      "file": "ui/error.wav",
+      "duration_s": 0.97,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.0
+    },
+    {
+      "event": "hover",
+      "file": "ui/hover.wav",
+      "duration_s": 0.23,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -14.0
+    },
+    {
+      "event": "notification",
+      "file": "ui/notification.wav",
+      "duration_s": 1.67,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.0
+    },
+    {
+      "event": "open_panel",
+      "file": "ui/open_panel.wav",
+      "duration_s": 1.15,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -7.0
+    },
+    {
+      "event": "startup",
+      "file": "ui/startup.wav",
+      "duration_s": 2.3,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -9.9
+    },
+    {
+      "event": "success",
+      "file": "ui/success.wav",
+      "duration_s": 1.41,
+      "loop": false,
+      "suggested_volume": 0.6,
+      "peak_dbfs": -9.4
+    }
+  ],
+  "aliases": {
+    "cultivation_loop": "immortal_cave"
+  }
+}

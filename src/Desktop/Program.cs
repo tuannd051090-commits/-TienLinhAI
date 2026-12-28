@@ -109,6 +109,8 @@ public partial class Pet:Window
     SpellId? activeSpell;
     long spellStart,spellCooldownUntil;
     Pose spellReturnPose=Pose.Idle;
+    CancellationTokenSource? spellAudioCts;
+    bool wasRestingForAudio;
 #if NET10_0_OR_GREATER
     ProductivityData prod=null!;
     SpeechBubble? bubble;
@@ -142,6 +144,7 @@ public partial class Pet:Window
         dayNightEngine=new DayNightEngine(sceneEventBus);
         db=storage;p=db.Load();
         p.WindowInteraction??=new();
+        p.Audio??=new();
         perfManager.Profile=p.Wallpaper.Performance;
         // On software-rendered adapters (RenderCapability.Tier < 2), cap FPS to prevent CPU saturation
         bool softwareGpu=(RenderCapability.Tier>>16)<2;
@@ -176,6 +179,12 @@ public partial class Pet:Window
         Loaded+=(_,_)=>{
             Place();Select(Pose.Idle,3);
 #if NET10_0_OR_GREATER
+            AudioManager.Shared.TestingMuted=Testing;
+            AudioManager.Shared.Initialize(p.Audio);
+            if(!Testing){
+                AudioManager.Shared.PlayStartup();
+                SyncAmbience(force:true);
+            }
             Assets.Shared.SetDisplayHeight(H);
             Assets.Shared.Changed+=OnAssetsChanged;
             Assets.Shared.Start();
@@ -224,6 +233,9 @@ public partial class Pet:Window
         fairy.View.MouseRightButtonUp+=(_,_)=>ShowContextMenu();
         Closed+=(_,_)=>{
             #if NET10_0_OR_GREATER
+            spellAudioCts?.Cancel();
+            spellAudioCts?.Dispose();
+            AudioManager.Shared.Dispose();
             Assets.Shared.Changed-=OnAssetsChanged;
             envVfx.Dispose();
             syncBridge.Dispose();
@@ -286,12 +298,25 @@ public partial class Pet:Window
     double H=>Height*Scale;
     [DllImport("user32")] internal static extern bool SetWindowPos(nint h,nint after,int x,int y,int cx,int cy,int flags);
     void Place(){
-        work=Forms.Screen.FromPoint(new((int)(x+W/2),(int)(y+H/2))).WorkingArea;
+        work=Forms.Screen.FromPoint(new((int)Math.Round(x+W/2),(int)Math.Round(y+H/2))).WorkingArea;
         x=Math.Clamp(x,work.Left,Math.Max(work.Left,work.Right-W));
         y=Math.Clamp(y,work.Top,Math.Max(work.Top,work.Bottom-H));
-        SetWindowPos(handle,0,(int)x,(int)y,0,0,21);
+        SetWindowPos(handle,0,(int)Math.Round(x),(int)Math.Round(y),0,0,21);
+    }
+    long motionStamp;
+    bool vsyncHooked;
+    void SyncVsyncLoop(bool want){
+        if(want==vsyncHooked)return;
+        vsyncHooked=want;
+        if(want)CompositionTarget.Rendering+=OnVsyncRendering;
+        else CompositionTarget.Rendering-=OnVsyncRendering;
+    }
+    void OnVsyncRendering(object? sender,EventArgs e){
+        if(!vsyncHooked)return;
+        Tick(sender,e);
     }
     void Select(Pose state,double seconds=5){
+        Pose prevPose=pose;
         CancelSpell(false);
         ClearCustomPose();
         if(state!=Pose.RunBell)bellPatrolling=false;
@@ -301,11 +326,16 @@ public partial class Pet:Window
         if(pose==state&&state==Pose.Magic)StopEffects();
         fxDue=0;
         (fairy as CharacterRenderer)?.SetPinnedFrame(null);
+        PlayPoseTransitionAudio(prevPose,state);
 #endif
         swordTrip=settling=false;
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
+#if NET10_0_OR_GREATER
+        SyncAmbience();
+#endif
     }
     void Move(Pose state,double a,double b,Pose end){
+        Pose prevPose=pose;
         CancelSpell(false);
         ClearCustomPose();
         replayRealm=0;
@@ -321,6 +351,10 @@ public partial class Pet:Window
             fxDue=0;
 #endif
         }
+#if NET10_0_OR_GREATER
+        if(prevPose==Pose.Meditation&&state!=Pose.Meditation)AudioManager.Shared.Play("cultivation_end");
+        if(swordTrip||state==Pose.Fly)AudioManager.Shared.Play("sword_fly");
+#endif
         Detach();startX=x;originY=y;tx=a;ty=b;flip=a<x;arrival=end;elapsed=0;
         duration=swordTrip?SwordPath.Duration(distance,H):state==Pose.Jump
             ?Math.Clamp(distance/H*.55,.45,.68)
@@ -328,8 +362,40 @@ public partial class Pet:Window
                 ?Math.Clamp(distance/(H*(state==Pose.Walk?.42:1.2)),.38,7)
                 :Math.Clamp(distance/230,.5,7);
         pose=state;
+#if NET10_0_OR_GREATER
+        SyncAmbience();
+#endif
     }
 #if NET10_0_OR_GREATER
+    void PlayPoseTransitionAudio(Pose from,Pose to){
+        if(Testing||p.Quiet)return;
+        if(from==Pose.Meditation&&to is not (Pose.Meditation or Pose.Breakthrough or Pose.Celebration))
+            AudioManager.Shared.Play("cultivation_end");
+        if(from==to)return;
+        switch(to){
+            case Pose.Meditation:AudioManager.Shared.Play("cultivation_start");break;
+            case Pose.Sit:AudioManager.Shared.Play("lotus_bloom");break;
+            case Pose.Fly:AudioManager.Shared.Play("sword_fly");break;
+            case Pose.Breakthrough:AudioManager.Shared.Play("breakthrough");break;
+            case Pose.Celebration:AudioManager.Shared.Play("level_up");break;
+            case Pose.CastHandSeal:AudioManager.Shared.Play("cultivation_start");break;
+            case Pose.SummonSword:AudioManager.Shared.Play("sword_qi");break;
+            case Pose.Error:AudioManager.Shared.PlayError();break;
+        }
+    }
+    internal void SyncAmbience(bool force=false){
+        if(Testing)return;
+        if(!IsVisible||dark||locked||asleep){
+            AudioManager.Shared.SetAmbience(null,0.5);
+            return;
+        }
+        bool isNight=DateTime.Now.Hour>=20||DateTime.Now.Hour<5;
+        bool isCultivating=pose is Pose.Meditation or Pose.Sit or Pose.CastHandSeal||focusActive;
+        bool sceneActive=p.Wallpaper.Enabled&&activeScene!=null&&!freeDesktopMode;
+        string? target=AudioSceneMapper.ResolveAmbienceEvent(activeScene?.Id,isCultivating,isNight,sceneActive);
+        if(force||!string.Equals(target,AudioManager.Shared.CurrentAmbienceEvent,StringComparison.OrdinalIgnoreCase))
+            AudioManager.Shared.SetAmbience(target,1.5);
+    }
     static System.Windows.Media.Imaging.BitmapSource? LoadStaticSprite(string rel){
         try{
             string path=Path.Combine(Assets.Locate(),rel);
@@ -346,6 +412,7 @@ public partial class Pet:Window
     double BubbleHeadTopRatio()=>pose==Pose.PeekWindow?0.42:0.22;
     void ShowBubble(string text,double seconds=4,bool allowInFocus=false){
         if(hidden||full||p.Quiet||(focusActive&&!allowInFocus))return;
+        AudioManager.Shared.PlayNotification();
         bubble??=new();
         bubbleText=text;
         bubbleUntil=Environment.TickCount64+(long)(seconds*1000);
@@ -464,6 +531,7 @@ public partial class Pet:Window
             if(prod.TryCompleteFocusSession(sessionId,mins,pts,DateTime.Today)){
                 SaveProd();
                 journalWin?.Render();
+                AudioManager.Shared.Play("achievement");
                 Select(Pose.Happy,3);
                 ShowBubble($"Hoan hô! Đạo hữu thật lợi hại! +{pts} Linh lực!",5,allowInFocus:true);
             }
@@ -480,6 +548,7 @@ public partial class Pet:Window
                 }
             };
             notesWin.NoteSaved+=()=>{
+                AudioManager.Shared.PlaySuccess();
                 if(activeSpell==null&&!focusActive&&!bellPatrolling){
                     Select(Pose.WriteNotes,2.2);
                     (fairy as CharacterRenderer)?.SetPinnedFrame(3);
@@ -488,6 +557,7 @@ public partial class Pet:Window
                 }
             };
             notesWin.NoteSaveFailed+=err=>{
+                AudioManager.Shared.PlayError();
                 if(activeSpell==null&&!bellPatrolling){
                     Select(Pose.Error,2.5);
                     ShowBubble("Lưu ghi chú chưa thành công.",3.5);
@@ -522,6 +592,7 @@ public partial class Pet:Window
             calWin.TasksChanged+=()=>tasksWin?.Render();
             calWin.TaskRewarded+=_=>{
                 journalWin?.Render();
+                AudioManager.Shared.Play("spirit_collect");
                 Select(Pose.Happy,2.5);
                 ShowBubble("Hoàn thành việc! +5 Linh lực.",3.5);
             };
@@ -583,6 +654,7 @@ public partial class Pet:Window
             else
                 await wallpaperEngine.CloseWallpaperAsync();
             wallpaperAutoPaused=false;
+            SyncAmbience();
             return;
         }
         string target=p.Wallpaper.ActiveSourcePath;
@@ -634,6 +706,7 @@ public partial class Pet:Window
         // Trigger an immediate walk/fly inside the newly applied scene so the user sees Thanh Y move right away
         if(p.Wallpaper.Enabled && !paused && !drag && !Testing)
             ChooseInScene(activeScene,Intent.Roam);
+        SyncAmbience();
     }
     void UpdateWallpaperPlaybackAndSync(long now,bool isFullscreen){
         if(Testing||!p.Wallpaper.Enabled||!wallpaperEngine.IsRunning)return;
@@ -670,6 +743,7 @@ public partial class Pet:Window
             tasksWin.ScheduleChanged+=()=>calWin?.Render();
             tasksWin.TaskRewarded+=_=>{
                 journalWin?.Render();
+                AudioManager.Shared.Play("spirit_collect");
                 Select(Pose.Happy,2.5);
                 ShowBubble("Hoàn thành việc! +5 Linh lực.",3.5);
             };
@@ -795,6 +869,8 @@ public partial class Pet:Window
         comboStepStart=now;
         long scaledMs=(long)Math.Max(250,step.DurationMs/step.Speed);
         comboStepEnd=now+scaledMs;
+        if(!string.IsNullOrWhiteSpace(step.SoundEffect)&&!string.Equals(step.SoundEffect,"None",StringComparison.OrdinalIgnoreCase))
+            AudioManager.Shared.Play(step.SoundEffect);
         if(Enum.TryParse<SpellId>(step.ActionId,true,out var spId)){
             if(!CastSpell(spId,true))AdvanceCombo(now);
             return;
@@ -851,11 +927,22 @@ public partial class Pet:Window
             (fairy as CharacterRenderer)?.SetPinnedFrame(0);
         }
         fxDue=0;
+        spellAudioCts?.Cancel();
+        spellAudioCts?.Dispose();
+        spellAudioCts=new CancellationTokenSource();
+        if(!Testing&&!p.Quiet){
+            switch(id){
+                case SpellId.WanJian:AudioManager.Shared.Play("ten_thousand_swords");break;
+                case SpellId.ZiXiao:AudioManager.Shared.PlayDelayed("heavenly_thunder",1400,spellAudioCts.Token);break;
+                case SpellId.FaXiang:AudioManager.Shared.Play("lotus_shield");break;
+            }
+        }
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         return true;
     }
     internal void CancelSpell(bool restorePose=true){
         if(activeSpell==null)return;
+        spellAudioCts?.Cancel();
         activeSpell=null;
         (fairy as CharacterRenderer)?.SetSpellPose(null);
         (fairy as CharacterRenderer)?.SetPinnedFrame(null);
@@ -1090,13 +1177,22 @@ public partial class Pet:Window
             CheckAlarms(now);
 #endif
         }
-        var dt=Math.Clamp((now-frame)/1000d,0,.1);frame=now;
+        long stampNow=System.Diagnostics.Stopwatch.GetTimestamp();
+        double dt=motionStamp==0?0.016:Math.Clamp((stampNow-motionStamp)/(double)System.Diagnostics.Stopwatch.Frequency,0.001,0.1);
+        motionStamp=stampNow;
+        frame=now;
         bool rest=!IsVisible||dark||locked||asleep;
+        if(rest!=wasRestingForAudio){
+            wasRestingForAudio=rest;
+            if(rest)AudioManager.Shared.SetAmbience(null,0.5);
+            else SyncAmbience(force:true);
+        }
         if(reason!="Đang tích lũy" && pose is (Pose.Breakthrough or Pose.Celebration)){
             if(!replayingRealm)reward=pose;
             Select(Pose.Idle,2);
         }
         if(rest){
+            SyncVsyncLoop(false);
             if(bellPatrolling)StopBellPatrol(false);
             if(activeCombo!=null)StopCombo(false);
             timer.Interval=TimeSpan.FromMilliseconds(500);return;
@@ -1140,7 +1236,7 @@ public partial class Pet:Window
                 else if(x>=bellMaxX){x=bellMaxX;flip=true;}
                 Place();
                 if(!p.Quiet&&now>=nextBellSound){
-                    System.Media.SystemSounds.Asterisk.Play();
+                    AudioManager.Shared.PlayNotification();
                     nextBellSound=now+1150;
                 }
             }
@@ -1206,7 +1302,9 @@ public partial class Pet:Window
         delay=Math.Min(delay,check-renderTime);
         double minFrameMs=perfManager.ResolveMinFrameDelayMs(duration>0&&!paused,activeSpell!=null,rest);
         delay=Math.Max(delay,minFrameMs);
-        timer.Interval=TimeSpan.FromMilliseconds(Math.Max(1,delay-(Environment.TickCount64-renderTime)));
+        bool highFreq=!Testing&&!paused&&!rest&&(swordTrip||pose is Pose.Fly or Pose.Landing||activeSpell!=null);
+        SyncVsyncLoop(highFreq);
+        timer.Interval=TimeSpan.FromMilliseconds(highFreq?33:Math.Max(1,delay-(Environment.TickCount64-renderTime)));
     }
     void CheckReactions(){
         // Exercise the same transitions with an active-user sample even on an idle test desktop.

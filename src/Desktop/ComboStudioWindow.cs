@@ -300,6 +300,18 @@ internal sealed class ComboStudioWindow : Window
             envBox.SelectionChanged += (_, _) => { if (envBox.SelectedItem is string ef) step.EnvironmentEffect = ef; };
             row.Children.Add(envBox);
 
+            var sndBox = new ComboBox
+            {
+                ItemsSource = new[] { "None", "sword_qi", "ten_thousand_swords", "lotus_shield", "heavenly_thunder", "ice_wind", "fireball", "barrier", "teleport", "spirit_beast", "spirit_heal" },
+                SelectedItem = step.SoundEffect,
+                Width = 92,
+                Margin = new Thickness(0, 0, 6, 0),
+                ToolTip = "Âm thanh chiêu thức"
+            };
+            if (sndBox.SelectedItem == null) sndBox.SelectedIndex = 0;
+            sndBox.SelectionChanged += (_, _) => { if (sndBox.SelectedItem is string sf) step.SoundEffect = sf; };
+            row.Children.Add(sndBox);
+
             var rm = ImmortalUi.PillButton("✕", false, (_, _) =>
             {
                 current.Steps.RemoveAt(idx);
