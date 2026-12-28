@@ -140,8 +140,8 @@ public class AudioTests
         mgr.PlayStartup();
         mgr.PlayClick();
         mgr.PlayHover();
-        mgr.SetAmbience("lotus_pond", 1.5);
-        mgr.SetAmbience("celestial_palace", 1.5);
+        mgr.SetAmbience("lotus_pond", 1.5, autoStopAfterSeconds: 0.2);
+        mgr.SetAmbience("celestial_palace", 1.5, autoStopAfterSeconds: 10);
         mgr.SetAmbience(null, 0.5);
         mgr.TrimUnusedCache();
     }

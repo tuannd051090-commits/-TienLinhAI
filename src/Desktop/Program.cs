@@ -111,6 +111,7 @@ public partial class Pet:Window
     Pose spellReturnPose=Pose.Idle;
     CancellationTokenSource? spellAudioCts;
     bool wasRestingForAudio;
+    long lastPoseAmbienceMs;
 #if NET10_0_OR_GREATER
     ProductivityData prod=null!;
     SpeechBubble? bubble;
@@ -327,6 +328,7 @@ public partial class Pet:Window
         fxDue=0;
         (fairy as CharacterRenderer)?.SetPinnedFrame(null);
         PlayPoseTransitionAudio(prevPose,state);
+        TriggerShortPoseAmbience(state);
 #endif
         swordTrip=settling=false;
         Detach();pose=state;next=Environment.TickCount64+(long)(seconds*1000);duration=0;
@@ -351,6 +353,7 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
         if(prevPose==Pose.Meditation&&state!=Pose.Meditation)AudioManager.Shared.Play("cultivation_end");
         if(swordTrip||state==Pose.Fly)AudioManager.Shared.Play("sword_fly");
+        TriggerShortPoseAmbience(swordTrip?Pose.Fly:state);
 #endif
         Detach();startX=x;originY=y;tx=a;ty=b;flip=a<x;arrival=end;elapsed=0;
         duration=swordTrip?SwordPath.Duration(distance,H):state==Pose.Jump
@@ -387,7 +390,21 @@ public partial class Pet:Window
         bool sceneActive=p.Wallpaper.Enabled&&activeScene!=null&&!freeDesktopMode;
         string? target=AudioSceneMapper.ResolveAmbienceEvent(activeScene?.Id,isCultivating:false,isNight,sceneActive);
         if(force||!string.Equals(target,AudioManager.Shared.CurrentAmbienceEvent,StringComparison.OrdinalIgnoreCase))
-            AudioManager.Shared.SetAmbience(target,1.5);
+            AudioManager.Shared.SetAmbience(target,1.5,autoStopAfterSeconds:15);
+    }
+    void TriggerShortPoseAmbience(Pose state){
+        if(Testing||p.Quiet||!IsVisible||dark||locked||asleep)return;
+        if(state is not (Pose.Meditation or Pose.Sit or Pose.Fly or Pose.Walk or Pose.Run))return;
+        long now=Environment.TickCount64;
+        if(AudioManager.Shared.CurrentAmbienceEvent!=null)return;
+        if(lastPoseAmbienceMs>0&&now-lastPoseAmbienceMs<30_000)return;
+        bool isNight=DateTime.Now.Hour>=20||DateTime.Now.Hour<5;
+        bool isCultivating=state is Pose.Meditation or Pose.Sit;
+        bool sceneActive=p.Wallpaper.Enabled&&activeScene!=null&&!freeDesktopMode;
+        string? target=AudioSceneMapper.ResolveAmbienceEvent(activeScene?.Id,isCultivating,isNight,sceneActive)
+            ??(isNight?"night_cultivation":"immortal_cave");
+        lastPoseAmbienceMs=now;
+        AudioManager.Shared.SetAmbience(target,1.5,autoStopAfterSeconds:10);
     }
     static System.Windows.Media.Imaging.BitmapSource? LoadStaticSprite(string rel){
         try{

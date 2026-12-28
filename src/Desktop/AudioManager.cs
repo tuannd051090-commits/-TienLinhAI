@@ -32,6 +32,7 @@ internal sealed class AudioManager : IDisposable
     MixingSampleProvider? mixer;
     AudioOptions options = new();
     string? currentAmbienceEvent;
+    CancellationTokenSource? ambienceAutoStopCts;
     int activeSfxCount;
     bool initialized;
     bool disposed;
@@ -152,7 +153,7 @@ internal sealed class AudioManager : IDisposable
 
         if (entry.Category == AudioCategory.Ambience)
         {
-            SetAmbience(entry.Event);
+            SetAmbience(entry.Event, 1.5, autoStopAfterSeconds: 15);
             return true;
         }
 
@@ -205,14 +206,18 @@ internal sealed class AudioManager : IDisposable
         }, ct);
     }
 
-    public void SetAmbience(string? eventName, double crossfadeSeconds = 1.5)
+    public void SetAmbience(string? eventName, double crossfadeSeconds = 1.5, double? autoStopAfterSeconds = null)
     {
         if (disposed) return;
         double fade = Math.Clamp(crossfadeSeconds, 0.2, 3.0);
+        CancellationTokenSource? newAutoStopCts = null;
 
         lock (gate)
         {
             ambienceChannels.RemoveAll(c => c.IsCompleted);
+            ambienceAutoStopCts?.Cancel();
+            ambienceAutoStopCts?.Dispose();
+            ambienceAutoStopCts = null;
 
             if (TestingMuted || !options.IsCategoryEnabled(AudioCategory.Ambience) || options.AmbienceVolume <= 0.001)
             {
@@ -242,26 +247,51 @@ internal sealed class AudioManager : IDisposable
                 double v = options.EffectiveVolume(AudioCategory.Ambience, entry.SuggestedVolume);
                 foreach (var ch in ambienceChannels.Where(c => c.IsActiveTarget))
                     ch.SetTargetVolume((float)v);
-                return;
             }
-
-            foreach (var ch in ambienceChannels)
-                ch.FadeOut(fade);
-
-            currentAmbienceEvent = entry.Event;
-            if (mixer == null || outputDevice == null) return;
-
-            try
+            else
             {
-                double targetVol = options.EffectiveVolume(AudioCategory.Ambience, entry.SuggestedVolume);
-                var channel = new AmbienceChannel(fullPath, TargetFormat, (float)targetVol, fade);
-                ambienceChannels.Add(channel);
-                mixer.AddMixerInput(channel);
+                foreach (var ch in ambienceChannels)
+                    ch.FadeOut(fade);
+
+                currentAmbienceEvent = entry.Event;
+                if (mixer == null || outputDevice == null) return;
+
+                try
+                {
+                    double targetVol = options.EffectiveVolume(AudioCategory.Ambience, entry.SuggestedVolume);
+                    var channel = new AmbienceChannel(fullPath, TargetFormat, (float)targetVol, fade);
+                    ambienceChannels.Add(channel);
+                    mixer.AddMixerInput(channel);
+                }
+                catch
+                {
+                    currentAmbienceEvent = null;
+                    return;
+                }
             }
-            catch
+
+            if (autoStopAfterSeconds is double stopSec && stopSec > 0)
             {
-                currentAmbienceEvent = null;
+                newAutoStopCts = new CancellationTokenSource();
+                ambienceAutoStopCts = newAutoStopCts;
             }
+        }
+
+        if (newAutoStopCts != null && autoStopAfterSeconds is double delaySec)
+        {
+            var token = newAutoStopCts.Token;
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(delaySec), token).ConfigureAwait(false);
+                    if (!token.IsCancellationRequested)
+                        SetAmbience(null, fade);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            }, token);
         }
     }
 
@@ -283,6 +313,9 @@ internal sealed class AudioManager : IDisposable
         {
             if (disposed) return;
             disposed = true;
+            ambienceAutoStopCts?.Cancel();
+            ambienceAutoStopCts?.Dispose();
+            ambienceAutoStopCts = null;
             currentAmbienceEvent = null;
             foreach (var ch in ambienceChannels)
                 ch.ForceStop();
