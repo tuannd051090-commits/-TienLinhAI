@@ -45,7 +45,12 @@ internal sealed partial class SpellEngine
             Clear();return false;
         }
         int dir=direction<0?-1:1;
-        double alphaScale=Clamp(opacity);
+        // V2 fades the entire composited layer once, including overlapping textures.
+        bool layered=id>=SpellId.BingJing;
+        double alphaScale=layered?1:Clamp(opacity);
+        var sampling=layered?BitmapScalingMode.HighQuality:BitmapScalingMode.Unspecified;
+        RenderOptions.SetBitmapScalingMode(Back,sampling);
+        RenderOptions.SetBitmapScalingMode(Front,sampling);
         using var back=Back.Open();
         using var front=Front.Open();
 
@@ -116,7 +121,7 @@ internal sealed partial class SpellEngine
                     RenderZiXiao(isBack,elapsedMs,p,reduced,Tex,Spark);
                     break;
                 default:
-                    RenderArts(id,dc,isBack,elapsedMs/p.DurationMs,reduced,alphaScale,Tex,Ray,Spark);
+                    RenderArts(id,dc,isBack,elapsedMs/p.DurationMs,reduced,Clamp(opacity),Tex,Ray,Spark);
                     break;
                 case SpellId.FaXiang:
                     RenderFaXiang(isBack,elapsedMs,p,reduced,Tex,Spark);

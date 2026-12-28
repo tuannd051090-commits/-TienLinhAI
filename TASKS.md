@@ -1469,3 +1469,5 @@ P0 | TASK-806 | DONE | assets/audio, src/Core/AudioOptions.cs, src/Core/AudioMan
 - SPELL-05 | P2 | SpellEngine, SpellPack, ActionRegistry, AudioSceneMapper, Profile, Program, AnimationPreview, spells.json, SpellTests | TESTING | 5 tuyệt kỹ từ Luyện Khí. Release đạt, 60 kiểm thử chọn lọc đạt trên thư mục làm việc. Chưa kiểm tra trên bản cài. Tra commit theo SPELL-05.
 
 - SPELL-V2 | P2 | SPELL-05 | SpellArts, SpellPack, spells.json, arts-v2.png | Release, 48 tests, preview and installed asset render passed. Check manual casts separately. Commit SPELL-V2.
+ 
+- SPELL-BLEND | P2 | SPELL-V2 | SpellArts, SpellEngine, CharacterRenderer, SpellPack | Release OK, 196 tests passed on 1.0.2 with changes. Rendered five previews. Desktop review pending. Commit SPELL-BLEND.

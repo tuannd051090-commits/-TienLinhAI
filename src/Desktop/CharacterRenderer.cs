@@ -132,6 +132,10 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     void RenderFrame(Pose pose,double seconds,bool lookLeft,bool silent,bool live){
         bool lastFacing=left;left=lookLeft;quiet=silent;last=seconds;
 #if NET10_0_OR_GREATER
+        if(current!=pose){
+            var mode=pose==Pose.CastHandSeal?BitmapScalingMode.HighQuality:BitmapScalingMode.Unspecified;
+            RenderOptions.SetBitmapScalingMode(image,mode);
+        }
         Canvas.SetTop(regalia.Charm,350+(silent?0:18*Math.Sin(seconds*2)));
         if(spellPose!=null){
             outgoing.BeginAnimation(OpacityProperty,null);image.BeginAnimation(OpacityProperty,null);

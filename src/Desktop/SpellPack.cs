@@ -85,8 +85,31 @@ internal sealed record SpellPack(
         var sheet=pack.Images["arts-v2"];
         void Slice(string name,int x,int y,int width,int height){
             var image=new CroppedBitmap(sheet,new System.Windows.Int32Rect(x,y,width,height));
-            image.Freeze();
-            pack.Images.Add(name,image);
+            // Grade each sprite once at load time; keep the original alpha coverage.
+            var source=new FormatConvertedBitmap(image,System.Windows.Media.PixelFormats.Bgra32,null,0);
+            var pixels=new byte[width*height*4];
+            source.CopyPixels(pixels,width*4,0);
+            var (red,green,blue)=name switch{
+                "meteor" or "impact" => (255,154,98),
+                "bell" => (255,214,139),
+                "galaxy" => (185,159,255),
+                "lotus" => (255,169,210),
+                "jade" => (105,233,213),
+                _ => (124,204,255)
+            };
+            for(int i=0;i<pixels.Length;i+=4){
+                if(pixels[i+3]==0)continue;
+                double value=Math.Max(pixels[i],Math.Max(pixels[i+1],pixels[i+2]))/255d;
+                double white=Math.Min(pixels[i],Math.Min(pixels[i+1],pixels[i+2]))/255d;
+                double mix=(name=="jade"?.68:.43)*(1-white*white);
+                byte Grade(byte channel,int tone)=>(byte)Math.Clamp(channel*(1-mix)+value*tone*mix,0,255);
+                pixels[i]=Grade(pixels[i],blue);
+                pixels[i+1]=Grade(pixels[i+1],green);
+                pixels[i+2]=Grade(pixels[i+2],red);
+            }
+            var graded=BitmapSource.Create(width,height,96,96,System.Windows.Media.PixelFormats.Bgra32,null,pixels,width*4);
+            graded.Freeze();
+            pack.Images.Add(name,graded);
         }
         Slice("frost",75,0,300,406);
         Slice("snow",424,0,399,416);

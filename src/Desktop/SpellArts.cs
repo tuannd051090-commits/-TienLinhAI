@@ -5,7 +5,28 @@ namespace TienLinh;
 
 internal sealed partial class SpellEngine
 {
-    static readonly Color[] hues={Colors.DeepSkyBlue,Colors.OrangeRed,Colors.Gold,Colors.MediumPurple,Colors.HotPink};
+    static readonly Color[] hues={Color.FromRgb(117,207,255),Color.FromRgb(255,151,96),Color.FromRgb(255,210,129),Color.FromRgb(181,158,255),Color.FromRgb(255,167,209)};
+    // Absolute coordinates follow the foot transform, including mirrored casts.
+    static RadialGradientBrush PortraitMask(){
+        var mask=new RadialGradientBrush{
+            MappingMode=BrushMappingMode.Absolute,Center=new(0,-.58),GradientOrigin=new(0,-.58),
+            RadiusX=.41,RadiusY=.61
+        };
+        mask.GradientStops.Add(new(Colors.Transparent,0));
+        mask.GradientStops.Add(new(Colors.Transparent,.48));
+        mask.GradientStops.Add(new(Color.FromArgb(72,255,255,255),.74));
+        mask.GradientStops.Add(new(Colors.White,1));
+        mask.Freeze();
+        return mask;
+    }
+    static readonly Brush portraitMask=PortraitMask();
+    static RadialGradientBrush Aura(Color c){
+        var brush=new RadialGradientBrush(c,Color.FromArgb(0,c.R,c.G,c.B));
+        brush.Freeze();
+        return brush;
+    }
+    static readonly Brush[] auras=hues.Select(Aura).ToArray();
+    static readonly Brush shade=Aura(Color.FromRgb(40,27,66));
     static readonly Point[] dipper={new(-1.13,-1.12),new(-.84,-1.31),new(-.51,-1.23),new(-.19,-1.46),new(.32,-1.55),new(.71,-1.19),new(.08,-1.06)};
     static RadialGradientBrush Glow(Color color){
         var brush=new RadialGradientBrush();
@@ -27,16 +48,21 @@ internal sealed partial class SpellEngine
 
         void Star(double x,double y,double size){
             dc.DrawEllipse(light,null,new(x,y),size,size);
-            spark(x,y,size*.72,fade,index is 1 or 2);
+            spark(x,y,size*.72,1,index is 1 or 2);
         }
         dc.PushOpacity(opacity*fade);
+        if(back){
+            dc.PushOpacity(.32);
+            dc.DrawEllipse(auras[index],null,new(0,-.4),.77,.82);
+            dc.Pop();
+        }else dc.PushOpacityMask(portraitMask);
         switch(id){
 
             case SpellId.BingJing:
                 if(back){
-                    tex("snow",0,0,w:1.32,h:.49,scale:.63+.37*open,alpha:.96);
-                    tex("stream",0,-.83,w:1.24,h:1.72,rot:.13*Math.Sin(time*Tau),alpha:.82);
-                }else tex("stream",0,-.15,w:1.1,h:.33,rot:-.12,alpha:.48);
+                    tex("snow",0,0,w:1.32,h:.49,scale:.63+.37*open,alpha:.83);
+                    tex("stream",0,-.83,w:1.24,h:1.72,rot:.13*Math.Sin(time*Tau),alpha:.68);
+                }else tex("stream",0,-.055,w:1.1,h:.25,rot:-.10,alpha:.34);
                 int count=reduced?6:12;
                 for(int i=0;i<count;i++){
                     double a=Tau*(i/(double)count+time*.65);
@@ -51,7 +77,7 @@ internal sealed partial class SpellEngine
                 }
                 break;
             case SpellId.LiuHuo:
-                if(back)tex("gold-formation",0,0,w:1.2,alpha:.44);
+                if(back)tex("impact",0,.02,w:1.38,h:.56,py:.8,alpha:.68);
                 for(int i=0;i<(reduced?3:7);i++){
                     double q=reduced?.33+.23*Rand(i):Fract(u*1.47+i*.38197);
                     double target=-.42+1.34*Rand(i+8);
@@ -59,35 +85,36 @@ internal sealed partial class SpellEngine
                     double w=.33+.4*Rand(i+11);
                     if(back){
                         tex("meteor",x,y,w:w,px:.74,py:.74,rot:.16*q,alpha:Env(q,0,.14,.88,1));
-                    }else if(q>.77){
+                    }
+                    if(back&&q>.77){
                         double k=(q-.77)/.23;
                         tex("impact",target,.045,w:.88,h:.48,py:.8,scale:.52+.5*k,alpha:Env(k,0,.22,.58,1));
                         for(int j=0;j<6;j++)
                             spark(target+.52*k*Math.Cos(j*2.4),-.26*Math.Sin(k*Math.PI)*Rand(j),.032,1-k,true);
                     }
                 }
-                if(!back)tex("impact",.04,.035,w:1.28,h:.39,py:.8,alpha:.38+.34*open);
+                if(!back)tex("impact",.04,.07,w:1.27,h:.24,py:.8,alpha:.58*open);
                 break;
             case SpellId.JinZhong:
                 double height=1.84,baseY=reduced?.13:.13-.4*(1-open);
                 if(back){
-                    tex("bell",0,baseY,w:1.49,h:height,py:1);
+                    tex("bell",0,baseY,w:1.49,h:height,py:1,alpha:.92);
                     tex("gold-formation",0,.025,w:1.53,h:.34,alpha:.85);
                 }else{
-                    tex("bell",0,baseY,w:1.49,h:height,py:1,alpha:.13);
+                    tex("gold-glint",0,-1.26,w:.18,alpha:.72);
                     for(int i=0;i<9;i++){
                         double a=Tau*(i/9d+time*.61);
                         Star(.59*Math.Cos(a),-.23+.15*Math.Sin(a),.056+.018*Math.Sin(a));
                     }
                     for(int i=0;i<2;i++){
                         double q=Fract(time*2.2+.5*i);
-                        tex("gold-shockwave",0,0,w:1.16+.65*q,h:.24+.17*q,alpha:.7*(1-q));
+                        tex("gold-shockwave",0,0,w:1.16+.65*q,h:.24+.17*q,alpha:.46*(1-q));
                     }
                 }
                 break;
             case SpellId.BeiDou:
                 if(back){
-                    tex("galaxy",0,-1.14,w:1.61,rot:-time*1.45,alpha:.72);
+                    tex("galaxy",0,-1.21,w:1.65,rot:-time*1.45,alpha:.63);
                     tex("stream",0,-.17,w:1.31,h:.53,alpha:.48,rot:.12*Math.Cos(time*Tau));
                     for(int i=0;i<(reduced?14:48);i++)
                         spark(2.36*Rand(i)-1.18,-1.85*Rand(i+51),.015+.021*Rand(i+4),.55+.4*Math.Cos(i+time*13));
@@ -100,17 +127,17 @@ internal sealed partial class SpellEngine
                         ray(a.X,a.Y,end.X,end.Y,.024,.94);
                         Star(a.X,a.Y,.102+.038*Math.Cos(time*12+i));
                     }
-                    Star(.19,-.47,.11);
-                    ray(.19,-.47,.08,-1.06,.016,.7);
+                    Star(.31,-.44,.092);
+                    ray(.31,-.44,.39,-1.13,.012,.45);
                 }
                 break;
             case SpellId.LianHua:
                 if(back){
-                    tex("jade",0,-.82,w:1.38,h:1.78,rot:.16*Math.Sin(time*Tau),alpha:.9);
+                    tex("jade",0,-.82,w:1.38,h:1.78,rot:.16*Math.Sin(time*Tau),alpha:.66);
                     tex("lotus",0,.23,w:1.53,h:.93,py:1,scale:.44+.56*open);
                 }else{
-                    tex("lotus",0,.27,w:1.48,h:.53,py:1,scale:.44+.56*open);
-                    tex("jade",0,.13,w:1.5,h:.3,alpha:.56);
+                    tex("lotus",0,.235,w:1.43,h:.43,py:1,alpha:.80,scale:.44+.56*open);
+                    tex("jade",0,.13,w:1.5,h:.3,alpha:.34);
                 }
                 for(int i=0;i<(reduced?8:22);i++){
                     double q=Fract(Rand(i)+time*1.25),a=Tau*(Rand(i+23)+q);
@@ -124,6 +151,17 @@ internal sealed partial class SpellEngine
                     dc.Pop();dc.Pop();
                 }
                 break;
+        }
+        if(back){
+            // Keep the silhouette legible even over the lit interior of the bell.
+            dc.PushOpacity(.49);
+            dc.DrawEllipse(shade,null,new(0,-.48),.47,.64);
+            dc.Pop();
+        }else{
+            dc.Pop(); // portrait mask
+            dc.PushOpacity(.20);
+            dc.DrawEllipse(auras[index],null,new(0,-.06),.47,.30);
+            dc.Pop();
         }
         dc.Pop();
     }
