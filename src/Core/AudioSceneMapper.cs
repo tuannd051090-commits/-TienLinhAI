@@ -38,6 +38,11 @@ public static class AudioSceneMapper
             "WanJian" => "ten_thousand_swords",
             "ZiXiao" => "heavenly_thunder",
             "FaXiang" => "lotus_shield",
+            "BingJing" => "ice_wind",
+            "LiuHuo" => "fireball",
+            "JinZhong" => "barrier",
+            "BeiDou" => "teleport",
+            "LianHua" => "spirit_heal",
             "CastHandSeal" => "cultivation_start",
             "SummonSword" => "sword_qi",
             "sword_qi" or "ten_thousand_swords" or "lotus_shield" or "heavenly_thunder" or

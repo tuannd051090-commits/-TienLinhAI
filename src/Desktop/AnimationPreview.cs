@@ -14,7 +14,7 @@ public sealed partial class AnimationPreview:Window
     readonly TextBlock status=new(){TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,8,0,8)};
     readonly TextBlock counter=new(){Margin=new Thickness(0,6,0,6)};
     readonly ComboBox action=new(){ItemsSource=Enum.GetValues<Pose>(),SelectedIndex=0,Width=128};
-    readonly ComboBox spellBox=new(){ItemsSource=new[]{"Hoạt ảnh thường","Vạn Kiếm Quy Tông","Tử Tiêu Thần Lôi","Thiên Địa Pháp Tướng"},SelectedIndex=0,Width=156};
+    readonly ComboBox spellBox=new(){ItemsSource=Enum.GetValues<SpellId>().Select(s=>ActionRegistry.Find(s.ToString())!.DisplayName).Prepend("Hoạt ảnh thường").ToArray(),SelectedIndex=0,Width=156};
     readonly ComboBox speed=new(){ItemsSource=new[]{.25,.5,1,1.5,2},SelectedIndex=2,Width=62};
     readonly CheckBox left=new(){Content="Nhìn trái",VerticalAlignment=VerticalAlignment.Center};
     readonly ComboBox outfit=new(){Width=108,SelectedIndex=0};
@@ -86,12 +86,7 @@ public sealed partial class AnimationPreview:Window
         fx.Clear();spellFx.Clear();actor.Restart();time=0;previous=watch.Elapsed.TotalSeconds;
         Render();
     }
-    SpellId? SelectedSpell=>spellBox.SelectedIndex switch{
-        1=>SpellId.WanJian,
-        2=>SpellId.ZiXiao,
-        3=>SpellId.FaXiang,
-        _=>null
-    };
+    SpellId? SelectedSpell=>spellBox.SelectedIndex>0?(SpellId)(spellBox.SelectedIndex-1):null;
     static int SpellKeyframe(SpellId id,double elapsedMs,int durationMs)=>
         SpellKeyframeTiming.ResolveKeyframe(id.ToString(),elapsedMs,durationMs);
     void Render(){

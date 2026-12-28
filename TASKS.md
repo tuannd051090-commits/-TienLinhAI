@@ -1465,3 +1465,5 @@ P0 | TASK-806 | DONE | assets/audio, src/Core/AudioOptions.cs, src/Core/AudioMan
 - [x] Kiểm thử 172/172 xUnit (bao gồm giải mã toàn bộ 26 WAV và 5 OGG) và build Release 0 warning, 0 error.
  
 - GEAR-04 | P2 | Phụ thuộc SpritePack, Store | TESTING | Bốn màu tiên y và bốn pháp bảo nổi trong Profile, CharacterRenderer, Regalia, Wardrobe, Store và manifest. Release đạt, 6 kiểm thử chọn lọc đạt gồm WardrobeTests. Chưa thử trực tiếp giao diện đang chạy. Commit tra theo GEAR-04.
+
+- SPELL-05 | P2 | SpellEngine, SpellPack, ActionRegistry, AudioSceneMapper, Profile, Program, AnimationPreview, spells.json, SpellTests | TESTING | 5 tuyệt kỹ từ Luyện Khí. Release đạt, 60 kiểm thử chọn lọc đạt trên thư mục làm việc. Chưa kiểm tra trên bản cài. Tra commit theo SPELL-05.

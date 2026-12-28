@@ -391,7 +391,7 @@ public partial class Pet
         basicCast.Click+=(_,_)=>Select(Pose.Magic,CastSeconds);
         spellsMenu.DropDownItems.Add(basicCast);
         spellsMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
-        foreach(var (id,label) in new[]{(SpellId.WanJian,"Vạn Kiếm Quy Tông"),(SpellId.ZiXiao,"Tử Tiêu Thần Lôi"),(SpellId.FaXiang,"Thiên Địa Pháp Tướng")}){
+        foreach(var (id,label) in Enum.GetValues<SpellId>().Select(s=>(s,ActionRegistry.Find(s.ToString())!.DisplayName))){
             var item=new Forms.ToolStripMenuItem(label);
             item.Click+=(_,_)=>CastSpell(id);
             spellsMenu.DropDownItems.Add(item);
