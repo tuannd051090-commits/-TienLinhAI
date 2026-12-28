@@ -81,6 +81,22 @@ internal sealed record SpellPack(
             Check(f.Width is >0 and <=2048&&f.Height is >0 and <=2048&&(pixels+=(long)f.Width*f.Height)<=24000000);
             pack.Images.Add(id,ReadPng(Path.Combine(dir,f.File),f.Width,f.Height));
         }
+        // Individual regions in the 1254 px transparent art sheet, excluding adjacent glows.
+        var sheet=pack.Images["arts-v2"];
+        void Slice(string name,int x,int y,int width,int height){
+            var image=new CroppedBitmap(sheet,new System.Windows.Int32Rect(x,y,width,height));
+            image.Freeze();
+            pack.Images.Add(name,image);
+        }
+        Slice("frost",75,0,300,406);
+        Slice("snow",424,0,399,416);
+        Slice("meteor",833,0,421,410);
+        Slice("bell",15,411,382,413);
+        Slice("galaxy",425,424,399,392);
+        Slice("lotus",832,449,418,341);
+        Slice("stream",0,832,411,422);
+        Slice("impact",428,837,398,403);
+        Slice("jade",834,831,420,423);
         foreach(var (id,p) in pack.Poses){
             Check(id.Length>0&&id.All(c=>char.IsAsciiLetterOrDigit(c)||c=='-')&&p.File==$"poses/{id}.png");
             Check(p.Width==720&&p.Height==840&&p.Anchor.Length==2&&p.Anchor[0]==360&&p.Anchor[1]==736&&p.Facing=="right");
