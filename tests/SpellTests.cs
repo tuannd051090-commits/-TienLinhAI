@@ -64,8 +64,10 @@ public class SpellTests
 
     [Fact]
     public void SpellRealmMappingMatchesConfig(){
-        Assert.Equal("Hóa Thần",Stage.All[Pet.SpellRealm(SpellId.WanJian)].Name);
-        Assert.Equal("Hợp Thể",Stage.All[Pet.SpellRealm(SpellId.ZiXiao)].Name);
-        Assert.Equal("Đại Thừa",Stage.All[Pet.SpellRealm(SpellId.FaXiang)].Name);
+        var pack=SpellPack.Load(Assets.Shared.Root);
+        Assert.True(pack.Defaults.AllowAutoCast);
+        Assert.Equal("Luyện Khí",Stage.All[Pet.SpellRealm(SpellId.WanJian)].Name);
+        Assert.Equal("Trúc Cơ",Stage.All[Pet.SpellRealm(SpellId.ZiXiao)].Name);
+        Assert.Equal("Nguyên Anh",Stage.All[Pet.SpellRealm(SpellId.FaXiang)].Name);
     }
 }
