@@ -213,15 +213,15 @@
     },
     "LiuHuo": {
       "name": "Liệt Hỏa Lưu Tinh",
-      "description": "Mưa sao lửa rơi chéo, chạm đất tạo sóng lửa.",
+      "description": "Hai đợt cầu lửa bay thẳng theo đường chéo 45°, nổ dọc một dải rộng.",
       "durationMs": 4800,
       "pose": "standing-cast",
       "requiredRealmSuggested": "Đề xuất: Luyện Khí",
       "boundsH": [
-        -1.65,
-        -2.65,
-        2.2,
-        0.8
+        -2.4,
+        -2.9,
+        4.45,
+        0.5
       ]
     },
     "JinZhong": {

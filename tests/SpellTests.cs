@@ -63,6 +63,21 @@ public class SpellTests
     }
 
     [Fact]
+    public void FireballsFollowStraightParallelPathsAcrossSevenLanes(){
+        for(int lane=0;lane<7;lane++){
+            double target=.48+.54*lane;
+            var start=SpellEngine.FireballPosition(target,0);
+            for(int step=1;step<=20;step++){
+                var p=SpellEngine.FireballPosition(target,step/20d);
+                Assert.Equal(target,p.X-p.Y,9);
+                Assert.Equal(.104*step,p.X-start.X,9);
+                Assert.Equal(.104*step,p.Y-start.Y,9);
+            }
+            Assert.Equal(new Point(target,0),SpellEngine.FireballPosition(target,1));
+        }
+    }
+
+    [Fact]
     public void SpellRealmMappingMatchesConfig(){
         Assert.Equal("Hóa Thần",Stage.All[Pet.SpellRealm(SpellId.WanJian)].Name);
         Assert.Equal("Hợp Thể",Stage.All[Pet.SpellRealm(SpellId.ZiXiao)].Name);

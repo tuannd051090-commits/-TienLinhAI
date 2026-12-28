@@ -38,9 +38,14 @@ internal sealed partial class SpellEngine
     }
     static readonly RadialGradientBrush[] lights=hues.Select(Glow).ToArray();
 
+    internal static Point FireballPosition(double target,double progress){
+        double remaining=2.08*(1-progress);
+        return new Point(target-remaining,-remaining);
+    }
+
     static void RenderArts(SpellId id,DrawingContext dc,bool back,double u,bool reduced,double opacity,TexFn tex,RayFn ray,SparkFn spark){
         int index=(int)id-(int)SpellId.BingJing;
-        double fade=Env(u,0,.16,.77,1),open=Ramp(u,.06,.36);
+        double fade=id==SpellId.LiuHuo?Env(u,0,.075,.935,1):Env(u,0,.16,.77,1),open=Ramp(u,.06,.36);
         double time=reduced?.08*u:u;
         var light=lights[index];
         var ink=new Pen(new SolidColorBrush(hues[index]),.012);
@@ -77,23 +82,42 @@ internal sealed partial class SpellEngine
                 }
                 break;
             case SpellId.LiuHuo:
-                if(back)tex("impact",0,.02,w:1.38,h:.56,py:.8,alpha:.68);
-                for(int i=0;i<(reduced?3:7);i++){
-                    double q=reduced?.33+.23*Rand(i):Fract(u*1.47+i*.38197);
-                    double target=-.42+1.34*Rand(i+8);
-                    double x=target-1.02*(1-q),y=-1.59+1.61*q*q;
-                    double w=.33+.4*Rand(i+11);
-                    if(back){
-                        tex("meteor",x,y,w:w,px:.74,py:.74,rot:.16*q,alpha:Env(q,0,.14,.88,1));
-                    }
-                    if(back&&q>.77){
-                        double k=(q-.77)/.23;
-                        tex("impact",target,.045,w:.88,h:.48,py:.8,scale:.52+.5*k,alpha:Env(k,0,.22,.58,1));
-                        for(int j=0;j<6;j++)
-                            spark(target+.52*k*Math.Cos(j*2.4),-.26*Math.Sin(k*Math.PI)*Rand(j),.032,1-k,true);
+                // Two staggered salvos. No wrapping mid-flight or rotating the tail.
+                int lanes=reduced?3:7;
+                for(int wave=0;wave<(reduced?1:2);wave++){
+                    for(int i=0;i<lanes;i++){
+                        int lane=reduced?i*3:(3*i+wave*2)%7;
+                        double target=.48+.54*lane;
+                        double age=u-(reduced?.10:wave*.43+i*.04);
+                        double flight=reduced?.56:.225;
+                        if(age<0||age>flight+.104)continue;
+                        double q=Clamp(age/flight);
+                        var pos=FireballPosition(target,q);
+                        double size=.59+.32*Rand(lane+wave*7);
+                        if(back&&age<=flight){
+                            double strength=Ramp(q,0,.12)*(1-.32*Ramp(q,.94,1));
+                            tex("meteor",pos.X,pos.Y,w:size,px:.74,py:.74,alpha:strength);
+                            dc.PushOpacity(strength*.76);
+                            dc.DrawEllipse(light,null,pos,size*.23,size*.23);
+                            dc.Pop();
+                        }
+                        if(age>=flight){
+                            double k=(age-flight)/.104;
+                            double burst=1-Ramp(k,.16,1);
+                            if(back){
+                                tex("impact",target,.03,w:1.05,h:.64,py:.80,scale:.64+.48*Smooth(k),alpha:burst);
+                                tex("gold-shockwave",target,.03,w:.45+.86*k,h:.10+.18*k,alpha:.56*burst);
+                            }else{
+                                dc.PushOpacity(burst);
+                                dc.DrawEllipse(light,null,new(target,-.035),.34,.16);
+                                dc.Pop();
+                                if(!reduced)for(int j=0;j<7;j++)
+                                    spark(target+.58*k*Math.Cos(j*2.4),-.34*Math.Sin(k*Math.PI)*Rand(j),.034,burst,true);
+                            }
+                        }
                     }
                 }
-                if(!back)tex("impact",.04,.07,w:1.27,h:.24,py:.8,alpha:.58*open);
+                if(!back)tex("impact",.07,.07,w:1.12,h:.22,py:.8,alpha:.52*open);
                 break;
             case SpellId.JinZhong:
                 double height=1.84,baseY=reduced?.13:.13-.4*(1-open);

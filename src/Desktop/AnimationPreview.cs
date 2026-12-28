@@ -97,10 +97,14 @@ public sealed partial class AnimationPreview:Window
         double h=size.Value;
         if(SelectedSpell is SpellId spId&&SpellPack.Shared is SpellPack sp&&sp.Spells.TryGetValue(spId.ToString(),out var def)){
             fx.Clear();
-            if(stage.ActualHeight>0)
-                h=Math.Min(h,Math.Min(stage.ActualHeight,stage.ActualWidth)/(spId==SpellId.FaXiang?4.4:3.8));
+            bool fire=spId==SpellId.LiuHuo;
+            if(stage.ActualHeight>0&&stage.ActualWidth>0)
+                h=Math.Min(h,fire?Math.Min(stage.ActualWidth/7.1,stage.ActualHeight/3.65):
+                    Math.Min(stage.ActualHeight,stage.ActualWidth)/(spId==SpellId.FaXiang?4.4:3.8));
+            double shiftX=fire?-d*h:0;
+            double shiftY=fire?h*.88:spId==SpellId.FaXiang?h*.65:0;
             actor.Height=h;actor.Width=h*720/840;
-            actor.RenderTransform=new TranslateTransform(0,spId==SpellId.FaXiang?h*.65:0);
+            actor.RenderTransform=new TranslateTransform(shiftX,shiftY);
             double elapsedMs=(time*1000)%def.DurationMs;
             if(spId==SpellId.FaXiang){
                 actor.SetPinnedFrame(null);
@@ -112,8 +116,7 @@ public sealed partial class AnimationPreview:Window
                 actor.SetPinnedFrame(SpellKeyframe(spId,elapsedMs,def.DurationMs));
                 actor.DrawLive(animPose,time,left.IsChecked==true,false);
             }
-            double dy=spId==SpellId.FaXiang?h*.65:0;
-            var spellFoot=new Point(stage.ActualWidth/2,stage.ActualHeight/2+dy+h*(736d/840-.5));
+            var spellFoot=new Point(stage.ActualWidth/2+shiftX,stage.ActualHeight/2+shiftY+h*(736d/840-.5));
             spellFx.Render(sp,spId,elapsedMs,spellFoot,h,d,1,false,effects.IsChecked!=true);
             clock.Interval=TimeSpan.FromMilliseconds(Math.Clamp(16/(double)speed.SelectedItem,4,500));
             counter.Text=$"{def.Name}   •   {(int)elapsedMs}/{def.DurationMs} ms   •   {def.RequiredRealmSuggested}";

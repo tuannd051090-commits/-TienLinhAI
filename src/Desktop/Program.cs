@@ -925,8 +925,8 @@ public partial class Pet:Window
             if(Stage.At(p.Total).Index<SpellRealm(id))return false;
             if(now<spellCooldownUntil)return false;
         }
-        if(id is SpellId.WanJian or SpellId.ZiXiao){
-            double need=id==SpellId.WanJian?2.6*H:1.8*H;
+        if(id is SpellId.WanJian or SpellId.ZiXiao or SpellId.LiuHuo){
+            double need=id==SpellId.LiuHuo?4.45*H:id==SpellId.WanJian?2.6*H:1.8*H;
             double leftSpace=x+W/2-work.Left,rightSpace=work.Right-(x+W/2);
             double curSpace=flip?leftSpace:rightSpace,altSpace=flip?rightSpace:leftSpace;
             if(curSpace<need&&altSpace>curSpace)flip=!flip;
