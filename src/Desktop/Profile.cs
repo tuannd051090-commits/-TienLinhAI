@@ -20,7 +20,7 @@ public sealed class ProfileModel:INotifyPropertyChanged
         Percent=s.Goal==0?100:100d*(p.Total-start)/(s.Goal-start);
         var next=s.Goal==0?"Đã đạt đỉnh phong":$"Tầng kế   {Time(s.Next-p.Total)}    •    {Stage.All[s.Index+1].Name}   {Time(s.Goal-p.Total)}";
         Summary=$"{s}    ·    {p.Total/1000:N0} tu vi\n\nTổng   {Time(p.Total)}     Hôm nay   {Time(p.Days.GetValueOrDefault(DateTime.Today.ToString("yyyy-MM-dd")))}\nPhiên này   {Time(p.Session)}     •    {reason}\n\n{next}\n"+
-            (s.Index+1<design.colors.Length?$"Sắp mở   {design.costumes[s.Index+1]} và {design.artifacts[s.Index+1]}":"Đã mở toàn bộ bộ sưu tập");
+            (s.Index+1<Wardrobe.RealmItems?$"Sắp mở   {design.costumes[s.Index+1]} và {design.artifacts[s.Index+1]}":"Đã mở toàn bộ bộ sưu tập");
         PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(null));
     }
 }
@@ -68,8 +68,9 @@ public partial class Pet
             row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(86)});
             row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
             var lbl=new TextBlock{Text=label,Foreground=mutedColor,FontSize=12.5,VerticalAlignment=VerticalAlignment.Center};
-            var box=new ComboBox{ItemsSource=items.Take(Stage.At(p.Total).Index+1).ToArray(),SelectedIndex=selected};
-            box.SelectionChanged+=(_,_)=>{if(box.SelectedIndex<0)return;set(box.SelectedIndex);fairy.Equip(p.Dress,p.Sword);preview.Equip(p.Dress,p.Sword);Save();};
+            var ids=Enumerable.Range(0,items.Length).Where(i=>Wardrobe.Available(i,shownRealm)).ToArray();
+            var box=new ComboBox{ItemsSource=ids.Select(i=>items[i]).ToArray(),SelectedIndex=Array.IndexOf(ids,selected)};
+            box.SelectionChanged+=(_,_)=>{if(box.SelectedIndex<0)return;set(ids[box.SelectedIndex]);fairy.Equip(p.Dress,p.Sword);preview.Equip(p.Dress,p.Sword);Save();};
             Grid.SetColumn(box,1);
             row.Children.Add(lbl);row.Children.Add(box);
             choices.Children.Add(row);

@@ -32,6 +32,8 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
 #if NET10_0_OR_GREATER
         canvas.Children.Add(outgoing);
         canvas.Children.Add(image);
+        canvas.Children.Add(regalia.Charm);
+        Canvas.SetLeft(regalia.Charm,535);
         var tg=new TransformGroup();
         tg.Children.Add(poseScale);
         tg.Children.Add(poseRotate);
@@ -48,9 +50,13 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     public void Equip(int dress,int sword){
         this.dress=dress;this.sword=sword;
         fallback.Equip(dress,sword);
+#if NET10_0_OR_GREATER
+        regalia.Equip(dress,sword,Design.colors);
+#endif
         Refresh();
     }
 #if NET10_0_OR_GREATER
+    readonly Regalia regalia=new();
     readonly Image outgoing=new(){Stretch=Stretch.Fill,Opacity=0,IsHitTestVisible=false};
     readonly ScaleTransform poseScale=new(1,1,360,736);
     readonly RotateTransform poseRotate=new(0,360,736);
@@ -126,6 +132,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     void RenderFrame(Pose pose,double seconds,bool lookLeft,bool silent,bool live){
         bool lastFacing=left;left=lookLeft;quiet=silent;last=seconds;
 #if NET10_0_OR_GREATER
+        Canvas.SetTop(regalia.Charm,350+(silent?0:18*Math.Sin(seconds*2)));
         if(spellPose!=null){
             outgoing.BeginAnimation(OpacityProperty,null);image.BeginAnimation(OpacityProperty,null);
             image.Opacity=1;outgoing.Source=null;
@@ -145,7 +152,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
                 Canvas.SetLeft(image,0);Canvas.SetTop(image,0);
             }
             image.Width=720;image.Height=840;
-            if(!ReferenceEquals(image.Source,spellPose))image.Source=spellPose;
+            image.Source=regalia.Apply(spellPose);
             canvas.RenderTransform=lookLeft?mirror:Transform.Identity;
             ApplyAmbientVisuals(pose,silent);
             if(Content!=box)Content=box;
@@ -171,12 +178,13 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
                 live&&pose==Pose.Fall?Math.Min(1,active.Frames.Length-1):live&&pose==Pose.Fly?0:
                 live&&pose!=Pose.Magic?playback.Advance(seconds,swordLanding?7:active.Fps,active.Frames.Length,active.Loop):active.Index(seconds-start);
             var f=active.Frames[FrameIndex];
-            if(!ReferenceEquals(image.Source,f.Image)){
+            var styled=regalia.Apply(f.Image);
+            if(!ReferenceEquals(image.Source,styled)){
                 if(live&&!restart&&pose==Pose.Magic&&!silent)BlendFlight(pose,pose,true);
                 image.Width=f.Width;image.Height=f.Height;
                 poseScale.CenterX=f.AnchorX;poseScale.CenterY=f.AnchorY;
                 Canvas.SetLeft(image,360-f.AnchorX);Canvas.SetTop(image,736-f.AnchorY);
-                image.Source=f.Image;
+                image.Source=styled;
             }
             canvas.RenderTransform=active.Mirror(left)?mirror:Transform.Identity;
             ApplyAmbientVisuals(pose,silent);

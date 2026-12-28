@@ -35,9 +35,12 @@ public sealed partial class Store:IDisposable
     {
         var raw=Run("SELECT data FROM checkpoint WHERE id=1");
         if(raw==null)return new();
-        var p=JsonSerializer.Deserialize<Progress>(raw)??throw new InvalidDataException();
+        var data=System.Text.Json.Nodes.JsonNode.Parse(raw)??throw new InvalidDataException();
+        var p=data.Deserialize<Progress>()??throw new InvalidDataException();
+        p.Dress=data["SilkVariant"]?.GetValue<int>()??p.Dress;
+        p.Sword=data["CharmVariant"]?.GetValue<int>()??p.Sword;
         if(p.Total<0||p.Days.Values.Any(t=>t<0)||p.Days.Values.Sum()!=p.Total||
-            p.Dress<0||p.Sword<0||Math.Max(p.Dress,p.Sword)>Math.Min(3,Stage.At(p.Total).Index))
+            !Wardrobe.Available(p.Dress,Stage.At(p.Total).Index)||!Wardrobe.Available(p.Sword,Stage.At(p.Total).Index))
             throw new InvalidDataException();
         p.Session=0;
         return p;
@@ -45,7 +48,11 @@ public sealed partial class Store:IDisposable
     public void Save(Progress p){
         Run("BEGIN IMMEDIATE");
         try{
-            Run("INSERT OR REPLACE INTO checkpoint VALUES(1,?)",JsonSerializer.Serialize(p));
+            // Older builds only accept realm rewards in Dress and Sword.
+            var data=JsonSerializer.SerializeToNode(p)!;
+            if(p.Dress>=Wardrobe.RealmItems){data["SilkVariant"]=p.Dress;data["Dress"]=0;}
+            if(p.Sword>=Wardrobe.RealmItems){data["CharmVariant"]=p.Sword;data["Sword"]=0;}
+            Run("INSERT OR REPLACE INTO checkpoint VALUES(1,?)",data.ToJsonString());
             Run("COMMIT");
         }catch{Run("ROLLBACK");throw;}
     }
