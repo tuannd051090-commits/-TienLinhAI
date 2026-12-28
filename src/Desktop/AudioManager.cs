@@ -14,7 +14,7 @@ internal sealed class AudioManager : IDisposable
     static readonly HashSet<string> FrequentEvents = new(StringComparer.OrdinalIgnoreCase)
     {
         "click", "hover", "open_panel", "close_panel", "notification",
-        "success", "error", "cultivation_start", "spirit_collect", "sword_fly", "lotus_bloom"
+        "success", "error", "cultivation_start", "spirit_collect", "lotus_bloom"
     };
 
     const int HoverThrottleMs = 180;

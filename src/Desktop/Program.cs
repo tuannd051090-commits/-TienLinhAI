@@ -353,7 +353,6 @@ public partial class Pet:Window
         }
 #if NET10_0_OR_GREATER
         if(prevPose==Pose.Meditation&&state!=Pose.Meditation)AudioManager.Shared.Play("cultivation_end");
-        if(swordTrip||state==Pose.Fly)AudioManager.Shared.Play("sword_fly");
         TriggerShortPoseAmbience(swordTrip?Pose.Fly:state);
 #endif
         Detach();startX=x;originY=y;tx=a;ty=b;flip=a<x;arrival=end;elapsed=0;
@@ -373,7 +372,6 @@ public partial class Pet:Window
         switch(to){
             case Pose.Meditation:AudioManager.Shared.Play("cultivation_start");break;
             case Pose.Sit:AudioManager.Shared.Play("lotus_bloom");break;
-            case Pose.Fly:AudioManager.Shared.Play("sword_fly");break;
             case Pose.Breakthrough:AudioManager.Shared.Play("breakthrough");break;
             case Pose.Celebration:AudioManager.Shared.Play("level_up");break;
             case Pose.CastHandSeal:AudioManager.Shared.Play("cultivation_start");break;
