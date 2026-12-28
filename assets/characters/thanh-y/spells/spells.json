@@ -4,6 +4,11 @@
   "units": "H = rendered whole sprite height, milliseconds",
   "baseAnimationPack": "ThanhY-HD-V3",
   "textures": {
+    "arts-v2": {
+      "file": "textures/arts-v2.png",
+      "width": 1254,
+      "height": 1254
+    },
     "celestial-halo": {
       "file": "textures/celestial-halo.png",
       "width": 516,

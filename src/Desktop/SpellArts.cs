@@ -24,79 +24,73 @@ internal sealed partial class SpellEngine
         var light=lights[index];
         var ink=new Pen(new SolidColorBrush(hues[index]),.012);
         ink.Freeze();
-        var fine=new Pen(Brushes.Ivory,.005);
-        fine.Freeze();
+
         void Star(double x,double y,double size){
             dc.DrawEllipse(light,null,new(x,y),size,size);
             spark(x,y,size*.72,fade,index is 1 or 2);
         }
         dc.PushOpacity(opacity*fade);
         switch(id){
+
             case SpellId.BingJing:
                 if(back){
-                    tex("ice-stars",0,-.64,w:1.94,alpha:.72,rot:time);
-                    tex("ground-ripple",0,0,w:1.8,alpha:.8);
-                }
+                    tex("snow",0,0,w:1.32,h:.49,scale:.63+.37*open,alpha:.96);
+                    tex("stream",0,-.83,w:1.24,h:1.72,rot:.13*Math.Sin(time*Tau),alpha:.82);
+                }else tex("stream",0,-.15,w:1.1,h:.33,rot:-.12,alpha:.48);
                 int count=reduced?6:12;
                 for(int i=0;i<count;i++){
-                    double a=Tau*(i/(double)count+time*.56);
-                    if((Math.Sin(a)<0)!=back)continue;
-                    double x=.84*Math.Cos(a),y=-.38+.26*Math.Sin(a)-.22*Math.Cos(2*a);
-                    double h=(.15+.13*Rand(i))*(reduced?1:open);
-                    dc.PushTransform(new RotateTransform(24*Math.Cos(a),x,y));
-                    var tip=new Point(x,y-h);
-                    dc.DrawEllipse(light,null,new(x,y),.13,h*1.5);
-                    dc.DrawLine(ink,tip,new(x,y+h));
-                    foreach(int sign in new[]{-1,1}){
-                        var edge=new Point(x+sign*.052,y+.04);
-                        dc.DrawLine(fine,tip,edge);
-                        dc.DrawLine(fine,edge,new(x,y+h));
-                    }
-                    dc.Pop();
+                    double a=Tau*(i/(double)count+time*.65);
+                    double z=Math.Sin(a);
+                    if((z<0)!=back)continue;
+                    double rise=.5+.5*Math.Cos(2*a+time*Tau);
+                    double x=.61*Math.Cos(a),y=-.25-1.26*rise;
+                    y=Mix(Math.Min(y,-1.04-.28*rise),y,Ramp(Math.Abs(x),.23,.43));
+                    double h=(.24+.22*Rand(i))*(.84+.18*z);
+                    tex("frost",x,y,h:h,rot:.19*Math.Cos(a),alpha:.87+.12*z);
+                    spark(x,y-h*.39,.039,.88);
                 }
                 break;
             case SpellId.LiuHuo:
-                if(back)tex("gold-formation",0,0,w:1.45,alpha:.85);
+                if(back)tex("gold-formation",0,0,w:1.2,alpha:.44);
                 for(int i=0;i<(reduced?3:7);i++){
-                    if((i%2==0)!=back)continue;
-                    double q=reduced?.44+.24*Rand(i):Fract(u*1.55+i*.38197);
-                    double x=-.53+i*(reduced?.67:.31)+q*.52,y=-1.73+1.72*q*q;
-                    double tail=reduced?.22:.64;
-                    dc.PushOpacity(Env(q,0,.17,.87,1));
-                    for(int k=8;k>=0;k--){
-                        double d=k*tail/8,r=.114*(1-k*.09);
-                        dc.DrawEllipse(light,null,new(x-d*.38,y-d),r,r*1.42);
+                    double q=reduced?.33+.23*Rand(i):Fract(u*1.47+i*.38197);
+                    double target=-.42+1.34*Rand(i+8);
+                    double x=target-1.02*(1-q),y=-1.59+1.61*q*q;
+                    double w=.33+.4*Rand(i+11);
+                    if(back){
+                        tex("meteor",x,y,w:w,px:.74,py:.74,rot:.16*q,alpha:Env(q,0,.14,.88,1));
+                    }else if(q>.77){
+                        double k=(q-.77)/.23;
+                        tex("impact",target,.045,w:.88,h:.48,py:.8,scale:.52+.5*k,alpha:Env(k,0,.22,.58,1));
+                        for(int j=0;j<6;j++)
+                            spark(target+.52*k*Math.Cos(j*2.4),-.26*Math.Sin(k*Math.PI)*Rand(j),.032,1-k,true);
                     }
-                    spark(x,y,.093,.95,true);
-                    dc.Pop();
-                    if(q>.82)tex("gold-shockwave",x,0,w:(q-.82)*4,h:(q-.82)*1.45,alpha:(1-q)*5);
                 }
+                if(!back)tex("impact",.04,.035,w:1.28,h:.39,py:.8,alpha:.38+.34*open);
                 break;
             case SpellId.JinZhong:
+                double height=1.84,baseY=reduced?.13:.13-.4*(1-open);
                 if(back){
-                    tex("celestial-halo",0,-.62,w:1.55,rot:time,alpha:.9);
-                    tex("gold-formation",0,0,w:1.88,alpha:.94);
+                    tex("bell",0,baseY,w:1.49,h:height,py:1);
+                    tex("gold-formation",0,.025,w:1.53,h:.34,alpha:.85);
                 }else{
-                    double r=.77*(reduced?1:.78+.22*open);
-                    var dome=new StreamGeometry();
-                    using(var g=dome.Open()){
-                        g.BeginFigure(new(-r,0),false,false);
-                        g.BezierTo(new(-r,-1.86),new(r,-1.86),new(r,0),true,false);
-                    }
-                    dc.DrawGeometry(null,ink,dome);
-                    dc.DrawEllipse(null,fine,new(0,0),r,.14);
+                    tex("bell",0,baseY,w:1.49,h:height,py:1,alpha:.13);
                     for(int i=0;i<9;i++){
-                        double a=Tau*(i/9d+time);
-                        Star(r*Math.Cos(a),-.28+.14*Math.Sin(a),.066);
+                        double a=Tau*(i/9d+time*.61);
+                        Star(.59*Math.Cos(a),-.23+.15*Math.Sin(a),.056+.018*Math.Sin(a));
                     }
-                    Star(0,-1.395,.16);
+                    for(int i=0;i<2;i++){
+                        double q=Fract(time*2.2+.5*i);
+                        tex("gold-shockwave",0,0,w:1.16+.65*q,h:.24+.17*q,alpha:.7*(1-q));
+                    }
                 }
                 break;
             case SpellId.BeiDou:
                 if(back){
-                    tex("spirit-spiral",0,-.74,w:1.6,rot:-time,alpha:.48);
-                    for(int i=0;i<(reduced?12:40);i++)
-                        spark(2.6*Rand(i)-1.3,-1.85*Rand(i+51),.019+.025*Rand(i+4),.68);
+                    tex("galaxy",0,-1.14,w:1.61,rot:-time*1.45,alpha:.72);
+                    tex("stream",0,-.17,w:1.31,h:.53,alpha:.48,rot:.12*Math.Cos(time*Tau));
+                    for(int i=0;i<(reduced?14:48);i++)
+                        spark(2.36*Rand(i)-1.18,-1.85*Rand(i+51),.015+.021*Rand(i+4),.55+.4*Math.Cos(i+time*13));
                 }else{
                     for(int i=0;i<7;i++){
                         var a=dipper[i];var b=dipper[i==6?3:i+1];
@@ -104,23 +98,29 @@ internal sealed partial class SpellEngine
                         var end=a+(b-a)*f;
                         dc.DrawLine(ink,a,end);
                         ray(a.X,a.Y,end.X,end.Y,.024,.94);
-                        Star(a.X,a.Y,.092+.038*Math.Cos(time*12+i));
+                        Star(a.X,a.Y,.102+.038*Math.Cos(time*12+i));
                     }
+                    Star(.19,-.47,.11);
+                    ray(.19,-.47,.08,-1.06,.016,.7);
                 }
                 break;
             case SpellId.LianHua:
                 if(back){
-                    tex("divine-lotus",0,-.04,w:1.64,scale:reduced?1:.5+.5*open,alpha:.94);
-                    tex("gold-pillar",0,-.63,h:1.78,alpha:.44);
+                    tex("jade",0,-.82,w:1.38,h:1.78,rot:.16*Math.Sin(time*Tau),alpha:.9);
+                    tex("lotus",0,.23,w:1.53,h:.93,py:1,scale:.44+.56*open);
+                }else{
+                    tex("lotus",0,.27,w:1.48,h:.53,py:1,scale:.44+.56*open);
+                    tex("jade",0,.13,w:1.5,h:.3,alpha:.56);
                 }
-                for(int i=0;i<(reduced?8:24);i++){
-                    double q=Fract(Rand(i)+time*1.36),a=Tau*(Rand(i+23)+q);
+                for(int i=0;i<(reduced?8:22);i++){
+                    double q=Fract(Rand(i)+time*1.25),a=Tau*(Rand(i+23)+q);
                     if((Math.Sin(a)<0)!=back)continue;
-                    double x=(.48+.32*q)*Math.Cos(a),y=.04-1.58*q;
+                    double x=(.51+.28*q)*Math.Cos(a),y=.05-1.81*q;
+                    if(!back&&Math.Abs(x)<.29&&y<-.32&&y>-.98)continue;
                     dc.PushOpacity(Env(q,0,.18,.8,1));
-                    dc.PushTransform(new RotateTransform(55*Math.Sin(a),x,y));
-                    dc.DrawEllipse(light,null,new(x,y),.045,.104);
-                    dc.DrawEllipse(Brushes.MistyRose,null,new(x,y),.013,.043);
+                    dc.PushTransform(new RotateTransform(64*Math.Sin(a),x,y));
+                    dc.DrawEllipse(light,null,new(x,y),.044,.092);
+                    dc.DrawEllipse(Brushes.MistyRose,null,new(x,y),.015,.047);
                     dc.Pop();dc.Pop();
                 }
                 break;

@@ -1467,3 +1467,5 @@ P0 | TASK-806 | DONE | assets/audio, src/Core/AudioOptions.cs, src/Core/AudioMan
 - GEAR-04 | P2 | Phụ thuộc SpritePack, Store | TESTING | Bốn màu tiên y và bốn pháp bảo nổi trong Profile, CharacterRenderer, Regalia, Wardrobe, Store và manifest. Release đạt, 6 kiểm thử chọn lọc đạt gồm WardrobeTests. Chưa thử trực tiếp giao diện đang chạy. Commit tra theo GEAR-04.
 
 - SPELL-05 | P2 | SpellEngine, SpellPack, ActionRegistry, AudioSceneMapper, Profile, Program, AnimationPreview, spells.json, SpellTests | TESTING | 5 tuyệt kỹ từ Luyện Khí. Release đạt, 60 kiểm thử chọn lọc đạt trên thư mục làm việc. Chưa kiểm tra trên bản cài. Tra commit theo SPELL-05.
+
+- SPELL-V2 | P2 | SPELL-05 | SpellArts, SpellPack, spells.json, arts-v2.png | Release, 48 tests, preview and installed asset render passed. Check manual casts separately. Commit SPELL-V2.
