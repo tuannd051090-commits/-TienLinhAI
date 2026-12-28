@@ -11,7 +11,7 @@ internal static class Program
 {
     private const string AppName = "TienLinhAI";
     private const string DisplayName = "Tiên Linh AI";
-    private const string AppVersion = "1.0.0";
+    private const string AppVersion = "1.0.2";
     private const string UninstallRegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\TienLinhAI";
     private const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string WebView2ClientGuid = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
@@ -63,8 +63,13 @@ internal static class Program
         Action<int, string>? reportProgress)
     {
         reportProgress?.Invoke(5, "Đang kiểm tra tiến trình đang chạy...");
-        KillRunningApp();
-
+        // Share the desktop singleton guard until installation completes.
+        using var guard = new Mutex(true, @"Local\TienLinhAI.Desktop", out bool first);
+        if (!first)
+            throw new InvalidOperationException("Hãy chọn Thoát trong menu Tiên Linh AI để lưu tu vi, sau đó bấm Cài đặt lại.");
+        reportProgress?.Invoke(10, "Đang sao lưu dữ liệu tu luyện...");
+        string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName);
+        BackupProgress(dataDir, installDir);
         Directory.CreateDirectory(installDir);
 
         reportProgress?.Invoke(15, "Đang giải nén tệp chương trình...");
@@ -114,6 +119,27 @@ internal static class Program
         }
 
         reportProgress?.Invoke(100, "Cài đặt hoàn tất!");
+    }
+
+    internal static void BackupProgress(string dataDir, string installDir)
+    {
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dataDir));
+        string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(installDir));
+        if (target.Equals(root, StringComparison.OrdinalIgnoreCase) ||
+            target.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+            root.StartsWith(target + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Hãy chọn thư mục cài đặt riêng với thư mục dữ liệu tu luyện.");
+        string db = Path.Combine(root, "pet.db");
+        if (!File.Exists(db)) return;
+        using var source = new FileStream(db, FileMode.Open, FileAccess.Read, FileShare.None);
+        foreach (string suffix in new[] { "-wal", "-journal" })
+            if (File.Exists(db + suffix) && new FileInfo(db + suffix).Length > 0)
+                throw new IOException("Dữ liệu chưa lưu xong. Hãy mở lại Tiên Linh AI rồi chọn Thoát trước khi cập nhật.");
+        string backups = Directory.CreateDirectory(Path.Combine(root, "Backups")).FullName;
+        string path = Path.Combine(backups, $"pet-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.db");
+        using var backup = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        source.CopyTo(backup);
+        backup.Flush(true);
     }
 
     private static void ExtractPayload(string installDir, Action<int, string>? reportProgress)
@@ -409,7 +435,7 @@ internal sealed class InstallerForm : Form
 
     public InstallerForm()
     {
-        Text = "Cài đặt Tiên Linh AI (v1.0.0)";
+        Text = "Cài đặt Tiên Linh AI (v1.0.2)";
         if (!string.IsNullOrEmpty(Environment.ProcessPath))
         {
             Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath);
