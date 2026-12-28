@@ -86,7 +86,7 @@ internal sealed record SpellPack(
             Check(p.Width==720&&p.Height==840&&p.Anchor.Length==2&&p.Anchor[0]==360&&p.Anchor[1]==736&&p.Facing=="right");
             pack.PoseImages.Add(id,ReadPng(Path.Combine(dir,p.File),p.Width,p.Height));
         }
-        foreach(var key in new[]{"WanJian","ZiXiao","FaXiang"}){
+        foreach(var key in Enum.GetNames<SpellId>()){
             Check(pack.Spells.TryGetValue(key,out var s));
             Check(s!.DurationMs is >0 and <=20000&&pack.PoseImages.ContainsKey(s.Pose)&&s.BoundsH.Length==4);
         }

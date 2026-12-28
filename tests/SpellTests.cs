@@ -9,7 +9,7 @@ public class SpellTests
     [Fact]
     public void SpellPackLoadsAndAvatarMatchesMeditationCast(){
         var pack=SpellPack.Load(Assets.Shared.Root);
-        Assert.Equal(3,pack.Spells.Count);
+        Assert.Equal(8,pack.Spells.Count);
         Assert.True(pack.PoseImages.ContainsKey("meditation-cast"));
         Assert.True(pack.PoseImages.ContainsKey("standing-cast"));
         Assert.True(pack.Images.ContainsKey("divine-avatar"));
@@ -30,6 +30,16 @@ public class SpellTests
     }
 
     [Theory]
+    [InlineData(SpellId.BingJing,2300,true)]
+    [InlineData(SpellId.BingJing,2300,false)]
+    [InlineData(SpellId.LiuHuo,2400,true)]
+    [InlineData(SpellId.LiuHuo,2400,false)]
+    [InlineData(SpellId.JinZhong,2600,true)]
+    [InlineData(SpellId.JinZhong,2600,false)]
+    [InlineData(SpellId.BeiDou,2450,true)]
+    [InlineData(SpellId.BeiDou,2450,false)]
+    [InlineData(SpellId.LianHua,2750,true)]
+    [InlineData(SpellId.LianHua,2750,false)]
     [InlineData(SpellId.WanJian,2900,false)]
     [InlineData(SpellId.WanJian,2900,true)]
     [InlineData(SpellId.ZiXiao,2100,false)]

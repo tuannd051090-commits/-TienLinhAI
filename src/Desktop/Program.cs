@@ -954,7 +954,10 @@ public partial class Pet:Window
             switch(id){
                 case SpellId.WanJian:AudioManager.Shared.Play("ten_thousand_swords");break;
                 case SpellId.ZiXiao:AudioManager.Shared.PlayDelayed("heavenly_thunder",1400,spellAudioCts.Token);break;
-                case SpellId.FaXiang:AudioManager.Shared.Play("lotus_shield");break;
+                default:
+                    if(AudioSceneMapper.ResolveSpellAudioEvent(id.ToString()) is string sound)
+                        AudioManager.Shared.Play(sound);
+                    break;
             }
         }
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
@@ -1100,7 +1103,7 @@ public partial class Pet:Window
                 candidates.Add(SpellId.WanJian);
                 candidates.Add(SpellId.WanJian);
             }
-            foreach(var id in new[]{SpellId.ZiXiao,SpellId.FaXiang}){
+            foreach(var id in Enum.GetValues<SpellId>().Where(id=>id!=SpellId.WanJian)){
                 if(realmIdx>=SpellRealm(id) && sp.Spells.ContainsKey(id.ToString()))
                     candidates.Add(id);
             }
@@ -1253,7 +1256,7 @@ public partial class Pet:Window
                 CancelSpell(!drag);
             }else if(now-spellStart>=def.DurationMs){
                 CancelSpell(true);
-            }else if(runningSpell is SpellId.WanJian or SpellId.ZiXiao){
+            }else if(runningSpell!=SpellId.FaXiang){
                 int kf=SpellKeyframeTiming.ResolveKeyframe(runningSpell.ToString(),now-spellStart,def.DurationMs);
                 (fairy as CharacterRenderer)?.SetPinnedFrame(kf);
             }

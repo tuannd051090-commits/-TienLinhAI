@@ -4,9 +4,9 @@ using System.Windows.Media;
 
 namespace TienLinh;
 
-public enum SpellId { WanJian, ZiXiao, FaXiang }
+public enum SpellId { WanJian, ZiXiao, FaXiang, BingJing, LiuHuo, JinZhong, BeiDou, LianHua }
 
-internal sealed class SpellEngine
+internal sealed partial class SpellEngine
 {
     internal readonly DrawingGroup Back=new(),Front=new();
 
@@ -114,6 +114,9 @@ internal sealed class SpellEngine
                     break;
                 case SpellId.ZiXiao:
                     RenderZiXiao(isBack,elapsedMs,p,reduced,Tex,Spark);
+                    break;
+                default:
+                    RenderArts(id,dc,isBack,elapsedMs/p.DurationMs,reduced,alphaScale,Tex,Ray,Spark);
                     break;
                 case SpellId.FaXiang:
                     RenderFaXiang(isBack,elapsedMs,p,reduced,Tex,Spark);

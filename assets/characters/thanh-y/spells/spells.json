@@ -193,6 +193,71 @@
         ]
       ]
     },
+    "BingJing": {
+      "name": "Băng Tinh Trận",
+      "description": "Tinh thể băng xoay thành hai lớp quanh người.",
+      "durationMs": 4600,
+      "pose": "standing-cast",
+      "requiredRealmSuggested": "Đề xuất: Luyện Khí",
+      "boundsH": [
+        -1.65,
+        -2.65,
+        2.2,
+        0.8
+      ]
+    },
+    "LiuHuo": {
+      "name": "Liệt Hỏa Lưu Tinh",
+      "description": "Mưa sao lửa rơi chéo, chạm đất tạo sóng lửa.",
+      "durationMs": 4800,
+      "pose": "standing-cast",
+      "requiredRealmSuggested": "Đề xuất: Luyện Khí",
+      "boundsH": [
+        -1.65,
+        -2.65,
+        2.2,
+        0.8
+      ]
+    },
+    "JinZhong": {
+      "name": "Kim Chung Hộ Thể",
+      "description": "Chuông vàng kết giới, chín viên linh châu tuần hoàn.",
+      "durationMs": 5200,
+      "pose": "standing-cast",
+      "requiredRealmSuggested": "Đề xuất: Luyện Khí",
+      "boundsH": [
+        -1.65,
+        -2.65,
+        2.2,
+        0.8
+      ]
+    },
+    "BeiDou": {
+      "name": "Bắc Đẩu Tinh Đồ",
+      "description": "Bảy tinh tú nối thành chòm Bắc Đẩu trên đầu.",
+      "durationMs": 4900,
+      "pose": "standing-cast",
+      "requiredRealmSuggested": "Đề xuất: Luyện Khí",
+      "boundsH": [
+        -1.65,
+        -2.65,
+        2.2,
+        0.8
+      ]
+    },
+    "LianHua": {
+      "name": "Liên Hoa Hồi Xuân",
+      "description": "Sen nở dưới chân, cánh hoa theo linh khí bay lên.",
+      "durationMs": 5500,
+      "pose": "standing-cast",
+      "requiredRealmSuggested": "Đề xuất: Luyện Khí",
+      "boundsH": [
+        -1.65,
+        -2.65,
+        2.2,
+        0.8
+      ]
+    },
     "FaXiang": {
       "name": "Thiên Địa Pháp Tướng",
       "description": "Pháp tướng chibi khổng lồ giống hệt Tiểu Thanh Y gốc; hào quang vàng tím, đại trận sen, linh khí tan dần.",
