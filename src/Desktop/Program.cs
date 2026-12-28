@@ -562,7 +562,7 @@ public partial class Pet:Window
                     Select(Pose.WriteNotes,2.2);
                     (fairy as CharacterRenderer)?.SetPinnedFrame(3);
                     customPoseUntil=Environment.TickCount64+2000;
-                    ShowBubble("Đã lưu ghi chú!",3);
+                    ShowBubble("Đã khắc vào ngọc giản!",3);
                 }
             };
             notesWin.NoteSaveFailed+=err=>{
@@ -576,7 +576,7 @@ public partial class Pet:Window
         ShowPanelNearPet(notesWin,"notes",castPose:false);
         if(activeSpell==null&&!focusActive&&!bellPatrolling){
             Select(Pose.WriteNotes,4.5);
-            ShowBubble("Mình đang ghi chép cùng bạn!",3.5);
+            ShowBubble("Thanh Y đang chép lại cơ duyên hôm nay cùng đạo hữu!",3.5);
         }
     }
     void OpenAlarms(){
