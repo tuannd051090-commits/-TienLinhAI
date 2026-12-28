@@ -6,19 +6,31 @@
     "#9562DE",
     "#259DAB",
     "#DB537C",
-    "#CB9030"
+    "#CB9030",
+    "#3274DC",
+    "#159B74",
+    "#DE492A",
+    "#524087"
   ],
   "costumes": [
     "Tử Vân",
     "Bích Thủy",
     "Đào Hoa",
-    "Kim Hà"
+    "Kim Hà",
+    "Nguyệt Lam",
+    "Trúc Thanh",
+    "Chu Tước",
+    "Dạ Tinh"
   ],
   "artifacts": [
     "Thanh kiếm",
     "Băng kiếm",
     "Hồng Liên kiếm",
-    "Thiên kiếm"
+    "Thiên kiếm",
+    "Nguyệt Luân",
+    "Bích Ngọc Phiến",
+    "Xích Liên Đài",
+    "Tinh Thạch"
   ],
   "anchors": {
     "hand": [
