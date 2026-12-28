@@ -1,0 +1,125 @@
+{
+  "id": "lien-hoa-linh-tri",
+  "name": "Liên Hoa Linh Trì",
+  "background": "background.png",
+  "canvas": {
+    "width": 1672,
+    "height": 941,
+    "aspectRatio": "16:9"
+  },
+  "coordinateSpace": "normalized 0..1, origin top-left, x rightward, y downward",
+  "status": "draft zone annotations; verify and adapt in Scene Editor, not production collision geometry",
+  "suggestedAvatarHeight": 0.09,
+  "spawn": {
+    "x": 0.5,
+    "y": 0.78
+  },
+  "walkway": {
+    "x1": 0.025,
+    "x2": 0.975,
+    "y": 0.78
+  },
+  "platformCandidates": [
+    {
+      "id": "platform_1",
+      "x1": 0.05,
+      "x2": 0.22,
+      "y": 0.638
+    },
+    {
+      "id": "platform_2",
+      "x1": 0.245,
+      "x2": 0.355,
+      "y": 0.565
+    },
+    {
+      "id": "platform_3",
+      "x1": 0.35,
+      "x2": 0.45,
+      "y": 0.516
+    },
+    {
+      "id": "platform_4",
+      "x1": 0.458,
+      "x2": 0.56,
+      "y": 0.468
+    },
+    {
+      "id": "platform_5",
+      "x1": 0.58,
+      "x2": 0.7,
+      "y": 0.414
+    },
+    {
+      "id": "platform_6",
+      "x1": 0.66,
+      "x2": 0.98,
+      "y": 0.606
+    },
+    {
+      "id": "platform_7",
+      "x1": 0.75,
+      "x2": 0.84,
+      "y": 0.431
+    },
+    {
+      "id": "platform_8",
+      "x1": 0.84,
+      "x2": 0.98,
+      "y": 0.302
+    }
+  ],
+  "activityAnchors": [
+    {
+      "id": "read",
+      "activity": "read_book",
+      "x": 0.09,
+      "y": 0.63
+    },
+    {
+      "id": "book_table",
+      "activity": "inspect",
+      "x": 0.182,
+      "y": 0.632
+    },
+    {
+      "id": "meditate",
+      "activity": "meditate",
+      "x": 0.835,
+      "y": 0.603
+    },
+    {
+      "id": "rest",
+      "activity": "rest",
+      "x": 0.5,
+      "y": 0.657
+    }
+  ],
+  "suggestedAmbienceEvent": "lotus_pond",
+  "suggestedProceduralEffects": [
+    "lotusPetals",
+    "waterRipples",
+    "mist",
+    "waterfall",
+    "spiritParticles"
+  ],
+  "videoBackground": {
+    "file": "background.mp4",
+    "durationSeconds": 12,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "fps": 24,
+    "loop": true,
+    "muted": true,
+    "effects": [
+      "water sparkle",
+      "waterfall shimmer",
+      "floating petals",
+      "drifting mist",
+      "spirit particles"
+    ],
+    "note": "Procedural animated overlay, original terrain fixed; weather/time variants not interactive in baked video."
+  }
+}

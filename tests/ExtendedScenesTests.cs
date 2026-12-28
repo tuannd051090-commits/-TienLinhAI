@@ -23,7 +23,25 @@ public sealed class ExtendedScenesTests
         Assert.True(File.Exists(entry.EntryHtmlPath));
         Assert.True(File.Exists(Path.Combine(entry.DirectoryPath, "LivelyInfo.json")));
         Assert.True(File.Exists(Path.Combine(entry.DirectoryPath, "scene.js")));
+        Assert.True(File.Exists(Path.Combine(entry.DirectoryPath, "background.mp4")));
+        Assert.True(File.Exists(Path.Combine(entry.DirectoryPath, "background.png")));
+        Assert.True(File.Exists(Path.Combine(entry.DirectoryPath, "scene-draft.json")));
         Assert.True(SceneManager.Validate(entry.Definition, out var errors), string.Join("; ", errors));
+
+        string html = File.ReadAllText(entry.EntryHtmlPath);
+        Assert.Contains("background.mp4", html);
+        Assert.Contains("background.png", html);
+        Assert.Contains("autoplay", html);
+        Assert.Contains("muted", html);
+        Assert.Contains("loop", html);
+
+        var nav = new SceneNavigationEngine();
+        Assert.NotNull(nav.FindRandomSpot(entry.Definition, SceneSpotKind.Stand, new Random(1)));
+        Assert.NotNull(nav.FindRandomSpot(entry.Definition, SceneSpotKind.Sit, new Random(1)));
+        Assert.NotNull(nav.FindRandomSpot(entry.Definition, SceneSpotKind.Read, new Random(1)));
+        Assert.NotNull(nav.FindRandomSpot(entry.Definition, SceneSpotKind.Meditate, new Random(1)));
+        Assert.NotNull(nav.FindRandomSpot(entry.Definition, SceneSpotKind.Sleep, new Random(1)));
+        Assert.NotNull(nav.FindRandomSpot(entry.Definition, SceneSpotKind.SwordMount, new Random(1)));
     }
 
     [Fact]

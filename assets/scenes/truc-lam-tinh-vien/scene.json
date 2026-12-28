@@ -20,40 +20,120 @@
   ],
   "walkablePolygons": [
     {
-      "id": "courtyard-terrace",
+      "id": "walkway",
       "points": [
-        { "x": 0.28, "y": 0.73 },
-        { "x": 0.76, "y": 0.72 },
-        { "x": 0.78, "y": 0.87 },
-        { "x": 0.30, "y": 0.87 }
+        { "x": 0.025, "y": 0.785 },
+        { "x": 0.975, "y": 0.785 },
+        { "x": 0.975, "y": 0.835 },
+        { "x": 0.025, "y": 0.835 }
+      ]
+    },
+    {
+      "id": "platform_1",
+      "points": [
+        { "x": 0.045, "y": 0.580 },
+        { "x": 0.34, "y": 0.580 },
+        { "x": 0.34, "y": 0.620 },
+        { "x": 0.045, "y": 0.620 }
+      ]
+    },
+    {
+      "id": "platform_2",
+      "points": [
+        { "x": 0.351, "y": 0.612 },
+        { "x": 0.491, "y": 0.612 },
+        { "x": 0.491, "y": 0.648 },
+        { "x": 0.351, "y": 0.648 }
+      ]
+    },
+    {
+      "id": "platform_3",
+      "points": [
+        { "x": 0.46, "y": 0.525 },
+        { "x": 0.58, "y": 0.525 },
+        { "x": 0.58, "y": 0.561 },
+        { "x": 0.46, "y": 0.561 }
+      ]
+    },
+    {
+      "id": "platform_4",
+      "points": [
+        { "x": 0.50, "y": 0.440 },
+        { "x": 0.68, "y": 0.440 },
+        { "x": 0.68, "y": 0.476 },
+        { "x": 0.50, "y": 0.476 }
+      ]
+    },
+    {
+      "id": "platform_5",
+      "points": [
+        { "x": 0.69, "y": 0.482 },
+        { "x": 0.98, "y": 0.482 },
+        { "x": 0.98, "y": 0.522 },
+        { "x": 0.69, "y": 0.522 }
       ]
     }
   ],
-  "blockedPolygons": [],
+  "blockedPolygons": [
+    {
+      "id": "book-table-obstacle",
+      "points": [
+        { "x": 0.200, "y": 0.580 },
+        { "x": 0.235, "y": 0.580 },
+        { "x": 0.235, "y": 0.610 },
+        { "x": 0.200, "y": 0.610 }
+      ]
+    }
+  ],
   "iconSafeZones": [
     { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
   ],
   "spellZones": [
-    { "x": 0.32, "y": 0.50, "width": 0.50, "height": 0.40 }
+    { "x": 0.20, "y": 0.42, "width": 0.72, "height": 0.42 }
   ],
   "paths": [
     {
       "id": "bamboo-walkway",
       "isFlightRoute": false,
       "points": [
-        { "x": 0.34, "y": 0.80 },
-        { "x": 0.54, "y": 0.78 },
-        { "x": 0.70, "y": 0.79 }
+        { "x": 0.06, "y": 0.81 },
+        { "x": 0.30, "y": 0.81 },
+        { "x": 0.50, "y": 0.81 },
+        { "x": 0.72, "y": 0.81 },
+        { "x": 0.94, "y": 0.81 }
+      ]
+    },
+    {
+      "id": "right-terrace-path",
+      "isFlightRoute": false,
+      "points": [
+        { "x": 0.72, "y": 0.502 },
+        { "x": 0.84, "y": 0.502 },
+        { "x": 0.95, "y": 0.502 }
       ]
     }
   ],
-  "flightRoutes": [],
+  "flightRoutes": [
+    {
+      "id": "bamboo-glide",
+      "isFlightRoute": true,
+      "points": [
+        { "x": 0.50, "y": 0.81 },
+        { "x": 0.56, "y": 0.454 },
+        { "x": 0.84, "y": 0.502 },
+        { "x": 0.13, "y": 0.593 }
+      ]
+    }
+  ],
   "spots": [
-    { "id": "read-desk", "name": "Bàn đá đọc sách", "kind": "read", "x": 0.46, "y": 0.77, "preferFlipLeft": false },
-    { "id": "sit-pavilion", "name": "Đình gỗ cổ phong", "kind": "sit", "x": 0.62, "y": 0.76, "preferFlipLeft": true },
-    { "id": "meditate-bamboo", "name": "Thềm đá tĩnh tâm", "kind": "meditate", "x": 0.54, "y": 0.79, "preferFlipLeft": false },
-    { "id": "stand-stream", "name": "Bờ suối nhỏ", "kind": "stand", "x": 0.35, "y": 0.81, "preferFlipLeft": true },
-    { "id": "sleep-pavilion", "name": "Nghỉ trưa trong đình", "kind": "sleep", "x": 0.64, "y": 0.75, "preferFlipLeft": true }
+    { "id": "stand-stream", "name": "Hành lang rừng trúc", "kind": "stand", "x": 0.50, "y": 0.81, "preferFlipLeft": false },
+    { "id": "read-desk", "name": "Thư phòng trúc lâm", "kind": "read", "x": 0.13, "y": 0.593, "preferFlipLeft": false },
+    { "id": "sleep-pavilion", "name": "Trường kỷ thư phòng", "kind": "sleep", "x": 0.13, "y": 0.593, "preferFlipLeft": true },
+    { "id": "sit-pavilion", "name": "Đình gỗ trên đồi", "kind": "sit", "x": 0.56, "y": 0.454, "preferFlipLeft": true },
+    { "id": "view-bridge", "name": "Cầu gỗ qua suối", "kind": "view", "x": 0.42, "y": 0.63, "preferFlipLeft": false },
+    { "id": "meditate-bamboo", "name": "Thềm đá tĩnh tâm", "kind": "meditate", "x": 0.84, "y": 0.502, "preferFlipLeft": true },
+    { "id": "sword-gazebo", "name": "Ngự kiếm qua rừng trúc", "kind": "swordMount", "x": 0.58, "y": 0.458, "preferFlipLeft": true },
+    { "id": "spell-terrace", "name": "Thềm đá tụ linh", "kind": "spellCast", "x": 0.84, "y": 0.502, "preferFlipLeft": false }
   ],
   "weather": { "defaultWeather": "Clear", "supportedWeathers": ["Clear", "Breeze", "Mist"], "particleDensity": 0.5 },
   "dayNight": { "followSystemClock": true, "fixedHour": 9.5 }

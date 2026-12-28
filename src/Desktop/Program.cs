@@ -1033,7 +1033,9 @@ public partial class Pet:Window
             return true;
         }
         arrivalFlip=spot?.PreferFlipLeft;
-        Pose movePose=(forceFlight||plan.RequiresFlight)?Pose.Fly:(dist>0.8*H?Pose.Run:Pose.Walk);
+        Pose movePose=(forceFlight||plan.RequiresFlight)
+            ?Pose.Fly
+            :(dist>0.8*H?Pose.Run:(dist>0.3*H&&rng.Next(5)==0?Pose.Jump:Pose.Walk));
         Move(movePose,destX,destY,endPose);
         return true;
     }

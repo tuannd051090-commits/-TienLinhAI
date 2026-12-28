@@ -20,30 +20,105 @@
   ],
   "walkablePolygons": [
     {
-      "id": "summit-plateau",
+      "id": "walkway",
       "points": [
-        { "x": 0.30, "y": 0.72 },
-        { "x": 0.76, "y": 0.71 },
-        { "x": 0.78, "y": 0.87 },
-        { "x": 0.31, "y": 0.87 }
+        { "x": 0.025, "y": 0.745 },
+        { "x": 0.975, "y": 0.745 },
+        { "x": 0.975, "y": 0.795 },
+        { "x": 0.025, "y": 0.795 }
+      ]
+    },
+    {
+      "id": "platform_1",
+      "points": [
+        { "x": 0.025, "y": 0.654 },
+        { "x": 0.21, "y": 0.654 },
+        { "x": 0.21, "y": 0.694 },
+        { "x": 0.025, "y": 0.694 }
+      ]
+    },
+    {
+      "id": "platform_2",
+      "points": [
+        { "x": 0.24, "y": 0.583 },
+        { "x": 0.46, "y": 0.583 },
+        { "x": 0.46, "y": 0.623 },
+        { "x": 0.24, "y": 0.623 }
+      ]
+    },
+    {
+      "id": "platform_3",
+      "points": [
+        { "x": 0.484, "y": 0.614 },
+        { "x": 0.565, "y": 0.614 },
+        { "x": 0.565, "y": 0.650 },
+        { "x": 0.484, "y": 0.650 }
+      ]
+    },
+    {
+      "id": "platform_4",
+      "points": [
+        { "x": 0.55, "y": 0.556 },
+        { "x": 0.63, "y": 0.556 },
+        { "x": 0.63, "y": 0.592 },
+        { "x": 0.55, "y": 0.592 }
+      ]
+    },
+    {
+      "id": "platform_5",
+      "points": [
+        { "x": 0.615, "y": 0.468 },
+        { "x": 0.69, "y": 0.468 },
+        { "x": 0.69, "y": 0.504 },
+        { "x": 0.615, "y": 0.504 }
+      ]
+    },
+    {
+      "id": "platform_6",
+      "points": [
+        { "x": 0.72, "y": 0.392 },
+        { "x": 0.985, "y": 0.392 },
+        { "x": 0.985, "y": 0.432 },
+        { "x": 0.72, "y": 0.432 }
+      ]
+    },
+    {
+      "id": "platform_7",
+      "points": [
+        { "x": 0.872, "y": 0.638 },
+        { "x": 0.985, "y": 0.638 },
+        { "x": 0.985, "y": 0.678 },
+        { "x": 0.872, "y": 0.678 }
       ]
     }
   ],
-  "blockedPolygons": [],
+  "blockedPolygons": [
+    {
+      "id": "book-table-obstacle",
+      "points": [
+        { "x": 0.132, "y": 0.654 },
+        { "x": 0.162, "y": 0.654 },
+        { "x": 0.162, "y": 0.680 },
+        { "x": 0.132, "y": 0.680 }
+      ]
+    }
+  ],
   "iconSafeZones": [
     { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
   ],
   "spellZones": [
-    { "x": 0.30, "y": 0.42, "width": 0.56, "height": 0.48 }
+    { "x": 0.22, "y": 0.38, "width": 0.72, "height": 0.45 }
   ],
   "paths": [
     {
       "id": "altar-path",
       "isFlightRoute": false,
       "points": [
-        { "x": 0.36, "y": 0.79 },
-        { "x": 0.54, "y": 0.77 },
-        { "x": 0.72, "y": 0.78 }
+        { "x": 0.06, "y": 0.77 },
+        { "x": 0.30, "y": 0.77 },
+        { "x": 0.50, "y": 0.77 },
+        { "x": 0.72, "y": 0.77 },
+        { "x": 0.94, "y": 0.77 }
       ]
     }
   ],
@@ -52,17 +127,22 @@
       "id": "summit-soar",
       "isFlightRoute": true,
       "points": [
-        { "x": 0.38, "y": 0.78 },
-        { "x": 0.54, "y": 0.46 },
-        { "x": 0.72, "y": 0.76 }
+        { "x": 0.50, "y": 0.77 },
+        { "x": 0.355, "y": 0.605 },
+        { "x": 0.65, "y": 0.486 },
+        { "x": 0.86, "y": 0.405 }
       ]
     }
   ],
   "spots": [
-    { "id": "meditate-altar", "name": "Pháp trận đỉnh sơn", "kind": "meditate", "x": 0.54, "y": 0.76, "preferFlipLeft": false },
-    { "id": "spell-summit", "name": "Đài độ kiếp", "kind": "spellCast", "x": 0.54, "y": 0.76, "preferFlipLeft": false },
-    { "id": "sword-summit", "name": "Mỏm đá ngự kiếm", "kind": "swordMount", "x": 0.72, "y": 0.76, "preferFlipLeft": true },
-    { "id": "stand-summit", "name": "Thềm cổ", "kind": "stand", "x": 0.40, "y": 0.79, "preferFlipLeft": false }
+    { "id": "stand-summit", "name": "Thềm cổ Linh Sơn", "kind": "stand", "x": 0.50, "y": 0.77, "preferFlipLeft": false },
+    { "id": "sit-ledge", "name": "Nghỉ chân mỏm đá đông", "kind": "sit", "x": 0.92, "y": 0.658, "preferFlipLeft": true },
+    { "id": "read-pavilion", "name": "Đình đọc sách Linh Sơn", "kind": "read", "x": 0.071, "y": 0.66, "preferFlipLeft": false },
+    { "id": "sleep-pavilion", "name": "Trường kỷ nghỉ ngơi", "kind": "sleep", "x": 0.071, "y": 0.66, "preferFlipLeft": true },
+    { "id": "meditate-altar", "name": "Pháp trận tụ linh", "kind": "meditate", "x": 0.355, "y": 0.605, "preferFlipLeft": false },
+    { "id": "sword-summit", "name": "Đài độ kiếp ngự kiếm", "kind": "swordMount", "x": 0.86, "y": 0.405, "preferFlipLeft": true },
+    { "id": "spell-summit", "name": "Đài độ kiếp", "kind": "spellCast", "x": 0.86, "y": 0.405, "preferFlipLeft": false },
+    { "id": "view-summit", "name": "Bậc đá ngắm thiên kiếp", "kind": "view", "x": 0.65, "y": 0.486, "preferFlipLeft": false }
   ],
   "weather": { "defaultWeather": "Thunder", "supportedWeathers": ["Clear", "Mist", "Thunder"], "particleDensity": 1.0 },
   "dayNight": { "followSystemClock": true, "fixedHour": 18.0 }

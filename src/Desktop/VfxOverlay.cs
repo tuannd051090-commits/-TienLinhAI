@@ -40,7 +40,7 @@ internal sealed class VfxOverlay:Window
         int w=((int)Math.Ceiling(bounds.Width)+70)/64*64,h=((int)Math.Ceiling(bounds.Height)+70)/64*64;
         // Keep the current surface while the entire drawing still fits.
         var existing=Native.Bounds(Handle);
-        if(ordered&&existing.Width<=w+128&&existing.Height<=h+128&&
+        if(ordered&&existing.Width>=w-64&&existing.Height>=h-64&&
            existing.Left<=bounds.Left-1&&existing.Right>=bounds.Right+1&&
            existing.Top<=bounds.Top-1&&existing.Bottom>=bounds.Bottom+1){
             x=existing.X;y=existing.Y;
@@ -73,7 +73,7 @@ public partial class Pet
             if(fxDue!=0)StopEffects();
             return 500;
         }
-        var foot=new Point((int)x+W/2,(int)y+H*736/840);
+        var foot=new Point(Math.Round(x)+W/2,Math.Round(y)+H*736/840);
         if(activeSpell is SpellId spell&&SpellPack.Shared is SpellPack sp&&sp.Spells.TryGetValue(spell.ToString(),out var def)){
             bool reduced=p.Quiet||p.Effects.ReduceMotion||p.Effects.AutoReduce&&immersive;
             double opacity=Math.Clamp(p.Effects.Brightness,0,1)*(p.Quiet?.65:1);
@@ -109,9 +109,16 @@ public partial class Pet
         // before WPF repaints its contents can displace the previous frame.
         var rear=Rect.Empty;
         var front=Rect.Empty;
+        if(pose==Pose.Fly||swordTrip){
+            rear=new Rect(work.Left,work.Top,work.Width,work.Height);
+        }
         if(pose==Pose.Magic){
             rear=new Rect(foot.X-2*H,foot.Y-2.4*H,4*H,4*H);
             front=new Rect(foot.X-1.6*H,foot.Y-1.2*H,3.2*H,2.3*H);
+        }
+        if(pose==Pose.Meditation){
+            rear=new Rect(foot.X-1.35*H,foot.Y-1.55*H,2.7*H,2.05*H);
+            front=new Rect(foot.X-1.15*H,foot.Y-1.35*H,2.3*H,1.75*H);
         }
         if(pose==Pose.Breakthrough){
             // Reserve the full rotating halo and orbit for the entire sequence.

@@ -17,9 +17,12 @@ public sealed class SceneNavigationAndSyncTests
         var scene = LoadThanhVan();
         var nav = new SceneNavigationEngine();
 
-        Assert.True(nav.IsPointInWalkableArea(scene, 0.50, 0.78));
-        Assert.False(nav.IsPointInWalkableArea(scene, 0.10, 0.20)); // sky / icon safe zone
-        Assert.False(nav.IsPointInWalkableArea(scene, 0.10, 0.95)); // blocked waterfall abyss
+        Assert.True(nav.IsPointInWalkableArea(scene, 0.50, 0.86));   // bottom walkway
+        Assert.True(nav.IsPointInWalkableArea(scene, 0.11, 0.414));  // left pavilion
+        Assert.True(nav.IsPointInWalkableArea(scene, 0.90, 0.34));   // upper right meditation terrace
+        Assert.False(nav.IsPointInWalkableArea(scene, 0.18, 0.414)); // blocked book table
+        Assert.False(nav.IsPointInWalkableArea(scene, 0.10, 0.20));  // sky / icon safe zone
+        Assert.False(nav.IsPointInWalkableArea(scene, 0.50, 0.60));  // clouds / mid-air
     }
 
     [Fact]
@@ -29,8 +32,8 @@ public sealed class SceneNavigationAndSyncTests
         var nav = new SceneNavigationEngine();
 
         var clamped = nav.ClampToNearestWalkable(scene, 0.05, 0.10);
-        Assert.InRange(clamped.X, 0.25, 0.95);
-        Assert.InRange(clamped.Y, 0.65, 0.90);
+        Assert.InRange(clamped.X, 0.025, 0.99);
+        Assert.InRange(clamped.Y, 0.326, 0.885);
     }
 
     [Fact]
@@ -39,12 +42,12 @@ public sealed class SceneNavigationAndSyncTests
         var scene = LoadThanhVan();
         var nav = new SceneNavigationEngine();
 
-        var nearPlan = nav.PlanMove(scene, 0.48, 0.78, 0.54, 0.78, allowFlight: true);
+        var nearPlan = nav.PlanMove(scene, 0.35, 0.86, 0.65, 0.86, allowFlight: true);
         Assert.False(nearPlan.RequiresFlight);
 
         var swordSpot = nav.FindRandomSpot(scene, SceneSpotKind.SwordMount, new Random(1));
         Assert.NotNull(swordSpot);
-        var islandPlan = nav.PlanMove(scene, 0.40, 0.78, swordSpot!.X, swordSpot.Y, allowFlight: true, spot: swordSpot);
+        var islandPlan = nav.PlanMove(scene, 0.50, 0.86, swordSpot!.X, swordSpot.Y, allowFlight: true, spot: swordSpot);
         Assert.True(islandPlan.RequiresFlight);
     }
 
@@ -55,7 +58,7 @@ public sealed class SceneNavigationAndSyncTests
         var nav = new SceneNavigationEngine();
 
         Assert.True(nav.IsDraggedOutOfScene(scene, 0.05, 0.10));
-        Assert.False(nav.IsDraggedOutOfScene(scene, 0.50, 0.78));
+        Assert.False(nav.IsDraggedOutOfScene(scene, 0.50, 0.86));
 
         var (x1080, y1080) = SceneNavigationEngine.ToScreenCoordinates(0.50, 0.75, 0, 0, 1920, 1080, 180, 210);
         var (x4k, y4k) = SceneNavigationEngine.ToScreenCoordinates(0.50, 0.75, 0, 0, 3840, 2160, 180, 210);

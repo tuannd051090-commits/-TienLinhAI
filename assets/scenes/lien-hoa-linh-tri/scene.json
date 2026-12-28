@@ -20,30 +20,132 @@
   ],
   "walkablePolygons": [
     {
-      "id": "pond-pavilion-bridge",
+      "id": "walkway",
       "points": [
-        { "x": 0.30, "y": 0.72 },
-        { "x": 0.72, "y": 0.70 },
-        { "x": 0.75, "y": 0.85 },
-        { "x": 0.32, "y": 0.86 }
+        { "x": 0.025, "y": 0.755 },
+        { "x": 0.975, "y": 0.755 },
+        { "x": 0.975, "y": 0.805 },
+        { "x": 0.025, "y": 0.805 }
+      ]
+    },
+    {
+      "id": "platform_1",
+      "points": [
+        { "x": 0.05, "y": 0.618 },
+        { "x": 0.22, "y": 0.618 },
+        { "x": 0.22, "y": 0.658 },
+        { "x": 0.05, "y": 0.658 }
+      ]
+    },
+    {
+      "id": "platform_2",
+      "points": [
+        { "x": 0.245, "y": 0.548 },
+        { "x": 0.355, "y": 0.548 },
+        { "x": 0.355, "y": 0.582 },
+        { "x": 0.245, "y": 0.582 }
+      ]
+    },
+    {
+      "id": "platform_3",
+      "points": [
+        { "x": 0.35, "y": 0.499 },
+        { "x": 0.45, "y": 0.499 },
+        { "x": 0.45, "y": 0.533 },
+        { "x": 0.35, "y": 0.533 }
+      ]
+    },
+    {
+      "id": "platform_4",
+      "points": [
+        { "x": 0.458, "y": 0.451 },
+        { "x": 0.56, "y": 0.451 },
+        { "x": 0.56, "y": 0.485 },
+        { "x": 0.458, "y": 0.485 }
+      ]
+    },
+    {
+      "id": "platform_5",
+      "points": [
+        { "x": 0.58, "y": 0.397 },
+        { "x": 0.70, "y": 0.397 },
+        { "x": 0.70, "y": 0.431 },
+        { "x": 0.58, "y": 0.431 }
+      ]
+    },
+    {
+      "id": "platform_6",
+      "points": [
+        { "x": 0.66, "y": 0.584 },
+        { "x": 0.98, "y": 0.584 },
+        { "x": 0.98, "y": 0.628 },
+        { "x": 0.66, "y": 0.628 }
+      ]
+    },
+    {
+      "id": "platform_7",
+      "points": [
+        { "x": 0.75, "y": 0.414 },
+        { "x": 0.84, "y": 0.414 },
+        { "x": 0.84, "y": 0.448 },
+        { "x": 0.75, "y": 0.448 }
+      ]
+    },
+    {
+      "id": "platform_8",
+      "points": [
+        { "x": 0.84, "y": 0.285 },
+        { "x": 0.98, "y": 0.285 },
+        { "x": 0.98, "y": 0.319 },
+        { "x": 0.84, "y": 0.319 }
+      ]
+    },
+    {
+      "id": "bridge_arch",
+      "points": [
+        { "x": 0.43, "y": 0.642 },
+        { "x": 0.57, "y": 0.642 },
+        { "x": 0.57, "y": 0.672 },
+        { "x": 0.43, "y": 0.672 }
       ]
     }
   ],
-  "blockedPolygons": [],
+  "blockedPolygons": [
+    {
+      "id": "book-table-obstacle",
+      "points": [
+        { "x": 0.165, "y": 0.618 },
+        { "x": 0.200, "y": 0.618 },
+        { "x": 0.200, "y": 0.648 },
+        { "x": 0.165, "y": 0.648 }
+      ]
+    }
+  ],
   "iconSafeZones": [
     { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
   ],
   "spellZones": [
-    { "x": 0.28, "y": 0.45, "width": 0.58, "height": 0.45 }
+    { "x": 0.15, "y": 0.35, "width": 0.75, "height": 0.48 }
   ],
   "paths": [
     {
       "id": "lotus-stone-path",
       "isFlightRoute": false,
       "points": [
-        { "x": 0.35, "y": 0.79 },
-        { "x": 0.52, "y": 0.76 },
-        { "x": 0.68, "y": 0.78 }
+        { "x": 0.06, "y": 0.78 },
+        { "x": 0.30, "y": 0.78 },
+        { "x": 0.50, "y": 0.78 },
+        { "x": 0.72, "y": 0.78 },
+        { "x": 0.94, "y": 0.78 }
+      ]
+    },
+    {
+      "id": "lotus-terrace-path",
+      "isFlightRoute": false,
+      "points": [
+        { "x": 0.69, "y": 0.606 },
+        { "x": 0.835, "y": 0.603 },
+        { "x": 0.95, "y": 0.606 }
       ]
     }
   ],
@@ -52,20 +154,22 @@
       "id": "pond-glide",
       "isFlightRoute": true,
       "points": [
-        { "x": 0.34, "y": 0.78 },
-        { "x": 0.52, "y": 0.54 },
-        { "x": 0.72, "y": 0.74 }
+        { "x": 0.50, "y": 0.78 },
+        { "x": 0.40, "y": 0.516 },
+        { "x": 0.64, "y": 0.414 },
+        { "x": 0.835, "y": 0.603 }
       ]
     }
   ],
   "spots": [
-    { "id": "stand-bridge", "name": "Cầu đá hồ sen", "kind": "stand", "x": 0.52, "y": 0.77, "preferFlipLeft": false },
-    { "id": "meditate-lotus", "name": "Đài sen tụ khí", "kind": "meditate", "x": 0.54, "y": 0.75, "preferFlipLeft": false },
-    { "id": "sit-pond", "name": "Đá nổi ngắm cá", "kind": "sit", "x": 0.68, "y": 0.79, "preferFlipLeft": true },
-    { "id": "read-pavilion", "name": "Đình giữa hồ", "kind": "read", "x": 0.38, "y": 0.76, "preferFlipLeft": false },
-    { "id": "sleep-lotus", "name": "Mây trên mặt hồ", "kind": "sleep", "x": 0.46, "y": 0.62, "preferFlipLeft": true },
-    { "id": "sword-pond", "name": "Đá nổi phía đông", "kind": "swordMount", "x": 0.73, "y": 0.74, "preferFlipLeft": true },
-    { "id": "spell-pond", "name": "Trung tâm Linh Trì", "kind": "spellCast", "x": 0.55, "y": 0.76, "preferFlipLeft": false }
+    { "id": "stand-walkway", "name": "Hành lang đá hồ sen", "kind": "stand", "x": 0.50, "y": 0.78, "preferFlipLeft": false },
+    { "id": "meditate-lotus", "name": "Đài sen tụ khí", "kind": "meditate", "x": 0.835, "y": 0.603, "preferFlipLeft": true },
+    { "id": "sit-bridge", "name": "Cầu đá giữa hồ", "kind": "sit", "x": 0.50, "y": 0.657, "preferFlipLeft": false },
+    { "id": "read-pavilion", "name": "Đình đọc sách bên hồ", "kind": "read", "x": 0.09, "y": 0.63, "preferFlipLeft": false },
+    { "id": "view-table", "name": "Bàn sách thủy tạ", "kind": "view", "x": 0.14, "y": 0.632, "preferFlipLeft": false },
+    { "id": "sleep-pavilion", "name": "Trường kỷ nghỉ ngơi", "kind": "sleep", "x": 0.105, "y": 0.63, "preferFlipLeft": true },
+    { "id": "sword-pond", "name": "Đá nổi ngự kiếm", "kind": "swordMount", "x": 0.64, "y": 0.414, "preferFlipLeft": true },
+    { "id": "spell-pond", "name": "Đài sen thi triển", "kind": "spellCast", "x": 0.835, "y": 0.603, "preferFlipLeft": false }
   ],
   "weather": { "defaultWeather": "Mist", "supportedWeathers": ["Clear", "Mist", "Petals", "Rain"], "particleDensity": 1.0 },
   "dayNight": { "followSystemClock": true, "fixedHour": 19.0 }

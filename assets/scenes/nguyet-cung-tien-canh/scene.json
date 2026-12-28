@@ -20,30 +20,87 @@
   ],
   "walkablePolygons": [
     {
-      "id": "palace-courtyard",
+      "id": "walkway",
       "points": [
-        { "x": 0.32, "y": 0.72 },
-        { "x": 0.78, "y": 0.71 },
-        { "x": 0.80, "y": 0.86 },
-        { "x": 0.34, "y": 0.86 }
+        { "x": 0.025, "y": 0.735 },
+        { "x": 0.975, "y": 0.735 },
+        { "x": 0.975, "y": 0.785 },
+        { "x": 0.025, "y": 0.785 }
+      ]
+    },
+    {
+      "id": "platform_1",
+      "points": [
+        { "x": 0.035, "y": 0.542 },
+        { "x": 0.31, "y": 0.542 },
+        { "x": 0.31, "y": 0.582 },
+        { "x": 0.035, "y": 0.582 }
+      ]
+    },
+    {
+      "id": "platform_2",
+      "points": [
+        { "x": 0.366, "y": 0.494 },
+        { "x": 0.47, "y": 0.494 },
+        { "x": 0.47, "y": 0.530 },
+        { "x": 0.366, "y": 0.530 }
+      ]
+    },
+    {
+      "id": "platform_3",
+      "points": [
+        { "x": 0.49, "y": 0.411 },
+        { "x": 0.59, "y": 0.411 },
+        { "x": 0.59, "y": 0.447 },
+        { "x": 0.49, "y": 0.447 }
+      ]
+    },
+    {
+      "id": "platform_4",
+      "points": [
+        { "x": 0.605, "y": 0.331 },
+        { "x": 0.706, "y": 0.331 },
+        { "x": 0.706, "y": 0.367 },
+        { "x": 0.605, "y": 0.367 }
+      ]
+    },
+    {
+      "id": "platform_5",
+      "points": [
+        { "x": 0.70, "y": 0.496 },
+        { "x": 0.98, "y": 0.496 },
+        { "x": 0.98, "y": 0.536 },
+        { "x": 0.70, "y": 0.536 }
       ]
     }
   ],
-  "blockedPolygons": [],
+  "blockedPolygons": [
+    {
+      "id": "book-table-obstacle",
+      "points": [
+        { "x": 0.165, "y": 0.542 },
+        { "x": 0.198, "y": 0.542 },
+        { "x": 0.198, "y": 0.570 },
+        { "x": 0.165, "y": 0.570 }
+      ]
+    }
+  ],
   "iconSafeZones": [
     { "x": 0.0, "y": 0.0, "width": 0.22, "height": 0.72 }
   ],
   "spellZones": [
-    { "x": 0.32, "y": 0.48, "width": 0.52, "height": 0.42 }
+    { "x": 0.20, "y": 0.33, "width": 0.74, "height": 0.48 }
   ],
   "paths": [
     {
       "id": "moon-terrace-path",
       "isFlightRoute": false,
       "points": [
-        { "x": 0.38, "y": 0.78 },
-        { "x": 0.56, "y": 0.76 },
-        { "x": 0.72, "y": 0.78 }
+        { "x": 0.06, "y": 0.76 },
+        { "x": 0.30, "y": 0.76 },
+        { "x": 0.52, "y": 0.76 },
+        { "x": 0.75, "y": 0.76 },
+        { "x": 0.94, "y": 0.76 }
       ]
     }
   ],
@@ -52,17 +109,23 @@
       "id": "moon-cloud-arc",
       "isFlightRoute": true,
       "points": [
-        { "x": 0.40, "y": 0.76 },
-        { "x": 0.56, "y": 0.52 },
-        { "x": 0.74, "y": 0.74 }
+        { "x": 0.50, "y": 0.76 },
+        { "x": 0.42, "y": 0.512 },
+        { "x": 0.54, "y": 0.429 },
+        { "x": 0.655, "y": 0.349 },
+        { "x": 0.87, "y": 0.507 }
       ]
     }
   ],
   "spots": [
-    { "id": "sleep-moon-cloud", "name": "Đám mây dưới trăng", "kind": "sleep", "x": 0.48, "y": 0.62, "preferFlipLeft": true },
-    { "id": "meditate-moon", "name": "Nguyệt đàn tĩnh tâm", "kind": "meditate", "x": 0.56, "y": 0.76, "preferFlipLeft": false },
-    { "id": "sit-palace", "name": "Bậc thềm Nguyệt Cung", "kind": "sit", "x": 0.68, "y": 0.77, "preferFlipLeft": true },
-    { "id": "stand-moon", "name": "Sân ngọc", "kind": "stand", "x": 0.42, "y": 0.78, "preferFlipLeft": false }
+    { "id": "stand-moon", "name": "Sân ngọc Nguyệt Cung", "kind": "stand", "x": 0.50, "y": 0.76, "preferFlipLeft": false },
+    { "id": "sit-palace", "name": "Nghỉ chân hành lang ngọc", "kind": "sit", "x": 0.52, "y": 0.76, "preferFlipLeft": false },
+    { "id": "read-pavilion", "name": "Nguyệt đình đọc sách", "kind": "read", "x": 0.10, "y": 0.55, "preferFlipLeft": false },
+    { "id": "sleep-moon-cloud", "name": "Trường kỷ dưới trăng", "kind": "sleep", "x": 0.10, "y": 0.55, "preferFlipLeft": true },
+    { "id": "meditate-moon", "name": "Nguyệt đàn tĩnh tâm", "kind": "meditate", "x": 0.87, "y": 0.507, "preferFlipLeft": true },
+    { "id": "sword-floating", "name": "Đảo ngọc ngự kiếm", "kind": "swordMount", "x": 0.655, "y": 0.349, "preferFlipLeft": true },
+    { "id": "view-floating", "name": "Ngắm trăng giữa mây", "kind": "view", "x": 0.54, "y": 0.429, "preferFlipLeft": false },
+    { "id": "spell-moon", "name": "Nguyệt đàn thi triển", "kind": "spellCast", "x": 0.87, "y": 0.507, "preferFlipLeft": false }
   ],
   "weather": { "defaultWeather": "Mist", "supportedWeathers": ["Clear", "Mist"], "particleDensity": 0.7 },
   "dayNight": { "followSystemClock": false, "fixedHour": 22.5 }

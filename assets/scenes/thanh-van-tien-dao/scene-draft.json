@@ -1,0 +1,130 @@
+{
+  "id": "thanh-van-tien-dao",
+  "name": "Thanh Vân Tiên Đạo",
+  "background": "background.png",
+  "canvas": {
+    "width": 1672,
+    "height": 941,
+    "aspectRatio": "16:9"
+  },
+  "coordinateSpace": "normalized 0..1, origin top-left, x rightward, y downward",
+  "status": "draft zone annotations; verify and adapt in Scene Editor, not production collision geometry",
+  "suggestedAvatarHeight": 0.09,
+  "spawn": {
+    "x": 0.5,
+    "y": 0.86
+  },
+  "walkway": {
+    "x1": 0.025,
+    "x2": 0.975,
+    "y": 0.86
+  },
+  "platformCandidates": [
+    {
+      "id": "platform_1",
+      "x1": 0.04,
+      "x2": 0.31,
+      "y": 0.423
+    },
+    {
+      "id": "platform_2",
+      "x1": 0.108,
+      "x2": 0.255,
+      "y": 0.582
+    },
+    {
+      "id": "platform_3",
+      "x1": 0.265,
+      "x2": 0.345,
+      "y": 0.64
+    },
+    {
+      "id": "platform_4",
+      "x1": 0.282,
+      "x2": 0.35,
+      "y": 0.505
+    },
+    {
+      "id": "platform_5",
+      "x1": 0.334,
+      "x2": 0.443,
+      "y": 0.729
+    },
+    {
+      "id": "platform_6",
+      "x1": 0.33,
+      "x2": 0.72,
+      "y": 0.457
+    },
+    {
+      "id": "platform_7",
+      "x1": 0.69,
+      "x2": 0.76,
+      "y": 0.616
+    },
+    {
+      "id": "platform_8",
+      "x1": 0.81,
+      "x2": 0.98,
+      "y": 0.346
+    },
+    {
+      "id": "platform_9",
+      "x1": 0.8,
+      "x2": 0.99,
+      "y": 0.716
+    }
+  ],
+  "activityAnchors": [
+    {
+      "id": "read",
+      "activity": "read_book",
+      "x": 0.11,
+      "y": 0.414
+    },
+    {
+      "id": "book_table",
+      "activity": "inspect",
+      "x": 0.18,
+      "y": 0.414
+    },
+    {
+      "id": "meditate",
+      "activity": "meditate",
+      "x": 0.9,
+      "y": 0.34
+    },
+    {
+      "id": "rest",
+      "activity": "rest",
+      "x": 0.92,
+      "y": 0.716
+    }
+  ],
+  "suggestedAmbienceEvent": "mountain_sanctuary",
+  "suggestedProceduralEffects": [
+    "driftingClouds",
+    "waterfall",
+    "wind",
+    "petals",
+    "spiritParticles"
+  ],
+  "videoBackground": {
+    "file": "background.mp4",
+    "durationSeconds": 12,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "fps": 24,
+    "loop": true,
+    "muted": true,
+    "effects": [
+      "cloud drift",
+      "waterfall shimmer",
+      "floating petals",
+      "spirit particles"
+    ],
+    "note": "Procedural animated overlay, original terrain fixed; weather/time variants not interactive in baked video."
+  }
+}

@@ -13,14 +13,27 @@
       overflow: hidden;
       background: #1a1230;
     }
-    canvas {
-      display: block;
+    #bg-fallback, #bg-video, #scene {
+      position: fixed;
+      inset: 0;
       width: 100vw;
       height: 100vh;
+      pointer-events: none;
+      user-select: none;
     }
+    #bg-fallback, #bg-video {
+      object-fit: cover;
+    }
+    #bg-fallback { z-index: 0; }
+    #bg-video { z-index: 1; }
+    #scene { z-index: 2; display: block; }
   </style>
 </head>
 <body>
+  <img id="bg-fallback" src="background.png" alt="" />
+  <video id="bg-video" autoplay muted loop playsinline preload="metadata" poster="background.png">
+    <source src="background.mp4" type="video/mp4" />
+  </video>
   <canvas id="scene"></canvas>
   <script src="sync-config.js"></script>
   <script src="scene.js"></script>

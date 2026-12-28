@@ -1,0 +1,71 @@
+[
+  {
+    "id": "lien-hoa-linh-tri",
+    "name": "Liên Hoa Linh Trì",
+    "background": "lien-hoa-linh-tri/background.png",
+    "video": "lien-hoa-linh-tri/background.mp4",
+    "draft": "lien-hoa-linh-tri/scene-draft.json",
+    "effects": [
+      "water sparkle",
+      "waterfall shimmer",
+      "floating petals",
+      "drifting mist",
+      "spirit particles"
+    ]
+  },
+  {
+    "id": "thanh-van-tien-dao",
+    "name": "Thanh Vân Tiên Đạo",
+    "background": "thanh-van-tien-dao/background.png",
+    "video": "thanh-van-tien-dao/background.mp4",
+    "draft": "thanh-van-tien-dao/scene-draft.json",
+    "effects": [
+      "cloud drift",
+      "waterfall shimmer",
+      "floating petals",
+      "spirit particles"
+    ]
+  },
+  {
+    "id": "truc-lam-tinh-vien",
+    "name": "Trúc Lâm Tĩnh Viện",
+    "background": "truc-lam-tinh-vien/background.png",
+    "video": "truc-lam-tinh-vien/background.mp4",
+    "draft": "truc-lam-tinh-vien/scene-draft.json",
+    "effects": [
+      "drifting bamboo leaves",
+      "stream highlights",
+      "soft mist",
+      "lantern glow",
+      "firefly-like spirit particles"
+    ]
+  },
+  {
+    "id": "nguyet-cung-tien-canh",
+    "name": "Nguyệt Cung Tiên Cảnh",
+    "background": "nguyet-cung-tien-canh/background.png",
+    "video": "nguyet-cung-tien-canh/background.mp4",
+    "draft": "nguyet-cung-tien-canh/scene-draft.json",
+    "effects": [
+      "twinkling stars",
+      "drifting cloud mist",
+      "floating petals",
+      "aura shimmer",
+      "lantern glow"
+    ]
+  },
+  {
+    "id": "thien-kiep-linh-son",
+    "name": "Thiên Kiếp Linh Sơn",
+    "background": "thien-kiep-linh-son/background.png",
+    "video": "thien-kiep-linh-son/background.mp4",
+    "draft": "thien-kiep-linh-son/scene-draft.json",
+    "effects": [
+      "distant lightning glow",
+      "tribulation aura",
+      "waterfall shimmer",
+      "floating petals",
+      "drifting mist"
+    ]
+  }
+]

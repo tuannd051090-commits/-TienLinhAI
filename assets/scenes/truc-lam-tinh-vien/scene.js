@@ -1,97 +1,156 @@
 (() => {
+  const video = document.getElementById("bg-video");
   const canvas = document.getElementById("scene");
-  const ctx = canvas.getContext("2d", { alpha: false });
-  let width = 1920, height = 1080, dpr = 1;
-  const sync = { paused: false };
+  const ctx = canvas.getContext("2d", { alpha: true });
+
+  let width = 1920;
+  let height = 1080;
+  let videoFailed = false;
+  let rafId = 0;
+
+  const sync = {
+    connected: false,
+    paused: false,
+    pose: "Idle",
+    nx: 0.5,
+    ny: 0.81,
+    activeSpell: null,
+    auraColor: "#9ee8c4",
+    auraIntensity: 0.45
+  };
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = Math.max(640, window.innerWidth);
     height = Math.max(360, window.innerHeight);
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = width;
+    canvas.height = height;
   }
   window.addEventListener("resize", resize);
   resize();
 
-  const stalks = Array.from({ length: 18 }, (_, i) => ({
-    x: 0.24 + (i / 17) * 0.74,
-    w: 5 + (i % 3) * 3,
-    phase: i * 0.7,
-    far: i % 2 === 0
-  }));
-
-  const leaves = Array.from({ length: 18 }, (_, i) => ({
-    x: 0.25 + Math.random() * 0.7,
-    y: Math.random(),
-    vx: -0.008 - Math.random() * 0.006,
-    vy: 0.012 + Math.random() * 0.008,
-    rot: Math.random() * Math.PI
-  }));
-
-  let lastTs = performance.now();
-  function frame(ts) {
-    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-    lastTs = ts;
-    if (!document.hidden && !sync.paused) {
-      const t = ts / 1000;
-      const bg = ctx.createLinearGradient(0, 0, 0, height);
-      bg.addColorStop(0, "#1c3832");
-      bg.addColorStop(0.6, "#2c5448");
-      bg.addColorStop(1, "#1a2a2c");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, width, height);
-
-      // Tia nắng xuyên rừng trúc (nhẹ nhàng, không gây mất tập trung)
-      const ray = ctx.createLinearGradient(width * 0.75, 0, width * 0.45, height * 0.85);
-      ray.addColorStop(0, "rgba(255, 244, 210, 0.14)");
-      ray.addColorStop(1, "rgba(255, 244, 210, 0)");
-      ctx.fillStyle = ray;
-      ctx.beginPath();
-      ctx.moveTo(width * 0.68, 0);
-      ctx.lineTo(width * 0.90, 0);
-      ctx.lineTo(width * 0.58, height);
-      ctx.lineTo(width * 0.36, height);
-      ctx.closePath();
-      ctx.fill();
-
-      // Thân trúc đung đưa nhẹ
-      for (const s of stalks) {
-        const sway = Math.sin(t * 0.7 + s.phase) * 4;
-        ctx.strokeStyle = s.far ? "rgba(74, 128, 102, 0.45)" : "rgba(104, 168, 130, 0.68)";
-        ctx.lineWidth = s.w;
-        ctx.beginPath();
-        ctx.moveTo(s.x * width, height * 0.85);
-        ctx.quadraticCurveTo(s.x * width + sway * 0.5, height * 0.45, s.x * width + sway, 0);
-        ctx.stroke();
-      }
-
-      // Nền đá tĩnh viện & bàn đá
-      ctx.fillStyle = "#3b4a4e";
-      ctx.beginPath();
-      ctx.ellipse(width * 0.54, height * 0.81, width * 0.25, height * 0.055, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Bàn đá đọc sách
-      ctx.fillStyle = "#8ca0a4";
-      ctx.fillRect(width * 0.44, height * 0.73, width * 0.06, height * 0.018);
-      ctx.fillRect(width * 0.462, height * 0.748, width * 0.016, height * 0.03);
-
-      // Lá trúc rơi chậm
-      ctx.fillStyle = "rgba(164, 214, 172, 0.62)";
-      for (const l of leaves) {
-        l.x += l.vx * dt;
-        l.y += l.vy * dt;
-        if (l.y > 1.02) { l.y = -0.02; l.x = 0.25 + Math.random() * 0.72; }
-        ctx.save();
-        ctx.translate(l.x * width, l.y * height);
-        ctx.rotate(l.rot);
-        ctx.fillRect(-5, -1.5, 10, 3);
-        ctx.restore();
+  function syncPlayback() {
+    const shouldPause = document.hidden || sync.paused;
+    if (video && !videoFailed) {
+      video.muted = true;
+      video.loop = true;
+      if (shouldPause) {
+        if (!video.paused) video.pause();
+      } else if (video.paused) {
+        video.play().catch(() => {});
       }
     }
-    requestAnimationFrame(frame);
+    updateLoopState();
   }
-  requestAnimationFrame(frame);
+
+  if (video) {
+    const markFallback = () => {
+      videoFailed = true;
+      video.style.display = "none";
+    };
+    video.addEventListener("error", markFallback);
+    const src = video.querySelector("source");
+    if (src) src.addEventListener("error", markFallback);
+    video.muted = true;
+    video.loop = true;
+    video.play().catch(() => {});
+  }
+
+  document.addEventListener("visibilitychange", syncPlayback);
+
+  function getSyncConfig() {
+    const params = new URLSearchParams(window.location.search);
+    const cfg = window.TIENLINH_SYNC || {};
+    return {
+      ws: params.get("ws") || cfg.ws || "",
+      token: params.get("token") || cfg.token || ""
+    };
+  }
+
+  let reconnectDelay = 1000;
+  function connect() {
+    const cfg = getSyncConfig();
+    if (!cfg.ws || !cfg.token) return;
+    try {
+      const ws = new WebSocket(`${cfg.ws}?token=${encodeURIComponent(cfg.token)}`);
+      ws.onopen = () => {
+        sync.connected = true;
+        reconnectDelay = 1000;
+        updateLoopState();
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const p = JSON.parse(ev.data);
+          const wasPaused = sync.paused;
+          sync.paused = !!p.Paused;
+          sync.pose = p.Pose || "Idle";
+          const sw = Math.max(1, p.ScreenWidth || width);
+          const sh = Math.max(1, p.ScreenHeight || height);
+          sync.nx = Math.max(0, Math.min(1, (p.X || 0) / sw));
+          sync.ny = Math.max(0, Math.min(1, (p.Y || 0) / sh));
+          sync.activeSpell = p.ActiveSpell || null;
+          sync.auraColor = p.AuraColor || "#9ee8c4";
+          sync.auraIntensity = p.AuraIntensity ?? 0.45;
+          if (wasPaused !== sync.paused) syncPlayback();
+          else updateLoopState();
+        } catch {}
+      };
+      ws.onclose = () => {
+        sync.connected = false;
+        updateLoopState();
+        setTimeout(connect, reconnectDelay);
+        reconnectDelay = Math.min(10000, reconnectDelay * 1.5);
+      };
+      ws.onerror = () => {
+        try { ws.close(); } catch {}
+      };
+    } catch {
+      setTimeout(connect, reconnectDelay);
+    }
+  }
+  connect();
+
+  function needsOverlay() {
+    return !document.hidden && !sync.paused && sync.connected && (sync.pose === "Meditation" || !!sync.activeSpell);
+  }
+
+  function updateLoopState() {
+    if (needsOverlay()) {
+      if (!rafId) rafId = requestAnimationFrame(frame);
+    } else {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      ctx.clearRect(0, 0, width, height);
+    }
+  }
+
+  function frame(ts) {
+    rafId = 0;
+    if (!needsOverlay()) {
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    const t = ts / 1000;
+    const px = sync.nx * width;
+    const py = sync.ny * height;
+    const baseRadius = Math.min(width, height) * (sync.activeSpell ? 0.16 : 0.11);
+    const pulse = 1 + Math.sin(t * 2.4) * 0.08;
+    const r = baseRadius * pulse;
+    const alpha = Math.min(0.42, (sync.auraIntensity || 0.45) * 0.38);
+
+    const grad = ctx.createRadialGradient(px, py, 4, px, py, r);
+    grad.addColorStop(0, `rgba(170, 240, 200, ${alpha})`);
+    grad.addColorStop(0.55, `rgba(156, 212, 255, ${alpha * 0.45})`);
+    grad.addColorStop(1, "rgba(156, 212, 255, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    rafId = requestAnimationFrame(frame);
+  }
 })();
