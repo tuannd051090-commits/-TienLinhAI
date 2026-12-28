@@ -120,6 +120,43 @@ public static class GitHubUpdateChecker
         }
     }
 
+    static readonly HttpClient SharedClient = new(new SocketsHttpHandler
+    {
+        ConnectTimeout = TimeSpan.FromSeconds(10),
+        AutomaticDecompression = DecompressionMethods.All,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+    })
+    {
+        Timeout = TimeSpan.FromSeconds(25)
+    };
+
+    public static UpdateCheckResult? ParseRedirectTagUrl(
+        string? finalUrl,
+        Version currentVersion,
+        string owner = DefaultOwner,
+        string repo = DefaultRepo)
+    {
+        if (string.IsNullOrWhiteSpace(finalUrl)) return null;
+        const string marker = "/releases/tag/";
+        int idx = finalUrl.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return null;
+
+        string tag = finalUrl[(idx + marker.Length)..].Split(['?', '#'], 2)[0].Trim('/');
+        if (!TryParseVersion(tag, out var latest)) return null;
+
+        var cur = NormalizeVersion(currentVersion);
+        return new UpdateCheckResult(
+            true,
+            latest > cur,
+            cur.ToString(3),
+            latest.ToString(3),
+            $"Tiên Linh AI {tag}",
+            finalUrl,
+            null,
+            null,
+            null);
+    }
+
     public static async Task<UpdateCheckResult> CheckForUpdatesAsync(
         HttpClient? httpClient = null,
         Version? currentVersion = null,
@@ -131,8 +168,7 @@ public static class GitHubUpdateChecker
         string fallbackUrl = ReleasesPageUrl(owner, repo);
         string apiUrl = $"https://api.github.com/repos/{owner}/{repo}/releases/latest";
 
-        bool ownsClient = httpClient == null;
-        var client = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        var client = httpClient ?? SharedClient;
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, apiUrl);
@@ -147,34 +183,70 @@ public static class GitHubUpdateChecker
                     null, fallbackUrl, null, null,
                     "Chưa có bản phát hành (Release) nào trên GitHub.");
             }
-            if (!resp.IsSuccessStatusCode)
+            if (resp.IsSuccessStatusCode)
             {
-                return new UpdateCheckResult(
-                    false, false, cur.ToString(3), "",
-                    null, fallbackUrl, null, null,
-                    $"GitHub trả về mã {(int)resp.StatusCode} ({resp.ReasonPhrase}).");
+                string json = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+                return ParseReleaseJson(json, cur, owner, repo);
             }
 
-            string json = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-            return ParseReleaseJson(json, cur, owner, repo);
+            // Fallback to web releases redirect if API is rate-limited (403/429) or temporarily unavailable
+            var webFallback = await TryCheckViaWebRedirectAsync(client, cur, owner, repo, ct).ConfigureAwait(false);
+            if (webFallback != null) return webFallback;
+
+            return new UpdateCheckResult(
+                false, false, cur.ToString(3), "",
+                null, fallbackUrl, null, null,
+                $"GitHub trả về mã {(int)resp.StatusCode} ({resp.ReasonPhrase}).");
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            var webFallback = await TryCheckViaWebRedirectAsync(client, cur, owner, repo, ct).ConfigureAwait(false);
+            if (webFallback != null) return webFallback;
+
+            return new UpdateCheckResult(
+                false, false, cur.ToString(3), "",
+                null, fallbackUrl, null, null,
+                "Hết thời gian kết nối tới GitHub.");
         }
         catch (OperationCanceledException)
         {
             return new UpdateCheckResult(
                 false, false, cur.ToString(3), "",
                 null, fallbackUrl, null, null,
-                "Hết thời gian kết nối tới GitHub.");
+                "Đã hủy kiểm tra cập nhật.");
         }
         catch (Exception ex)
         {
+            var webFallback = await TryCheckViaWebRedirectAsync(client, cur, owner, repo, ct).ConfigureAwait(false);
+            if (webFallback != null) return webFallback;
+
             return new UpdateCheckResult(
                 false, false, cur.ToString(3), "",
                 null, fallbackUrl, null, null,
                 $"Không thể kết nối GitHub: {ex.Message}");
         }
-        finally
+    }
+
+    static async Task<UpdateCheckResult?> TryCheckViaWebRedirectAsync(
+        HttpClient client,
+        Version cur,
+        string owner,
+        string repo,
+        CancellationToken ct)
+    {
+        try
         {
-            if (ownsClient) client.Dispose();
+            string latestWebUrl = $"https://github.com/{owner}/{repo}/releases/latest";
+            using var req = new HttpRequestMessage(HttpMethod.Head, latestWebUrl);
+            req.Headers.UserAgent.Add(new ProductInfoHeaderValue("TienLinhAI", cur.ToString(3)));
+            using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            string? finalUrl = resp.RequestMessage?.RequestUri?.ToString()
+                ?? resp.Headers.Location?.ToString();
+            return ParseRedirectTagUrl(finalUrl, cur, owner, repo);
+        }
+        catch
+        {
+            return null;
         }
     }
 }

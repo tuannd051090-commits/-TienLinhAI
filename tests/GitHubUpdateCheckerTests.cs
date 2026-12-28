@@ -71,4 +71,17 @@ public sealed class GitHubUpdateCheckerTests
         Assert.False(result.UpdateAvailable);
         Assert.NotNull(result.ErrorMessage);
     }
+
+    [Fact]
+    public void ParseRedirectTagUrl_ExtractsLatestVersionFromReleaseTag()
+    {
+        var result = GitHubUpdateChecker.ParseRedirectTagUrl(
+            "https://github.com/ntuan25175-source/TienLinhAI/releases/tag/v1.0.1",
+            new Version(1, 0, 0));
+
+        Assert.NotNull(result);
+        Assert.True(result!.Success);
+        Assert.True(result.UpdateAvailable);
+        Assert.Equal("1.0.1", result.LatestVersion);
+    }
 }
