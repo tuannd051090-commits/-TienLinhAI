@@ -384,7 +384,6 @@ public partial class Pet
         menu.Items.Add(new Forms.ToolStripSeparator());
 #endif
         AddTo(menu.Items,"Ngự kiếm",()=>Move(Pose.Fly,x>work.Left+work.Width/2?work.Left+20:work.Right-W-20,work.Bottom-H,Pose.Fly));
-        AddTo(menu.Items,"Đả tọa",()=>Select(Pose.Meditation,30));
 #if NET10_0_OR_GREATER
         var spellsMenu=new Forms.ToolStripMenuItem("Pháp thuật");
         var basicCast=new Forms.ToolStripMenuItem("Thi triển pháp thuật");
