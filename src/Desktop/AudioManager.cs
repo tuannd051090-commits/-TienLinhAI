@@ -13,8 +13,7 @@ internal sealed class AudioManager : IDisposable
     static readonly WaveFormat TargetFormat = WaveFormat.CreateIeeeFloatWaveFormat(48000, 2);
     static readonly HashSet<string> FrequentEvents = new(StringComparer.OrdinalIgnoreCase)
     {
-        "click", "hover", "open_panel", "close_panel", "notification",
-        "success", "error", "cultivation_start", "spirit_collect", "lotus_bloom"
+        "notification", "success", "error", "cultivation_start", "spirit_collect", "lotus_bloom"
     };
 
     const int HoverThrottleMs = 180;
