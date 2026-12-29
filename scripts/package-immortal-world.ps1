@@ -27,6 +27,11 @@ try {
     if (Test-Path "assets\wallpapers") {
         Copy-Item "assets\wallpapers\*" $destWallpapers -Recurse -Force
     }
+    if (Test-Path "assets\audio") {
+        $destAudio = Join-Path $OutputDir "assets\audio"
+        New-Item -ItemType Directory -Force -Path $destAudio | Out-Null
+        Copy-Item "assets\audio\*" $destAudio -Recurse -Force
+    }
 
     # Generate clean startup and uninstall helper scripts
     $installCmd = @"
