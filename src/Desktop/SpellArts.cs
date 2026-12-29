@@ -90,8 +90,8 @@ internal sealed partial class SpellEngine
                     for(int i=0;i<lanes;i++){
                         int lane=reduced?i*3:(3*i+wave*2)%7;
                         double target=.48+.54*lane;
-                        double age=u-(reduced?.10:wave*.43+i*.04);
-                        double flight=reduced?.56:.225;
+                        double age=reduced?u-.10:(u*4800-SpellKeyframeTiming.FireLaunchMs(wave,i))/4800;
+                        double flight=reduced?.30:.225;
                         if(age<0||age>flight+.104)continue;
                         double q=Clamp(age/flight);
                         var pos=reduced?new Point(target-2.08*(1-q),-2.08*(1-q)):FireballPosition(target,q);

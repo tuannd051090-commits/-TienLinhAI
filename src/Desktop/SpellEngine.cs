@@ -10,6 +10,42 @@ internal sealed partial class SpellEngine
 {
     internal readonly DrawingGroup Back=new(),Front=new();
 
+    static readonly RadialGradientBrush[] castLights=Array.ConvertAll(
+        new[]{"#94E5FF","#DF97FF","#FFE497","#8EE8FF","#FFAA52","#FFD672","#CFAFFF","#FFABD6"},hex=>{
+            var c=(Color)ColorConverter.ConvertFromString(hex);
+            var brush=new RadialGradientBrush(c,Color.FromArgb(0,c.R,c.G,c.B));
+            brush.Freeze();
+            return brush;
+        });
+    static void DrawCastLight(DrawingContext dc,SpellId id,SpellBeat b,double opacity,double h){
+        var glow=castLights[(int)id];
+        void Light(double x,double y,double r,double a,Brush? brush=null){
+            if(a<.001)return;
+            dc.PushOpacity(Clamp(opacity*a));
+            dc.DrawEllipse(brush??glow,null,new Point(x,y),r,r);
+            dc.Pop();
+        }
+        double pulse=b.Pulse;
+        if(id==SpellId.LiuHuo){
+            Light(.0294,-.382,.176,.8*b.Charge);
+            Light(.191,-.456,.316,.9*pulse);
+            Light(.191,-.456,.088,pulse,Brushes.Ivory);
+            return;
+        }
+        bool sword=id==SpellId.WanJian,avatar=id==SpellId.FaXiang;
+        Light(sword?.19:.034,-.38,.135,b.Charge*.88);
+        if(avatar)Light(0,-.44,.38,b.Meditation*.34*(1-b.Return));
+        double x=sword?.214:avatar?0:.2,y=avatar?-.46:-.441;
+        Light(x,y,.24+.14*pulse,pulse*.96);
+        if(pulse>.01 && h>0){
+            double rad=.06+.42*(1-pulse);
+            dc.PushOpacity(.64*pulse*opacity);
+            dc.DrawEllipse(null,new Pen(new SolidColorBrush(glow.GradientStops[0].Color),1.45/h),new Point(x,y),rad,rad);
+            dc.DrawEllipse(Brushes.Ivory,null,new Point(x,y),4*pulse/h,4*pulse/h);
+            dc.Pop();
+        }
+    }
+
     const double Tau=Math.PI*2;
     static double Clamp(double x,double a=0,double b=1)=>Math.Min(b,Math.Max(a,x));
     static double Mix(double a,double b,double t)=>a+(b-a)*t;
@@ -44,6 +80,7 @@ internal sealed partial class SpellEngine
         if(elapsedMs<0||elapsedMs>=p.DurationMs){
             Clear();return false;
         }
+        var beat=SpellKeyframeTiming.Sample(id.ToString(),elapsedMs,p.DurationMs);
         int dir=direction<0?-1:1;
         // V2 fades the entire composited layer once, including overlapping textures.
         bool layered=id>=SpellId.BingJing;
@@ -121,12 +158,13 @@ internal sealed partial class SpellEngine
                     RenderZiXiao(isBack,elapsedMs,p,reduced,Tex,Spark);
                     break;
                 default:
-                    RenderArts(id,dc,isBack,elapsedMs/p.DurationMs,reduced,Clamp(opacity),Tex,Ray,Spark);
+                    RenderArts(id,dc,isBack,beat.Phase,reduced,Clamp(opacity)*beat.Strength,Tex,Ray,Spark);
                     break;
                 case SpellId.FaXiang:
                     RenderFaXiang(isBack,elapsedMs,p,reduced,Tex,Spark);
                     break;
             }
+            if(!isBack)DrawCastLight(dc,id,beat,Clamp(opacity)*(reduced?.45:1),H);
 
             dc.Pop();
             dc.Pop();

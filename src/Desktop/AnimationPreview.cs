@@ -87,8 +87,6 @@ public sealed partial class AnimationPreview:Window
         Render();
     }
     SpellId? SelectedSpell=>spellBox.SelectedIndex>0?(SpellId)(spellBox.SelectedIndex-1):null;
-    static int SpellKeyframe(SpellId id,double elapsedMs,int durationMs)=>
-        SpellKeyframeTiming.ResolveKeyframe(id.ToString(),elapsedMs,durationMs);
     void Render(){
         var now=watch.Elapsed.TotalSeconds;
         if(playing)time+=(now-previous)*(double)speed.SelectedItem;
@@ -106,16 +104,8 @@ public sealed partial class AnimationPreview:Window
             actor.Height=h;actor.Width=h*720/840;
             actor.RenderTransform=new TranslateTransform(shiftX,shiftY);
             double elapsedMs=(time*1000)%def.DurationMs;
-            if(spId==SpellId.FaXiang){
-                actor.SetPinnedFrame(null);
-                actor.SetSpellPose(sp.PoseImages[def.Pose]);
-                actor.DrawLive(Pose.Meditation,time,left.IsChecked==true,false);
-            }else{
-                actor.SetSpellPose(null);
-                var animPose=spId==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal;
-                actor.SetPinnedFrame(SpellKeyframe(spId,elapsedMs,def.DurationMs));
-                actor.DrawLive(animPose,time,left.IsChecked==true,false);
-            }
+            actor.SetCast(spId,sp,def,elapsedMs);
+            actor.DrawLive(spId==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal,time,left.IsChecked==true,false);
             var spellFoot=new Point(stage.ActualWidth/2+shiftX,stage.ActualHeight/2+shiftY+h*(736d/840-.5));
             spellFx.Render(sp,spId,elapsedMs,spellFoot,h,d,1,false,effects.IsChecked!=true);
             clock.Interval=TimeSpan.FromMilliseconds(Math.Clamp(16/(double)speed.SelectedItem,4,500));

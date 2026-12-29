@@ -5,19 +5,31 @@ namespace TienLinh.Tests;
 public sealed class SpellTimingTests
 {
     [Theory]
-    [InlineData(0, 0)]     // Dẫn lôi: raise hand
-    [InlineData(700, 1)]   // Mây lôi hội tụ: palms together
-    [InlineData(1300, 2)]  // Kết ấn: closed-eyes hand seal
-    [InlineData(1800, 3)]  // Tụ điện: fierce charge orb before strike
-    [InlineData(2050, 3)]  // Still charging right before 2060ms strike
-    [InlineData(2060, 4)]  // Thiên lôi giáng thế: arms spread release at strikeAtMs
-    [InlineData(2600, 4)]  // Peak lightning release
-    [InlineData(3500, 5)]  // Lôi quang tan dần: aftermath
-    [InlineData(4899, 5)]  // End of spell
-    public void ZiXiao_Keyframes_AlignWithLightningStrikeAndPhases(double elapsedMs, int expectedFrame)
-    {
-        int frame = SpellKeyframeTiming.ResolveKeyframe("ZiXiao", elapsedMs, 4900);
-        Assert.Equal(expectedFrame, frame);
+    [InlineData("WanJian",5400,2570,4)]
+    [InlineData("ZiXiao",4900,2060,5)]
+    [InlineData("FaXiang",7400,2850,3)]
+    [InlineData("BingJing",4600,1840,5,.34)]
+    [InlineData("LiuHuo",4800,1920,5)]
+    [InlineData("JinZhong",5200,2130,5,.36)]
+    [InlineData("BeiDou",4900,2380,5,.39)]
+    [InlineData("LianHua",5500,2250,5,.36)]
+    public void ReleaseMatchesGesture(string id,int duration,int release,int frame,double peak=0){
+        var beat=SpellKeyframeTiming.Sample(id,release,duration);
+        Assert.Equal(frame,beat.Frame);
+        Assert.Equal(1d,beat.Strength,6);
+        Assert.True(beat.Pulse>.75);
+        if(id=="FaXiang")Assert.Equal(1d,beat.Meditation);
+        else Assert.Equal(frame-1,SpellKeyframeTiming.Sample(id,release-1,duration).Frame);
+        if(peak>0)Assert.Equal(peak,beat.Phase,6);
+        var end=SpellKeyframeTiming.Sample(id,duration,duration);
+        Assert.Equal(1d,end.Phase,6);
+        Assert.Equal(id is "WanJian" or "LiuHuo"?0d:1d,end.Return,6);
+    }
+
+    [Fact]
+    public void MeteorWavesFitCast(){
+        Assert.Equal(1920d,SpellKeyframeTiming.FireLaunchMs(0,0)+1080);
+        Assert.Equal(4296d,SpellKeyframeTiming.FireLaunchMs(1,6)+1080);
     }
 
     [Fact]
@@ -35,7 +47,7 @@ public sealed class SpellTimingTests
 
     [Theory]
     [InlineData(0, 0)]
-    [InlineData(2570, 3)]
+    [InlineData(2570, 4)]
     [InlineData(3500, 4)]
     [InlineData(5000, 5)]
     public void WanJian_Keyframes_PreserveExistingSchedule(double elapsedMs, int expectedFrame)

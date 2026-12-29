@@ -935,15 +935,9 @@ public partial class Pet:Window
         Detach();swordTrip=settling=false;duration=0;replayRealm=0;
         activeSpell=id;spellStart=now;
         spellCooldownUntil=now+sp.Defaults.GlobalCooldownMs;
-        pose=id==SpellId.FaXiang?Pose.Meditation:id==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal;
+        pose=id==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal;
         next=now+def.DurationMs;
-        if(id==SpellId.FaXiang){
-            (fairy as CharacterRenderer)?.SetPinnedFrame(null);
-            (fairy as CharacterRenderer)?.SetSpellPose(sp.PoseImages[def.Pose]);
-        }else{
-            (fairy as CharacterRenderer)?.SetSpellPose(null);
-            (fairy as CharacterRenderer)?.SetPinnedFrame(0);
-        }
+        (fairy as CharacterRenderer)?.SetCast(id,sp,def,0);
         fxDue=0;
         spellAudioCts?.Cancel();
         spellAudioCts?.Dispose();
@@ -1254,9 +1248,6 @@ public partial class Pet:Window
                 CancelSpell(!drag);
             }else if(now-spellStart>=def.DurationMs){
                 CancelSpell(true);
-            }else if(runningSpell!=SpellId.FaXiang){
-                int kf=SpellKeyframeTiming.ResolveKeyframe(runningSpell.ToString(),now-spellStart,def.DurationMs);
-                (fairy as CharacterRenderer)?.SetPinnedFrame(kf);
             }
         }
 #if NET10_0_OR_GREATER
@@ -1325,6 +1316,9 @@ public partial class Pet:Window
             }
         }
         long renderTime=Environment.TickCount64;
+        if(activeSpell is SpellId castId && SpellPack.Shared is SpellPack castPack &&
+           castPack.Spells.TryGetValue(castId.ToString(),out var castDef))
+            (fairy as CharacterRenderer)?.SetCast(castId,castPack,castDef,renderTime-spellStart);
         double delay=fairy.DrawLive(pose,renderTime/1000d,flip,p.Quiet);
 #if NET10_0_OR_GREATER
         delay=Math.Min(delay,Effects(renderTime));

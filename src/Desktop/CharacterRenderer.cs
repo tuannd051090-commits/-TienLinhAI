@@ -32,6 +32,7 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
 #if NET10_0_OR_GREATER
         canvas.Children.Add(outgoing);
         canvas.Children.Add(image);
+        canvas.Children.Add(castBlend);
         canvas.Children.Add(regalia.Charm);
         Canvas.SetLeft(regalia.Charm,535);
         var tg=new TransformGroup();
@@ -110,8 +111,26 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
     int? pinnedFrame;
     double start;
     public int FrameIndex{get;private set;}
-    public void Restart(){active=null;spellPose=null;pinnedFrame=null;}
-    internal void SetSpellPose(System.Windows.Media.Imaging.BitmapSource? poseImage)=>spellPose=poseImage;
+    readonly Image castBlend=new(){Stretch=Stretch.Fill,IsHitTestVisible=false};
+    SpellBeat? castBeat;
+    System.Windows.Media.Imaging.BitmapSource? meditation;
+    public void Restart(){active=null;SetSpellPose(null);pinnedFrame=null;}
+    internal void SetSpellPose(System.Windows.Media.Imaging.BitmapSource? poseImage){
+        if(castBeat!=null){
+            image.Opacity=1;
+            castBlend.Source=null;
+            castBeat=null;
+            meditation=null;
+        }
+        spellPose=poseImage;
+    }
+    internal void SetCast(SpellId id,SpellPack pack,SpellDef def,double ms){
+        spellPose=null;
+        var beat=SpellKeyframeTiming.Sample(id.ToString(),ms,def.DurationMs);
+        castBeat=beat;
+        meditation=id==SpellId.FaXiang?pack.PoseImages[def.Pose]:null;
+        pinnedFrame=beat.Return>0 && meditation!=null?0:beat.Frame;
+    }
     internal void SetPinnedFrame(int? frameIndex)=>pinnedFrame=frameIndex;
 #endif
     public void Draw(Pose pose,double seconds,bool lookLeft,bool silent)=>
@@ -189,6 +208,21 @@ public sealed class CharacterRenderer:ContentControl,ICharacterRenderer
                 poseScale.CenterX=f.AnchorX;poseScale.CenterY=f.AnchorY;
                 Canvas.SetLeft(image,360-f.AnchorX);Canvas.SetTop(image,736-f.AnchorY);
                 image.Source=styled;
+            }
+            if(castBeat is SpellBeat beat){
+                image.Opacity=meditation!=null?1-beat.Meditation+beat.Return:1-beat.Return;
+                castBlend.Opacity=meditation!=null?beat.Meditation*(1-beat.Return):beat.Return;
+                if(castBlend.Opacity==0)castBlend.Source=null;
+                else if(meditation!=null){
+                    castBlend.Source=regalia.Apply(meditation);
+                    castBlend.Width=720;castBlend.Height=840;
+                    Canvas.SetLeft(castBlend,0);Canvas.SetTop(castBlend,-30.55*beat.Meditation);
+                }else{
+                    var idle=active.Frames[0];
+                    castBlend.Source=regalia.Apply(idle.Image);
+                    castBlend.Width=idle.Width;castBlend.Height=idle.Height;
+                    Canvas.SetLeft(castBlend,360-idle.AnchorX);Canvas.SetTop(castBlend,736-idle.AnchorY);
+                }
             }
             canvas.RenderTransform=active.Mirror(left)?mirror:Transform.Identity;
             ApplyAmbientVisuals(pose,silent);
