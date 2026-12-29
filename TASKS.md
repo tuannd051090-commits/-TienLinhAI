@@ -1471,3 +1471,5 @@ P0 | TASK-806 | DONE | assets/audio, src/Core/AudioOptions.cs, src/Core/AudioMan
 - SPELL-V2 | P2 | SPELL-05 | SpellArts, SpellPack, spells.json, arts-v2.png | Release, 48 tests, preview and installed asset render passed. Check manual casts separately. Commit SPELL-V2.
  
 - SPELL-BLEND | P2 | SPELL-V2 | SpellArts, SpellEngine, CharacterRenderer, SpellPack | Release OK, 196 tests passed on 1.0.2 with changes. Rendered five previews. Desktop review pending. Commit SPELL-BLEND.
+
+- LIU-13 | P2 | LiuHuo | SpellArts, SpellPack, spells.json, liu13 textures, SpellTests | Release OK, 50 targeted tests passed, installed asset render and saved progress checked. Commit LIU-13.

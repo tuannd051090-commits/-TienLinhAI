@@ -70,11 +70,25 @@ public class SpellTests
             for(int step=1;step<=20;step++){
                 var p=SpellEngine.FireballPosition(target,step/20d);
                 Assert.Equal(target,p.X-p.Y,9);
-                Assert.Equal(.104*step,p.X-start.X,9);
-                Assert.Equal(.104*step,p.Y-start.Y,9);
+                double t=step/20d;
+                double expected=2.08*(.3*t+.7*t*t*t);
+                Assert.Equal(expected,p.X-start.X,9);
+                Assert.Equal(expected,p.Y-start.Y,9);
+                if(step>1){
+                    var prev=SpellEngine.FireballPosition(target,t-.05);
+                    var before=SpellEngine.FireballPosition(target,t-.10);
+                    Assert.True(p.X-prev.X>prev.X-before.X);
+                }
             }
             Assert.Equal(new Point(target,0),SpellEngine.FireballPosition(target,1));
         }
+    }
+
+    [Fact]
+    public void LiuHuoHasAllApprovedFrames(){
+        var pack=SpellPack.Load(Assets.Shared.Root);
+        for(int i=0;i<90;i++)Assert.True(pack.Images[$"liu-flight-{i}"].IsFrozen);
+        for(int i=0;i<30;i++)Assert.True(pack.Images[$"liu-hit-{i}"].IsFrozen);
     }
 
     [Fact]

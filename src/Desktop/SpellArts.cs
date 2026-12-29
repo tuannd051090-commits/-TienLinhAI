@@ -39,7 +39,9 @@ internal sealed partial class SpellEngine
     static readonly RadialGradientBrush[] lights=hues.Select(Glow).ToArray();
 
     internal static Point FireballPosition(double target,double progress){
-        double remaining=2.08*(1-progress);
+        // v13 preserves the 45 degree line while accelerating from 0.3 to 2.4 times mean speed.
+        double distance=.30*progress+.70*progress*progress*progress;
+        double remaining=2.08*(1-distance);
         return new Point(target-remaining,-remaining);
     }
 
@@ -92,32 +94,27 @@ internal sealed partial class SpellEngine
                         double flight=reduced?.56:.225;
                         if(age<0||age>flight+.104)continue;
                         double q=Clamp(age/flight);
-                        var pos=FireballPosition(target,q);
+                        var pos=reduced?new Point(target-2.08*(1-q),-2.08*(1-q)):FireballPosition(target,q);
                         double size=.59+.32*Rand(lane+wave*7);
-                        if(back&&age<=flight){
-                            double strength=Ramp(q,0,.12)*(1-.32*Ramp(q,.94,1));
-                            tex("meteor",pos.X,pos.Y,w:size,px:.74,py:.74,alpha:strength);
-                            dc.PushOpacity(strength*.76);
-                            dc.DrawEllipse(light,null,pos,size*.23,size*.23);
-                            dc.Pop();
-                        }
-                        if(age>=flight){
-                            double k=(age-flight)/.104;
-                            double burst=1-Ramp(k,.16,1);
-                            if(back){
-                                tex("impact",target,.03,w:1.05,h:.64,py:.80,scale:.64+.48*Smooth(k),alpha:burst);
-                                tex("gold-shockwave",target,.03,w:.45+.86*k,h:.10+.18*k,alpha:.56*burst);
-                            }else{
-                                dc.PushOpacity(burst);
-                                dc.DrawEllipse(light,null,new(target,-.035),.34,.16);
-                                dc.Pop();
-                                if(!reduced)for(int j=0;j<7;j++)
-                                    spark(target+.58*k*Math.Cos(j*2.4),-.34*Math.Sin(k*Math.PI)*Rand(j),.034,burst,true);
-                            }
+                        // The reference canvas is sampled at 60 fps; the last frames
+                        // leave only trailing embers after the head reaches the ground.
+                        double sinceHit=(age-flight)*4.8;
+                        if(back){
+                            int frame=age<flight?Math.Min(64,(int)(q*64.8)):65+(int)(sinceHit*60);
+                            if(frame<90)
+                                tex($"liu-flight-{frame}",pos.X,pos.Y,w:4.5*size,rot:Math.PI/4,
+                                    px:480d/576,py:.5,alpha:reduced?.76:1);
+                        }else if(sinceHit>=0){
+                            int frame=Math.Min(29,(int)(sinceHit*60));
+                            tex($"liu-hit-{frame}",target,0,w:208d/136,px:.5,py:132d/208,alpha:reduced?.60:1);
                         }
                     }
                 }
-                if(!back)tex("impact",.07,.07,w:1.12,h:.22,py:.8,alpha:.52*open);
+                if(!back){
+                    dc.PushOpacity(.20);
+                    dc.DrawEllipse(auras[index],null,new(0,-.30),.83,.83);
+                    dc.Pop();
+                }
                 break;
             case SpellId.JinZhong:
                 double height=1.84,baseY=reduced?.13:.13-.4*(1-open);

@@ -81,6 +81,18 @@ internal sealed record SpellPack(
             Check(f.Width is >0 and <=2048&&f.Height is >0 and <=2048&&(pixels+=(long)f.Width*f.Height)<=24000000);
             pack.Images.Add(id,ReadPng(Path.Combine(dir,f.File),f.Width,f.Height));
         }
+        // Transparent v13 frames are shared by all projectiles in a cast.
+        for(int part=0;part<4;part++){
+            bool impact=part==3;
+            int cols=impact?6:3,w=impact?208:576,h=impact?208:180;
+            var atlas=pack.Images[$"liu13-{part}"];
+            Check(atlas.PixelWidth==cols*w&&atlas.PixelHeight==30/cols*h);
+            for(int i=0;i<30;i++){
+                var frame=new CroppedBitmap(atlas,new System.Windows.Int32Rect(i%cols*w,i/cols*h,w,h));
+                frame.Freeze();
+                pack.Images.Add(impact?$"liu-hit-{i}":$"liu-flight-{part*30+i}",frame);
+            }
+        }
         // Individual regions in the 1254 px transparent art sheet, excluding adjacent glows.
         var sheet=pack.Images["arts-v2"];
         void Slice(string name,int x,int y,int width,int height){

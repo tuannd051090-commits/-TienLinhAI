@@ -4,6 +4,26 @@
   "units": "H = rendered whole sprite height, milliseconds",
   "baseAnimationPack": "ThanhY-HD-V3",
   "textures": {
+    "liu13-0": {
+      "file": "textures/liu13-0.png",
+      "width": 1728,
+      "height": 1800
+    },
+    "liu13-1": {
+      "file": "textures/liu13-1.png",
+      "width": 1728,
+      "height": 1800
+    },
+    "liu13-2": {
+      "file": "textures/liu13-2.png",
+      "width": 1728,
+      "height": 1800
+    },
+    "liu13-3": {
+      "file": "textures/liu13-3.png",
+      "width": 1248,
+      "height": 1040
+    },
     "arts-v2": {
       "file": "textures/arts-v2.png",
       "width": 1254,
