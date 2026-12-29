@@ -1474,3 +1474,4 @@ P0 | TASK-806 | DONE | assets/audio, src/Core/AudioOptions.cs, src/Core/AudioMan
 
 - LIU-13 | P2 | LiuHuo | SpellArts, SpellPack, spells.json, liu13 textures, SpellTests | Release OK, 50 targeted tests passed, installed asset render and saved progress checked. Commit LIU-13.
 - SYNC-14 | P2 | Thanh Y | Shared gesture and VFX timing for eight spells in desktop and preview. Release built, 199 tests passed, 64 render checks using installed assets, backup and post-update checkpoint verified. Commit SYNC-14.
+- LIAN-28 | P2 | SYNC-14 | Liên Hoa Hồi Xuân V2.8 approved art, 132 transparent frames per layer at 24 FPS, exact 2250 ms release, desktop and preview, external asset packaging. 205 tests passed, Release build and six WPF renders verified, installed checkpoint matched. DONE.

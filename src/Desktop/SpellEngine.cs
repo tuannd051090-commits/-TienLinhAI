@@ -94,6 +94,12 @@ internal sealed partial class SpellEngine
         void PaintLayer(DrawingContext dc,bool isBack){
             dc.PushTransform(new TranslateTransform(foot.X,foot.Y));
             dc.PushTransform(new ScaleTransform(H*dir,H));
+            if(id==SpellId.LianHua&&pack.Lotus28 is { } lotus){
+                lotus.Paint(dc,isBack,elapsedMs,opacity,reduced);
+                dc.Pop();
+                dc.Pop();
+                return;
+            }
 
             void Tex(string texId,double x,double y,double? w=null,double? h=null,double scale=1,double rot=0,double alpha=1,double px=.5,double py=.5){
                 if(alpha<=.001||!pack.Images.TryGetValue(texId,out var im))return;
