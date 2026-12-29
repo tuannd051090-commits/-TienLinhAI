@@ -39,7 +39,7 @@ internal sealed class VfxEngine
             previous=pose;started=due=now;lastTime=now;last=sample;emitted.Clear();
         }
         bool followSword=pose==Pose.Fly&&!reduced&&options.Trail&&options.Density>0&&
-            (sample.Foot-last.Foot).LengthSquared>=.25&&now-lastTime>=15;
+            (sample.Foot-last.Foot).LengthSquared>=.25&&now-lastTime>=8;
         if(now<due&&!followSword)return due-now;
         var profile=pack.Profiles[pose.ToString()];
         double t=now-started;

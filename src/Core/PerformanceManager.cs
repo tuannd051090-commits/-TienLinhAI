@@ -21,7 +21,7 @@ public sealed record PerformanceBudget(
 public sealed class PerformanceManager
 {
     public PerformanceProfile Profile { get; set; } = PerformanceProfile.Auto;
-    public int PreferredFpsCap { get; set; } = 30;
+    public int PreferredFpsCap { get; set; } = 60;
 
     public static PerformanceProfile DetectHardwareProfile(int processorCount, long totalRamBytes)
     {
@@ -39,15 +39,15 @@ public sealed class PerformanceManager
             ? DetectHardwareProfile(Environment.ProcessorCount, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes)
             : Profile;
 
-        int fps = PreferredFpsCap is 15 or 30 or 60 ? PreferredFpsCap : 30;
+        int fps = PreferredFpsCap is 15 or 30 or 60 ? PreferredFpsCap : 60;
 
         return effective switch
         {
             PerformanceProfile.PowerSaver => new(effective, Math.Min(fps, 15), 18, 1920, 0.45, true),
-            PerformanceProfile.Balanced => new(effective, Math.Min(fps, 30), 36, 2560, 0.85, false),
+            PerformanceProfile.Balanced => new(effective, fps, 36, 2560, 0.85, false),
             PerformanceProfile.HighQuality => new(effective, fps, 60, 3840, 1.0, false),
             PerformanceProfile.Showcase => new(effective, 60, 96, 3840, 1.35, false),
-            _ => new(PerformanceProfile.Balanced, 30, 36, 2560, 0.85, false)
+            _ => new(PerformanceProfile.Balanced, 60, 36, 2560, 0.85, false)
         };
     }
 

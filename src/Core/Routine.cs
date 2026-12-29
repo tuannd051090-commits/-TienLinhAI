@@ -34,8 +34,8 @@ public sealed class Routine
             nextAssist=now+90000;
             return Intent.Assist;
         }
-        if(roll==6&&now>=nextCast){
-            nextCast=now+30000;
+        if((roll==6||roll==8)&&now>=nextCast){
+            nextCast=now+22000;
             return Intent.Cast;
         }
         return roll switch {

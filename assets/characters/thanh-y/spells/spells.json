@@ -128,7 +128,7 @@
     }
   },
   "defaults": {
-    "allowAutoCast": false,
+    "allowAutoCast": true,
     "globalCooldownMs": 20000,
     "reducedMotion": false,
     "maxParticles": 84,
@@ -141,7 +141,7 @@
       "description": "Kiếm trận 13 linh kiếm hội tụ sau lưng, từng kiếm lao tới và tàn quang theo quỹ đạo.",
       "durationMs": 5400,
       "pose": "standing-cast",
-      "requiredRealmSuggested": "Đề xuất: Hóa Thần",
+      "requiredRealmSuggested": "Đề xuất: Luyện Khí",
       "boundsH": [
         -2.0,
         -2.2,
@@ -182,7 +182,7 @@
       "description": "Mây lôi tụ ở một điểm bên cạnh, một đợt thiên lôi tím và sóng xung kích lan từ mặt đất.",
       "durationMs": 4900,
       "pose": "standing-cast",
-      "requiredRealmSuggested": "Đề xuất: Hợp Thể",
+      "requiredRealmSuggested": "Đề xuất: Trúc Cơ",
       "boundsH": [
         -1.1,
         -2.6,
@@ -288,7 +288,7 @@
       "description": "Pháp tướng chibi khổng lồ giống hệt Tiểu Thanh Y gốc; hào quang vàng tím, đại trận sen, linh khí tan dần.",
       "durationMs": 7400,
       "pose": "meditation-cast",
-      "requiredRealmSuggested": "Đề xuất: Đại Thừa",
+      "requiredRealmSuggested": "Đề xuất: Nguyên Anh",
       "boundsH": [
         -2.1,
         -3.65,

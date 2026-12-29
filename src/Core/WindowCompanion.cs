@@ -116,14 +116,14 @@ public static class WindowCompanion
             double leftRoom = window.Left - work.Left;
             if (rightRoom >= width * 0.85)
             {
-                double sx = Math.Clamp(window.Right - width * 0.12, work.Left, work.Right - width);
-                double sy = Math.Clamp(kind == AppKind.Explorer ? window.Top + 48 : window.Bottom - height, work.Top, work.Bottom - height);
+                double sx = Math.Clamp(window.Right - width * 0.28, work.Left, work.Right - width);
+                double sy = Math.Clamp(window.Bottom - height, work.Top, work.Bottom - height);
                 return new SafeSpot(sx, sy, IsEdgePerch: true, LookLeft: true);
             }
             if (leftRoom >= width * 0.85)
             {
-                double sx = Math.Clamp(window.Left - width * 0.88, work.Left, work.Right - width);
-                double sy = Math.Clamp(kind == AppKind.Explorer ? window.Top + 48 : window.Bottom - height, work.Top, work.Bottom - height);
+                double sx = Math.Clamp(window.Left - width * 0.72, work.Left, work.Right - width);
+                double sy = Math.Clamp(window.Bottom - height, work.Top, work.Bottom - height);
                 return new SafeSpot(sx, sy, IsEdgePerch: true, LookLeft: false);
             }
             double fx = preferSideFraction < 0.5 ? work.Left + 12 : work.Right - width - 12;

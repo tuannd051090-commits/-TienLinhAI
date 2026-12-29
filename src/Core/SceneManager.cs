@@ -34,6 +34,15 @@ public sealed class SceneManager
             ?? Path.Combine(AppContext.BaseDirectory, "assets", "scenes");
     }
 
+    public static string? LocateDefaultWallpaperMp4(string? scenesRoot = null)
+    {
+        string root = LocateScenesRoot(scenesRoot);
+        string? assetsDir = Directory.GetParent(root)?.FullName;
+        if (assetsDir == null) return null;
+        string mp4 = Path.Combine(assetsDir, "wallpapers", "Tieu-Thanh-Y-Dao-Vien-Da-Toa.mp4");
+        return File.Exists(mp4) ? mp4 : null;
+    }
+
     public int Reload(string? scenesRoot = null)
     {
         scenes.Clear();

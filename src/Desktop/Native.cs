@@ -26,6 +26,7 @@ internal static class Native
     [DllImport("user32")] internal static extern bool UnregisterPowerSettingNotification(nint handle);
     [DllImport("user32")] internal static extern bool SetProcessDpiAwarenessContext(nint value);
     [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(nint h,int attr,out int value,int size);
+    [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(nint h,int attr,out Box value,int size);
     [StructLayout(LayoutKind.Sequential)] struct Input {public uint Size,Time;}
     public static bool Inactive(){
         var input=new Input{Size=8};
@@ -40,7 +41,10 @@ internal static class Native
         SetWindowLong(h,-20,pass?style|32:style&~32);
     }
     public static Rectangle Bounds(nint h){
-        if(h==0||IsIconic(h)||!IsWindowVisible(h)||!GetWindowRect(h,out var r))return Rectangle.Empty;
+        if(h==0||IsIconic(h)||!IsWindowVisible(h))return Rectangle.Empty;
+        if(DwmGetWindowAttribute(h,9,out Box dwm,Marshal.SizeOf<Box>())==0&&dwm.R>dwm.L&&dwm.B>dwm.T)
+            return Rectangle.FromLTRB(dwm.L,dwm.T,dwm.R,dwm.B);
+        if(!GetWindowRect(h,out var r))return Rectangle.Empty;
         return Rectangle.FromLTRB(r.L,r.T,r.R,r.B);
     }
     static bool Shell(nint h)=>FindWindowEx(h,0,"SHELLDLL_DefView",null)!=0||h==FindWindowEx(0,0,"Progman",null);

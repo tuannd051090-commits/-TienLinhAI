@@ -322,6 +322,13 @@ internal sealed class WallpaperWindow : Window
         libraryItems.Clear();
         libraryList.Items.Clear();
 
+        if (SceneManager.LocateDefaultWallpaperMp4() is string defaultMp4)
+        {
+            const string label = "🎬 Thanh Vân Tiên Đảo (Ảnh động MP4)";
+            libraryItems.Add(new LibraryItem(label, defaultMp4, "thanh-van-tien-dao", "Hình nền động mặc định: Thanh Vân Tiên Đảo (MP4).", true));
+            libraryList.Items.Add(label);
+        }
+
         foreach (var s in sceneManager.Scenes)
         {
             bool unlocked = sceneManager.IsUnlocked(s.Definition, currentRealmIndex);
