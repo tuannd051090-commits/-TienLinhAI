@@ -42,6 +42,7 @@ internal sealed record SpellPack(
     internal readonly Dictionary<string,BitmapSource> Images=new();
     internal readonly Dictionary<string,BitmapSource> PoseImages=new();
     internal LianHua28Frames? Lotus28 {get;private set;}
+    internal LiuHuo15Frames? Fire15 {get;private set;}
     internal static SpellPack? Shared {get;private set;}
     static int generation;
 
@@ -145,6 +146,7 @@ internal sealed record SpellPack(
         var fx=pack.Spells["FaXiang"];
         Check(fx.AvatarAnchor is {Length:2}&&fx.AvatarAnchor[0]==360&&fx.AvatarAnchor[1]==736);
         pack.Lotus28=LianHua28Frames.Load(dir,ReadPng);
+        pack.Fire15=LiuHuo15Frames.Load(dir,ReadPng);
         return pack;
     }
 }
