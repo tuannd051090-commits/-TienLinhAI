@@ -4,7 +4,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>TienLinhAI-Setup</AssemblyName>
     <ApplicationIcon>../../assets/app.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+
     <Product>Tien Linh AI</Product>
     <Company>TienLinhAI</Company>
     <Description>Trinh cai dat Tien Linh AI cho Windows x64</Description>
