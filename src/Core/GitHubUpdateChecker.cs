@@ -19,8 +19,8 @@ public sealed record UpdateCheckResult(
 
 public static class GitHubUpdateChecker
 {
-    public const string DefaultOwner = "ntuan25175-source";
-    public const string DefaultRepo = "TienLinhAI";
+    public const string DefaultOwner = "tuannd051090-commits";
+    public const string DefaultRepo = "-TienLinhAI";
 
     public static string ReleasesPageUrl(string owner = DefaultOwner, string repo = DefaultRepo) =>
         $"https://github.com/{owner}/{repo}/releases";

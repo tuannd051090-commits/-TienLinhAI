@@ -4,6 +4,12 @@ namespace TienLinh.Tests;
 
 public sealed class GitHubUpdateCheckerTests
 {
+    [Fact]
+    public void ReleasesPageUsesNewRepository()
+    {
+        Assert.Equal("https://github.com/tuannd051090-commits/-TienLinhAI/releases", GitHubUpdateChecker.ReleasesPageUrl());
+    }
+
     [Theory]
     [InlineData("v1.2.3", true, 1, 2, 3)]
     [InlineData("V2.0.1-beta", true, 2, 0, 1)]
@@ -27,7 +33,7 @@ public sealed class GitHubUpdateCheckerTests
         {
           "tag_name": "v1.2.0",
           "name": "Tiên Linh AI v1.2.0",
-          "html_url": "https://github.com/ntuan25175-source/TienLinhAI/releases/tag/v1.2.0",
+          "html_url": "https://github.com/tuannd051090-commits/-TienLinhAI/releases/tag/v1.2.0",
           "body": "Cập nhật 5 tiên cảnh động",
           "assets": [
             { "name": "SHA256.txt", "browser_download_url": "https://example.com/SHA256.txt" },
@@ -52,7 +58,7 @@ public sealed class GitHubUpdateCheckerTests
         {
           "tag_name": "v1.0.0",
           "name": "v1.0.0",
-          "html_url": "https://github.com/ntuan25175-source/TienLinhAI/releases/tag/v1.0.0",
+          "html_url": "https://github.com/tuannd051090-commits/-TienLinhAI/releases/tag/v1.0.0",
           "assets": []
         }
         """;
@@ -76,7 +82,7 @@ public sealed class GitHubUpdateCheckerTests
     public void ParseRedirectTagUrl_ExtractsLatestVersionFromReleaseTag()
     {
         var result = GitHubUpdateChecker.ParseRedirectTagUrl(
-            "https://github.com/ntuan25175-source/TienLinhAI/releases/tag/v1.0.1",
+            "https://github.com/tuannd051090-commits/-TienLinhAI/releases/tag/v1.0.1",
             new Version(1, 0, 0));
 
         Assert.NotNull(result);
