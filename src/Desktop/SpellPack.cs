@@ -41,6 +41,7 @@ internal sealed record SpellPack(
 {
     internal readonly Dictionary<string,BitmapSource> Images=new();
     internal readonly Dictionary<string,BitmapSource> PoseImages=new();
+    internal bool EnhancedClarity {get;private set;}
     internal LianHua28Frames? Lotus28 {get;private set;}
     internal LiuHuo15Frames? Fire15 {get;private set;}
     internal static SpellPack? Shared {get;private set;}
@@ -54,7 +55,7 @@ internal sealed record SpellPack(
         }catch(Exception e){Program.Log(e);}
     }
 
-    internal static SpellPack Load(string root){
+    internal static SpellPack Load(string root,bool enhanceClarity=true){
         var dir=Path.Combine(root,"spells");
         static void Check(bool valid){if(!valid)throw new InvalidDataException("Spells V1.1");}
         static void Local(string path)=>Check(!File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint));
@@ -62,16 +63,19 @@ internal sealed record SpellPack(
         var json=Path.Combine(dir,"spells.json");
         Local(json);Check(new FileInfo(json).Length<1024*1024);
         var pack=JsonSerializer.Deserialize<SpellPack>(File.ReadAllBytes(json),JsonSerializerOptions.Web)!;
+        pack.EnhancedClarity=enhanceClarity;
         Check(pack.SchemaVersion==1&&pack.Renderer=="spellEngineV1");
         Check(pack.Textures.Count is >0 and <=32&&pack.Poses.Count is >0 and <=8);
 
-        static BitmapSource ReadPng(string path,int expectedW,int expectedH){
+        BitmapSource ReadPng(string path,int expectedW,int expectedH){
             Local(path);
             using var stream=File.OpenRead(path);
             Check(stream.Length<=16000000);
             var png=new PngBitmapDecoder(stream,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.None);
             var frame=png.Frames[0];
             Check(png.Frames.Count==1&&frame.PixelWidth==expectedW&&frame.PixelHeight==expectedH);
+            if(enhanceClarity&&Path.GetFileName(Path.GetDirectoryName(path))!="poses"&&Path.GetFileNameWithoutExtension(path)!="divine-avatar")
+                return SpellClarity.Grade(frame);
             var image=new CachedBitmap(frame,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
             image.Freeze();
             return image;

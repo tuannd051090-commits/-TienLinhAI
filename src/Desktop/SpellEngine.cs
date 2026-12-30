@@ -17,11 +17,11 @@ internal sealed partial class SpellEngine
             brush.Freeze();
             return brush;
         });
-    static void DrawCastLight(DrawingContext dc,SpellId id,SpellBeat b,double opacity,double h){
+    static void DrawCastLight(DrawingContext dc,SpellId id,SpellBeat b,double opacity,double h,bool clarity){
         var glow=castLights[(int)id];
         void Light(double x,double y,double r,double a,Brush? brush=null){
             if(a<.001)return;
-            dc.PushOpacity(Clamp(opacity*a));
+            dc.PushOpacity(Clamp(opacity*(clarity?SpellClarity.Opacity(a):a)));
             dc.DrawEllipse(brush??glow,null,new Point(x,y),r,r);
             dc.Pop();
         }
@@ -85,7 +85,7 @@ internal sealed partial class SpellEngine
         // V2 fades the entire composited layer once, including overlapping textures.
         bool layered=id>=SpellId.BingJing;
         double alphaScale=layered?1:Clamp(opacity);
-        var sampling=layered?BitmapScalingMode.HighQuality:BitmapScalingMode.Unspecified;
+        var sampling=layered||pack.EnhancedClarity?BitmapScalingMode.HighQuality:BitmapScalingMode.Unspecified;
         RenderOptions.SetBitmapScalingMode(Back,sampling);
         RenderOptions.SetBitmapScalingMode(Front,sampling);
         using var back=Back.Open();
@@ -112,7 +112,7 @@ internal sealed partial class SpellEngine
                 double ww=w??(h!.Value*im.PixelWidth/im.PixelHeight);
                 double hh=h??(ww*im.PixelHeight/im.PixelWidth);
                 ww*=scale;hh*=scale;
-                dc.PushOpacity(Clamp(alpha*alphaScale));
+                dc.PushOpacity(Clamp((pack.EnhancedClarity?SpellClarity.Opacity(alpha):alpha)*alphaScale));
                 dc.PushTransform(new TranslateTransform(x,y));
                 if(rot!=0)dc.PushTransform(new RotateTransform(rot*180/Math.PI));
                 dc.DrawImage(im,new Rect(-ww*px,-hh*py,ww,hh));
@@ -141,7 +141,7 @@ internal sealed partial class SpellEngine
                     gc.LineTo(new Point(x1-nx*w/2,y1-ny*w/2),true,false);
                 }
                 geo.Freeze();
-                dc.PushOpacity(Clamp(alpha*alphaScale));
+                dc.PushOpacity(Clamp((pack.EnhancedClarity?SpellClarity.Opacity(alpha):alpha)*alphaScale));
                 dc.DrawGeometry(grad,null,geo);
                 dc.Pop();
             }
@@ -157,7 +157,7 @@ internal sealed partial class SpellEngine
                     gc.QuadraticBezierTo(new Point(x-size*.17,y-size*.13),new Point(x,y-size),true,false);
                 }
                 geo.Freeze();
-                dc.PushOpacity(Clamp(alpha*alphaScale));
+                dc.PushOpacity(Clamp((pack.EnhancedClarity?SpellClarity.Opacity(alpha):alpha)*alphaScale));
                 dc.DrawGeometry(gold?SparkGold:SparkIce,null,geo);
                 dc.Pop();
             }
@@ -176,7 +176,7 @@ internal sealed partial class SpellEngine
                     RenderFaXiang(isBack,elapsedMs,p,reduced,Tex,Spark);
                     break;
             }
-            if(!isBack)DrawCastLight(dc,id,beat,Clamp(opacity)*(reduced?.45:1),H);
+            if(!isBack)DrawCastLight(dc,id,beat,Clamp(opacity)*(reduced?.45:1),H,pack.EnhancedClarity);
 
             dc.Pop();
             dc.Pop();

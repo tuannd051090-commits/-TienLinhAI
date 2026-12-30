@@ -1478,3 +1478,4 @@ P0 | TASK-806 | DONE | assets/audio, src/Core/AudioOptions.cs, src/Core/AudioMan
 - LIU-15 | P2 | SYNC-14, LIU-13 | Approved V15 flight and layered surrounding flames. 60 FPS flight and impact art, 50 FPS aura, continuously evaluated 45-degree accelerating path; first impact 1920 ms. 210 tests passed, seven WPF renders and drawing update check, Release and installed data verified. DONE.
 - PKG-104 | P2 | LIU-15, LIAN-28 | Version 1.0.4 for the latest spell and audio assets; derive installer display and registry version from assembly metadata. 210 tests passed; installer Release build succeeded.
 - GITHUB-MIGRATION | P2 | PKG-104 | Point the application update checker to tuannd051090-commits/-TienLinhAI. 211 tests passed including the new release URL.
+- SPELL-CLARITY | P2 | LIU-15, LIAN-28, SYNC-14 | Improve alpha, contrast and color definition across eight spells while preserving timings and source artwork. Approved WPF comparison; 213 automated tests passed.
