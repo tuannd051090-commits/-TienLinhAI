@@ -151,6 +151,28 @@ public class SpellTests
     }
 
     [Fact]
+    public void SpellCooldownsCountDownIndependentlyForAllEightSpells(){
+        var cooldowns=new SpellCooldowns();
+        const long start=100000;
+        const int duration=20000;
+        foreach(var id in Enum.GetValues<SpellId>())Assert.True(cooldowns.IsReady(id,start));
+
+        cooldowns.Begin(SpellId.BingJing,start,duration);
+        Assert.Equal(20,cooldowns.RemainingSeconds(SpellId.BingJing,start));
+        Assert.False(cooldowns.IsReady(SpellId.BingJing,start+5400));
+        foreach(var id in Enum.GetValues<SpellId>().Where(id=>id!=SpellId.BingJing))
+            Assert.True(cooldowns.IsReady(id,start+5400));
+
+        cooldowns.Begin(SpellId.LiuHuo,start+5400,duration);
+        Assert.Equal(14600,cooldowns.RemainingMs(SpellId.BingJing,start+5400));
+        Assert.Equal(20000,cooldowns.RemainingMs(SpellId.LiuHuo,start+5400));
+        Assert.Equal(1,cooldowns.RemainingSeconds(SpellId.BingJing,start+19999));
+        Assert.True(cooldowns.IsReady(SpellId.BingJing,start+duration));
+        Assert.False(cooldowns.IsReady(SpellId.LiuHuo,start+duration));
+        Assert.True(cooldowns.IsReady(SpellId.LiuHuo,start+5400+duration));
+    }
+
+    [Fact]
     public void SpellRealmMappingMatchesConfig(){
         var pack=SpellPack.Load(Assets.Shared.Root);
         Assert.True(pack.Defaults.AllowAutoCast);

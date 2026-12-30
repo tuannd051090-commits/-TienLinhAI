@@ -107,7 +107,8 @@ public partial class Pet:Window
     bool swordTrip,settling;
     double flightHeight;
     SpellId? activeSpell;
-    long spellStart,spellCooldownUntil;
+    long spellStart;
+    readonly SpellCooldowns spellCooldowns=new();
     Pose spellReturnPose=Pose.Idle;
     CancellationTokenSource? spellAudioCts;
     bool wasRestingForAudio;
@@ -861,7 +862,8 @@ public partial class Pet:Window
         if(seq.Steps.Count==0||hidden||full||drag||locked||asleep||dark||bellPatrolling)return;
         activeCombo=seq;
         comboStepIndex=-1;
-        AdvanceCombo(Environment.TickCount64);
+        comboStepEnd=Environment.TickCount64;
+        AdvanceCombo(comboStepEnd);
     }
     void StopCombo(bool restoreIdle){
         if(activeCombo==null)return;
@@ -870,19 +872,30 @@ public partial class Pet:Window
         if(restoreIdle&&activeSpell==null&&!bellPatrolling)Select(Pose.Idle,3);
     }
     void AdvanceCombo(long now){
-        if(activeCombo==null)return;
+        if(activeCombo==null||activeSpell!=null)return;
         comboStepIndex++;
         if(comboStepIndex>=activeCombo.Steps.Count){
             StopCombo(true);
             return;
         }
         var step=ActionRegistry.Normalize(activeCombo.Steps[comboStepIndex]);
+        bool isSpell=Enum.TryParse<SpellId>(step.ActionId,true,out var spId);
+        if(isSpell&&!Testing){
+            long wait=spellCooldowns.RemainingMs(spId,now);
+            if(wait>0){
+                // Preserve the ordered combo step and retry when this spell is ready.
+                comboStepIndex--;
+                comboStepEnd=now+wait;
+                Select(Pose.Idle,wait/1000d);
+                return;
+            }
+        }
         comboStepStart=now;
         long scaledMs=(long)Math.Max(250,step.DurationMs/step.Speed);
         comboStepEnd=now+scaledMs;
         if(!string.IsNullOrWhiteSpace(step.SoundEffect)&&!string.Equals(step.SoundEffect,"None",StringComparison.OrdinalIgnoreCase))
             AudioManager.Shared.Play(step.SoundEffect);
-        if(Enum.TryParse<SpellId>(step.ActionId,true,out var spId)){
+        if(isSpell){
             if(!CastSpell(spId,true))AdvanceCombo(now);
             return;
         }
@@ -916,15 +929,16 @@ public partial class Pet:Window
         SpellId.FaXiang=>3, // Nguyên Anh
         _=>0
     };
+    bool CanCastSpell(SpellId id,long now,bool bypassRealm=false){
+        if(SpellPack.Shared is not SpellPack pack||!pack.Spells.ContainsKey(id.ToString()))return false;
+        if(!p.Effects.Enabled||hidden||full||drag||locked||asleep||dark||activeSpell!=null)return false;
+        if(Testing)return true;
+        return (bypassRealm||Stage.At(p.Total).Index>=SpellRealm(id))&&spellCooldowns.IsReady(id,now);
+    }
     internal bool CastSpell(SpellId id,bool bypassRealm=false){
         long now=Environment.TickCount64;
+        if(!CanCastSpell(id,now,bypassRealm))return false;
         if(SpellPack.Shared is not SpellPack sp||!sp.Spells.TryGetValue(id.ToString(),out var def))return false;
-        if(!p.Effects.Enabled||hidden||full||drag||locked||asleep||dark)return false;
-        if(activeSpell!=null)return false;
-        if(!bypassRealm&&!Testing){
-            if(Stage.At(p.Total).Index<SpellRealm(id))return false;
-            if(now<spellCooldownUntil)return false;
-        }
         if(id==SpellId.BingJing){
             double leftSpace=x+W/2-work.Left,rightSpace=work.Right-(x+W/2);
             flip=BingJing23.ChooseLeft(flip,leftSpace,rightSpace,H);
@@ -938,7 +952,7 @@ public partial class Pet:Window
         spellReturnPose=pose is Pose.Meditation or Pose.Sit or Pose.Idle?pose:Pose.Idle;
         Detach();swordTrip=settling=false;duration=0;replayRealm=0;
         activeSpell=id;spellStart=now;
-        spellCooldownUntil=now+sp.Defaults.GlobalCooldownMs;
+        spellCooldowns.Begin(id,now,sp.Defaults.GlobalCooldownMs);
         pose=id==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal;
         next=now+def.DurationMs;
         (fairy as CharacterRenderer)?.SetCast(id,sp,def,0);
@@ -1103,16 +1117,16 @@ public partial class Pet:Window
 #if NET10_0_OR_GREATER
         if(!Testing && !p.Quiet && p.Effects.Enabled &&
            SpellPack.Shared is SpellPack sp && sp.Defaults.AllowAutoCast &&
-           activeSpell==null && Environment.TickCount64>=spellCooldownUntil){
-            int realmIdx=Stage.At(p.Total).Index;
+           activeSpell==null && activeCombo==null){
+            long now=Environment.TickCount64;
             var candidates=new List<SpellId?>{null};
-            if(realmIdx>=SpellRealm(SpellId.WanJian) && sp.Spells.ContainsKey(nameof(SpellId.WanJian))){
+            if(CanCastSpell(SpellId.WanJian,now)){
                 candidates.Add(SpellId.WanJian);
                 candidates.Add(SpellId.WanJian);
                 candidates.Add(SpellId.WanJian);
             }
             foreach(var id in Enum.GetValues<SpellId>().Where(id=>id!=SpellId.WanJian)){
-                if(realmIdx>=SpellRealm(id) && sp.Spells.ContainsKey(id.ToString()))
+                if(CanCastSpell(id,now))
                     candidates.Add(id);
             }
             if(candidates.Count>1 && candidates[rng.Next(candidates.Count)] is SpellId chosen && CastSpell(chosen))

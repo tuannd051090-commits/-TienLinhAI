@@ -38,3 +38,7 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 - Liệt Hỏa Lưu Tinh thi triển ba lượt 7 hỏa cầu, giữ đường chéo thẳng và hiệu ứng lửa V15, thời lượng 6,9 giây.
 - Tử Tiêu Thần Lôi giáng ba đợt sét tách biệt, mỗi lượt có sóng xung kích, thời lượng 5,9 giây.
 - Duy trì đủ ba lượt ở chế độ giảm chuyển động; đồng bộ nhịp phát lực, âm thanh, vùng xem trước và hướng thi triển.
+
+## Hồi chiêu riêng từng tuyệt kỹ
+- Mỗi tuyệt kỹ có bộ đếm hồi chiêu 20 giây độc lập từ khi thi triển. Khi kết thúc động tác, các tuyệt kỹ đã sẵn sàng có thể sử dụng ngay.
+- Menu pháp thuật cập nhật số giây còn lại và tự mở lại từng chiêu khi đủ điều kiện. Tự thi triển chỉ chọn chiêu đang sẵn sàng; Combo Studio chờ đúng chiêu cần hồi và giữ thứ tự chuỗi.

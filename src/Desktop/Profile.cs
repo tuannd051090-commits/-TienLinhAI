@@ -348,12 +348,12 @@ public partial class Pet
         }
 #if NET10_0_OR_GREATER
         long now=Environment.TickCount64;
-        long wait=Math.Max(0,(spellCooldownUntil-now+999)/1000);
-        bool ready=SpellPack.Shared!=null&&p.Effects.Enabled&&activeSpell==null&&!drag&&!hidden&&!full&&wait==0;
+
         foreach(var (id,label,item) in spellItems){
             int req=SpellRealm(id);
             bool realmOk=Testing||unlocked>=req;
-            item.Enabled=realmOk&&(Testing||ready);
+            long wait=spellCooldowns.RemainingSeconds(id,now);
+            item.Enabled=realmOk&&CanCastSpell(id,now);
             item.Text=realmOk?(wait>0&&!Testing?$"{label} ({wait}s)":label):$"{label} ({Stage.All[req].Name})";
         }
 #endif

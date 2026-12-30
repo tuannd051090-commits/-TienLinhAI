@@ -13,6 +13,7 @@ internal sealed class ImmortalMenu : Window
     readonly StackPanel itemsPanel = new();
     readonly Forms.ContextMenuStrip source;
     ImmortalMenu? subMenu;
+    readonly List<Action> releaseMenuRows = new();
 
     public ImmortalMenu(Forms.ContextMenuStrip source)
     {
@@ -49,6 +50,11 @@ internal sealed class ImmortalMenu : Window
 
         root.Child = outer;
         Content = root;
+        Closed += (_, _) =>
+        {
+            foreach (var release in releaseMenuRows) release();
+            releaseMenuRows.Clear();
+        };
         Deactivated += (_, _) => Dispatcher.BeginInvoke(() =>
         {
             if (IsActive || subMenu?.IsActive == true) return;
@@ -198,14 +204,34 @@ internal sealed class ImmortalMenu : Window
             var row = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 1, 0, 1), Background = Brushes.Transparent, Cursor = mi.Enabled ? Cursors.Hand : Cursors.Arrow };
             var dp = new DockPanel();
             dp.Children.Add(new TextBlock { Text = mi.Checked ? "✓" : "", Width = 18, Foreground = ImmortalUi.GoldBrush, FontWeight = FontWeights.Bold, FontSize = 12 });
-            dp.Children.Add(new TextBlock { Text = mi.Text, Foreground = mi.Enabled ? Brushes.White : new SolidColorBrush(Color.FromArgb(120, 210, 200, 240)), FontSize = 12.5 });
+            var label = new TextBlock { FontSize = 12.5 };
+            dp.Children.Add(label);
             row.Child = dp;
-            if (mi.Enabled)
+
+            // Cooldowns and availability continue changing while the submenu is open.
+            void Refresh(object? sender, EventArgs args)
             {
-                row.MouseEnter += (_, _) => row.Background = ImmortalUi.PillBg;
-                row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
-                row.MouseLeftButtonUp += (_, _) => { closeParent(); mi.PerformClick(); };
+                label.Text = mi.Text;
+                label.Foreground = mi.Enabled ? Brushes.White : new SolidColorBrush(Color.FromArgb(120, 210, 200, 240));
+                row.Cursor = mi.Enabled ? Cursors.Hand : Cursors.Arrow;
+                if (!mi.Enabled) row.Background = Brushes.Transparent;
             }
+            Refresh(null, EventArgs.Empty);
+            mi.TextChanged += Refresh;
+            mi.EnabledChanged += Refresh;
+            releaseMenuRows.Add(() =>
+            {
+                mi.TextChanged -= Refresh;
+                mi.EnabledChanged -= Refresh;
+            });
+            row.MouseEnter += (_, _) => { if (mi.Enabled) row.Background = ImmortalUi.PillBg; };
+            row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
+            row.MouseLeftButtonUp += (_, _) =>
+            {
+                if (!mi.Enabled) return;
+                closeParent();
+                mi.PerformClick();
+            };
             itemsPanel.Children.Add(row);
         }
     }
