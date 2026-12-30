@@ -44,6 +44,7 @@ internal sealed record SpellPack(
     internal bool EnhancedClarity {get;private set;}
     internal LianHua28Frames? Lotus28 {get;private set;}
     internal LiuHuo15Frames? Fire15 {get;private set;}
+    internal BingJing23? Ice23 {get;private set;}
     internal static SpellPack? Shared {get;private set;}
     static int generation;
 
@@ -74,7 +75,7 @@ internal sealed record SpellPack(
             var png=new PngBitmapDecoder(stream,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.None);
             var frame=png.Frames[0];
             Check(png.Frames.Count==1&&frame.PixelWidth==expectedW&&frame.PixelHeight==expectedH);
-            if(enhanceClarity&&Path.GetFileName(Path.GetDirectoryName(path))!="poses"&&Path.GetFileNameWithoutExtension(path)!="divine-avatar")
+            if(enhanceClarity&&Path.GetFileName(Path.GetDirectoryName(path))!="bingjing-v23"&&Path.GetFileName(Path.GetDirectoryName(path))!="poses"&&Path.GetFileNameWithoutExtension(path)!="divine-avatar")
                 return SpellClarity.Grade(frame);
             var image=new CachedBitmap(frame,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
             image.Freeze();
@@ -151,6 +152,7 @@ internal sealed record SpellPack(
         Check(fx.AvatarAnchor is {Length:2}&&fx.AvatarAnchor[0]==360&&fx.AvatarAnchor[1]==736);
         pack.Lotus28=LianHua28Frames.Load(dir,ReadPng);
         pack.Fire15=LiuHuo15Frames.Load(dir,ReadPng);
+        pack.Ice23=BingJing23.Load(dir,ReadPng);
         return pack;
     }
 }

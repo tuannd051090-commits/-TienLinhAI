@@ -220,15 +220,15 @@
     },
     "BingJing": {
       "name": "Băng Tinh Trận",
-      "description": "Tinh thể băng xoay thành hai lớp quanh người.",
+      "description": "Đài băng pha lê trong suốt, hàn khí và bụi tuyết, ba lượt phi băng tăng tốc thẳng về phía trước.",
       "durationMs": 4600,
       "pose": "standing-cast",
       "requiredRealmSuggested": "Đề xuất: Luyện Khí",
       "boundsH": [
-        -1.65,
-        -2.65,
-        2.2,
-        0.8
+        -1.85,
+        -2.15,
+        4.15,
+        0.85
       ]
     },
     "LiuHuo": {

@@ -22,3 +22,8 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 - Xây dựng `AudioManager` dùng `NAudio` + `NAudio.Vorbis` chạy hoàn toàn offline, preload hiệu ứng thường dùng, chống trùng/spam hover (180ms), giới hạn 6 kênh SFX đồng thời và crossfade nhạc nền 1.5 giây.
 - Đồng bộ âm thanh tương tác UI, tu luyện, chiêu thức (bao gồm trễ 1400ms cho Tử Tiêu Thần Lôi và chọn âm thanh trong Combo Studio) và nhạc nền thông minh theo 5 tiên cảnh.
 - Bổ sung tab cài đặt **Âm thanh** với thanh trượt âm lượng tổng, nhạc nền, tương tác, tu luyện, chiêu thức, nút nghe thử và lưu bền vững qua SQLite.
+
+## Băng Tinh Trận V2.3
+- Dùng họa tiết từ mẫu đã duyệt, với cột băng pha lê có thân trong suốt, cạnh sáng, hàn khí chuyển động và bụi tuyết.
+- Pháp trận kết tinh theo động tác Thanh Y bản 14. Ba lượt phi băng bắt đầu tại 1,84 / 2,43 / 3,04 giây, mỗi lượt 5 tinh thể bay thẳng tăng tốc và vỡ thành mảnh băng.
+- Tài nguyên 15 PNG được đóng gói cùng ứng dụng. Bộ dựng hiệu ứng hỗ trợ cả hai hướng và chế độ giảm chuyển động, bảo toàn dữ liệu tu luyện khi cập nhật.

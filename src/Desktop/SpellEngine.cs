@@ -94,6 +94,12 @@ internal sealed partial class SpellEngine
         void PaintLayer(DrawingContext dc,bool isBack){
             dc.PushTransform(new TranslateTransform(foot.X,foot.Y));
             dc.PushTransform(new ScaleTransform(H*dir,H));
+            if(id==SpellId.BingJing&&pack.Ice23 is { } ice){
+                ice.Paint(dc,isBack,elapsedMs,opacity,reduced);
+                dc.Pop();
+                dc.Pop();
+                return;
+            }
             if(id==SpellId.LiuHuo&&pack.Fire15 is { } fire){
                 fire.Paint(dc,isBack,elapsedMs,opacity,reduced,p.BoundsH);
                 dc.Pop();

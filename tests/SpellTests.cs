@@ -92,6 +92,37 @@ public class SpellTests
     }
 
     [Fact]
+    public void BingJingV23LoadsAndFiresThreeStraightAcceleratingVolleys(){
+        var pack=SpellPack.Load(Assets.Shared.Root);
+        Assert.NotNull(pack.Ice23);
+        Assert.Equal(new[]{1.84,2.43,3.04},BingJing23.WaveTimes);
+        Assert.Equal(1840,SpellKeyframeTiming.Sample("BingJing",1840,4600).Release);
+        for(int wave=0;wave<3;wave++){
+            for(int lane=0;lane<5;lane++){
+                double start=BingJing23.LaunchTime(wave,lane),flight=BingJing23.FlightTime(wave,lane);
+                Assert.True(start+flight<4.6);
+                var previous=BingJing23.Position(wave,lane,start);
+                double before=0;
+                for(int step=1;step<=36;step++){
+                    var current=BingJing23.Position(wave,lane,start+flight*step/36);
+                    Assert.Equal(previous.Y,current.Y,9);
+                    Assert.True(current.X-previous.X>before);
+                    before=current.X-previous.X;
+                    previous=current;
+                }
+            }
+        }
+        var engine=new SpellEngine();
+        foreach(int direction in new[]{-1,1}){
+            foreach(double ms in new[]{1780,1840,2450,3420,4200}){
+                Assert.True(engine.Render(pack,SpellId.BingJing,ms,new Point(500,500),215,direction,1,false,false));
+                Assert.False(engine.Back.Bounds.IsEmpty);
+                Assert.False(engine.Front.Bounds.IsEmpty);
+            }
+        }
+    }
+
+    [Fact]
     public void SpellRealmMappingMatchesConfig(){
         var pack=SpellPack.Load(Assets.Shared.Root);
         Assert.True(pack.Defaults.AllowAutoCast);
