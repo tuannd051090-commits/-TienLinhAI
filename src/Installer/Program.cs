@@ -11,7 +11,7 @@ internal static class Program
 {
     private const string AppName = "TienLinhAI";
     private const string DisplayName = "Tiên Linh AI";
-    private const string AppVersion = "1.0.2";
+    internal static string AppVersion => Assembly.GetExecutingAssembly().GetName().Version!.ToString(3);
     private const string UninstallRegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\TienLinhAI";
     private const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string WebView2ClientGuid = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
@@ -435,7 +435,7 @@ internal sealed class InstallerForm : Form
 
     public InstallerForm()
     {
-        Text = "Cài đặt Tiên Linh AI (v1.0.2)";
+        Text = $"Cài đặt Tiên Linh AI (v{Program.AppVersion})";
         if (!string.IsNullOrEmpty(Environment.ProcessPath))
         {
             Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath);
