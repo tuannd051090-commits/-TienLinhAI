@@ -127,6 +127,29 @@ public class SpellTests
         }
     }
 
+    [Theory]
+    [InlineData(1,false)]
+    [InlineData(-1,false)]
+    [InlineData(1,true)]
+    public void ThreeAttackWavesRenderInBothLayers(int direction,bool reduced){
+        var pack=SpellPack.Load(Assets.Shared.Root);
+        var engine=new SpellEngine();
+        var foot=new Point(750,600);
+        Assert.Equal(SpellKeyframeTiming.SwordDurationMs,pack.Spells["WanJian"].DurationMs);
+        Assert.Equal(SpellKeyframeTiming.ThunderDurationMs,pack.Spells["ZiXiao"].DurationMs);
+        Assert.Equal(SpellKeyframeTiming.FireDurationMs,pack.Spells["LiuHuo"].DurationMs);
+        for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+            foreach(var sample in new[]{
+                (SpellId.WanJian,SpellKeyframeTiming.SwordWaveMs(wave)+360),
+                (SpellId.ZiXiao,SpellKeyframeTiming.ThunderStrikeMs(wave)+150),
+                (SpellId.LiuHuo,(int)SpellKeyframeTiming.FireLaunchMs(wave,0)+720)}){
+                Assert.True(engine.Render(pack,sample.Item1,sample.Item2,foot,180,direction,1,reduced,false));
+                Assert.False(engine.Back.Bounds.IsEmpty);
+                Assert.False(engine.Front.Bounds.IsEmpty);
+            }
+        }
+    }
+
     [Fact]
     public void SpellRealmMappingMatchesConfig(){
         var pack=SpellPack.Load(Assets.Shared.Root);

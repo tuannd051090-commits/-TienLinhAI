@@ -930,7 +930,7 @@ public partial class Pet:Window
             flip=BingJing23.ChooseLeft(flip,leftSpace,rightSpace,H);
         }
         if(id is SpellId.WanJian or SpellId.ZiXiao or SpellId.LiuHuo){
-            double need=id==SpellId.LiuHuo?4.45*H:id==SpellId.WanJian?2.6*H:1.8*H;
+            double need=def.BoundsH[2]*H;
             double leftSpace=x+W/2-work.Left,rightSpace=work.Right-(x+W/2);
             double curSpace=flip?leftSpace:rightSpace,altSpace=flip?rightSpace:leftSpace;
             if(curSpace<need&&altSpace>curSpace)flip=!flip;
@@ -948,8 +948,20 @@ public partial class Pet:Window
         spellAudioCts=new CancellationTokenSource();
         if(!Testing&&!p.Quiet){
             switch(id){
-                case SpellId.WanJian:AudioManager.Shared.Play("ten_thousand_swords");break;
-                case SpellId.ZiXiao:AudioManager.Shared.PlayDelayed("heavenly_thunder",1400,spellAudioCts.Token);break;
+                case SpellId.WanJian:
+                    AudioManager.Shared.Play("ten_thousand_swords");
+                    for(int wave=1;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
+                        AudioManager.Shared.PlayDelayed("sword_qi",SpellKeyframeTiming.SwordWaveMs(wave),spellAudioCts.Token);
+                    break;
+                case SpellId.ZiXiao:
+                    for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
+                        AudioManager.Shared.PlayDelayed("heavenly_thunder",SpellKeyframeTiming.ThunderStrikeMs(wave)-660,spellAudioCts.Token);
+                    break;
+                case SpellId.LiuHuo:
+                    AudioManager.Shared.Play("fireball");
+                    for(int wave=1;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
+                        AudioManager.Shared.PlayDelayed("fireball",(int)SpellKeyframeTiming.FireLaunchMs(wave,0)-840,spellAudioCts.Token);
+                    break;
                 default:
                     if(AudioSceneMapper.ResolveSpellAudioEvent(id.ToString()) is string sound)
                         AudioManager.Shared.Play(sound);

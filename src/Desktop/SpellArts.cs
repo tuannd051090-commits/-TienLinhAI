@@ -84,21 +84,21 @@ internal sealed partial class SpellEngine
                 }
                 break;
             case SpellId.LiuHuo:
-                // Two staggered salvos. No wrapping mid-flight or rotating the tail.
+                // Three separated salvos. No wrapping mid-flight or rotating the tail.
                 int lanes=reduced?3:7;
-                for(int wave=0;wave<(reduced?1:2);wave++){
+                for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
                     for(int i=0;i<lanes;i++){
                         int lane=reduced?i*3:(3*i+wave*2)%7;
                         double target=.48+.54*lane;
-                        double age=reduced?u-.10:(u*4800-SpellKeyframeTiming.FireLaunchMs(wave,i))/4800;
-                        double flight=reduced?.30:.225;
-                        if(age<0||age>flight+.104)continue;
+                        double age=(u*SpellKeyframeTiming.FireDurationMs-SpellKeyframeTiming.FireLaunchMs(wave,i))/1000;
+                        const double flight=1.08;
+                        if(age<0||age>flight+.5)continue;
                         double q=Clamp(age/flight);
-                        var pos=reduced?new Point(target-2.08*(1-q),-2.08*(1-q)):FireballPosition(target,q);
+                        var pos=FireballPosition(target,q);
                         double size=.59+.32*Rand(lane+wave*7);
                         // The reference canvas is sampled at 60 fps; the last frames
                         // leave only trailing embers after the head reaches the ground.
-                        double sinceHit=(age-flight)*4.8;
+                        double sinceHit=age-flight;
                         if(back){
                             int frame=age<flight?Math.Min(64,(int)(q*64.8)):65+(int)(sinceHit*60);
                             if(frame<90)

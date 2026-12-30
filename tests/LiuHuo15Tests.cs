@@ -36,7 +36,7 @@ public sealed class LiuHuo15Tests
         Assert.Equal(64,LiuHuo15Frames.FlightFrameAt(1079,false));
         Assert.Equal(65,LiuHuo15Frames.FlightFrameAt(1080,false));
         Assert.Equal(96,LiuHuo15Frames.AuraFrameAt(1920,false));
-        Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",1920,4800).Frame);
+        Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",1920,SpellKeyframeTiming.FireDurationMs).Frame);
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public sealed class LiuHuo15Tests
         Assert.True(engine.Render(pack,SpellId.LiuHuo,1920,foot,200,direction,1,reduced,false));
         Assert.False(engine.Back.Bounds.IsEmpty);
         Assert.False(engine.Front.Bounds.IsEmpty);
-        Assert.False(engine.Render(pack,SpellId.LiuHuo,4800,foot,200,direction,1,reduced,false));
+        Assert.False(engine.Render(pack,SpellId.LiuHuo,SpellKeyframeTiming.FireDurationMs,foot,200,direction,1,reduced,false));
         Assert.True(engine.Back.Bounds.IsEmpty);
         Assert.True(engine.Front.Bounds.IsEmpty);
     }

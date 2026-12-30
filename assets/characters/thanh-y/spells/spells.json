@@ -138,8 +138,8 @@
   "spells": {
     "WanJian": {
       "name": "Vạn Kiếm Quy Tông",
-      "description": "Kiếm trận 13 linh kiếm hội tụ sau lưng, từng kiếm lao tới và tàn quang theo quỹ đạo.",
-      "durationMs": 5400,
+      "description": "Ba lượt linh kiếm hội tụ sau lưng, mỗi lượt 13 kiếm lao tới và tàn quang theo quỹ đạo.",
+      "durationMs": 7500,
       "pose": "standing-cast",
       "requiredRealmSuggested": "Đề xuất: Luyện Khí",
       "boundsH": [
@@ -151,7 +151,7 @@
       "swordCount": 13,
       "reducedSwordCount": 7,
       "releaseStartMs": 2570,
-      "releaseIntervalMs": 95,
+      "releaseIntervalMs": 40,
       "projectileFlightMs": 840,
       "projectileRangeH": 2.95,
       "phases": [
@@ -169,18 +169,26 @@
         ],
         [
           2570,
-          "Vạn kiếm xuất kích"
+          "Phi kiếm lượt 1"
         ],
         [
-          4500,
+          4020,
+          "Phi kiếm lượt 2"
+        ],
+        [
+          5470,
+          "Phi kiếm lượt 3"
+        ],
+        [
+          6850,
           "Tàn quang"
         ]
       ]
     },
     "ZiXiao": {
       "name": "Tử Tiêu Thần Lôi",
-      "description": "Mây lôi tụ ở một điểm bên cạnh, một đợt thiên lôi tím và sóng xung kích lan từ mặt đất.",
-      "durationMs": 4900,
+      "description": "Mây lôi hội tụ, ba lượt thiên lôi tím giáng xuống và sóng xung kích lan từ mặt đất.",
+      "durationMs": 5900,
       "pose": "standing-cast",
       "requiredRealmSuggested": "Đề xuất: Trúc Cơ",
       "boundsH": [
@@ -210,10 +218,18 @@
         ],
         [
           2060,
-          "Thiên lôi giáng thế"
+          "Thiên lôi lượt 1"
         ],
         [
-          3200,
+          3210,
+          "Thiên lôi lượt 2"
+        ],
+        [
+          4360,
+          "Thiên lôi lượt 3"
+        ],
+        [
+          5420,
           "Lôi quang tan dần"
         ]
       ]
@@ -233,8 +249,8 @@
     },
     "LiuHuo": {
       "name": "Liệt Hỏa Lưu Tinh",
-      "description": "Hai đợt cầu lửa bay thẳng theo đường chéo 45°, nổ dọc một dải rộng.",
-      "durationMs": 4800,
+      "description": "Ba lượt cầu lửa bay thẳng theo đường chéo 45°, nổ dọc một dải rộng.",
+      "durationMs": 6900,
       "pose": "standing-cast",
       "requiredRealmSuggested": "Đề xuất: Luyện Khí",
       "boundsH": [
@@ -242,6 +258,28 @@
         -2.9,
         4.45,
         0.5
+      ],
+      "phases": [
+        [
+          0,
+          "Kết ấn"
+        ],
+        [
+          840,
+          "Phi hỏa cầu lượt 1"
+        ],
+        [
+          2640,
+          "Phi hỏa cầu lượt 2"
+        ],
+        [
+          4440,
+          "Phi hỏa cầu lượt 3"
+        ],
+        [
+          6200,
+          "Hỏa quang tan dần"
+        ]
       ]
     },
     "JinZhong": {

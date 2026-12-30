@@ -93,9 +93,9 @@ internal sealed class LiuHuo15Frames
         dc.PushOpacity(Math.Clamp(opacity,0,1));
         dc.PushClip(new RectangleGeometry(new Rect(bounds[0],bounds[1],bounds[2]-bounds[0],bounds[3]-bounds[1])));
         if(isBack){
-            double fade=Smooth(elapsedMs/140)*(1-Smooth((elapsedMs-4530)/270));
+            double fade=Smooth(elapsedMs/140)*(1-Smooth((elapsedMs-(SpellKeyframeTiming.FireDurationMs-270))/270));
             dc.PushOpacity(fade);
-            int lanes=reduced?3:7,waves=reduced?1:2;
+            int lanes=reduced?3:7,waves=SpellKeyframeTiming.AttackWaveCount;
             for(int wave=0;wave<waves;wave++){
                 for(int i=0;i<lanes;i++){
                     int lane=reduced?i*3:(3*i+wave*2)%7;
@@ -124,7 +124,10 @@ internal sealed class LiuHuo15Frames
             }
             dc.Pop();
         }
-        dc.DrawImage(AuraFrame(isBack,AuraFrameAt(elapsedMs,reduced)),AuraRect);
+        // Keep the first 1.92 s gesture synchronized with V15, then stretch
+        // the remaining surrounding flame animation through all three volleys.
+        double auraTime=elapsedMs<=1920?elapsedMs:1920+(elapsedMs-1920)*(4800-1920d)/(SpellKeyframeTiming.FireDurationMs-1920);
+        dc.DrawImage(AuraFrame(isBack,AuraFrameAt(auraTime,reduced)),AuraRect);
         dc.Pop();
         dc.Pop();
     }

@@ -5,11 +5,11 @@ namespace TienLinh.Tests;
 public sealed class SpellTimingTests
 {
     [Theory]
-    [InlineData("WanJian",5400,2570,4)]
-    [InlineData("ZiXiao",4900,2060,5)]
+    [InlineData("WanJian",SpellKeyframeTiming.SwordDurationMs,2570,4)]
+    [InlineData("ZiXiao",SpellKeyframeTiming.ThunderDurationMs,2060,5)]
     [InlineData("FaXiang",7400,2850,3)]
     [InlineData("BingJing",5400,1840,5,.34)]
-    [InlineData("LiuHuo",4800,1920,5)]
+    [InlineData("LiuHuo",SpellKeyframeTiming.FireDurationMs,1920,5)]
     [InlineData("JinZhong",5200,2130,5,.36)]
     [InlineData("BeiDou",4900,2380,5,.39)]
     [InlineData("LianHua",5500,2250,5,.36)]
@@ -29,30 +29,54 @@ public sealed class SpellTimingTests
     [Fact]
     public void MeteorWavesFitCast(){
         Assert.Equal(1920d,SpellKeyframeTiming.FireLaunchMs(0,0)+1080);
-        Assert.Equal(4296d,SpellKeyframeTiming.FireLaunchMs(1,6)+1080);
+        Assert.Equal(4170d,SpellKeyframeTiming.FireLaunchMs(1,6)+1080);
+        Assert.Equal(5970d,SpellKeyframeTiming.FireLaunchMs(2,6)+1080);
+        for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+            Assert.Equal(SpellKeyframeTiming.FireImpactMs(wave),SpellKeyframeTiming.FireLaunchMs(wave,0)+1080);
+            if(wave<SpellKeyframeTiming.AttackWaveCount-1)
+                Assert.True(SpellKeyframeTiming.FireLaunchMs(wave,6)+1080<SpellKeyframeTiming.FireLaunchMs(wave+1,0));
+        }
     }
 
     [Fact]
     public void ZiXiao_IsMonotonicAcrossWholeDuration()
     {
         int prev = 0;
-        for (int ms = 0; ms < 4900; ms += 25)
+        for (int ms = 0; ms < SpellKeyframeTiming.ThunderDurationMs; ms += 25)
         {
-            int cur = SpellKeyframeTiming.ResolveKeyframe("ZiXiao", ms, 4900);
+            int cur = SpellKeyframeTiming.ResolveKeyframe("ZiXiao", ms, SpellKeyframeTiming.ThunderDurationMs);
             Assert.InRange(cur, prev, 5);
             prev = cur;
         }
         Assert.Equal(5, prev);
     }
 
+    [Fact]
+    public void ThreeDistinctReleasesKeepGestureAtEachWave(){
+        Assert.Equal(3,SpellKeyframeTiming.AttackWaveCount);
+        for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+            int sword=SpellKeyframeTiming.SwordWaveMs(wave),thunder=SpellKeyframeTiming.ThunderStrikeMs(wave),fire=SpellKeyframeTiming.FireImpactMs(wave);
+            Assert.Equal(4,SpellKeyframeTiming.Sample("WanJian",sword,SpellKeyframeTiming.SwordDurationMs).Frame);
+            Assert.Equal(5,SpellKeyframeTiming.Sample("ZiXiao",thunder,SpellKeyframeTiming.ThunderDurationMs).Frame);
+            Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",fire,SpellKeyframeTiming.FireDurationMs).Frame);
+            Assert.True(SpellKeyframeTiming.Sample("WanJian",sword,SpellKeyframeTiming.SwordDurationMs).Pulse>.75);
+            Assert.True(SpellKeyframeTiming.Sample("ZiXiao",thunder,SpellKeyframeTiming.ThunderDurationMs).Pulse>.75);
+            Assert.True(SpellKeyframeTiming.Sample("LiuHuo",fire,SpellKeyframeTiming.FireDurationMs).Pulse>.75);
+        }
+        Assert.True(SpellKeyframeTiming.SwordWaveMs(2)+12*40+840<SpellKeyframeTiming.SwordDurationMs);
+        Assert.True(SpellKeyframeTiming.ThunderStrikeMs(2)+1060<SpellKeyframeTiming.ThunderDurationMs);
+        Assert.True(SpellKeyframeTiming.FireLaunchMs(2,6)+1080+720<SpellKeyframeTiming.FireDurationMs);
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(2570, 4)]
     [InlineData(3500, 4)]
-    [InlineData(5000, 5)]
+    [InlineData(5000, 4)]
+    [InlineData(7100, 5)]
     public void WanJian_Keyframes_PreserveExistingSchedule(double elapsedMs, int expectedFrame)
     {
-        int frame = SpellKeyframeTiming.ResolveKeyframe("WanJian", elapsedMs, 5400);
+        int frame = SpellKeyframeTiming.ResolveKeyframe("WanJian", elapsedMs, SpellKeyframeTiming.SwordDurationMs);
         Assert.Equal(expectedFrame, frame);
     }
 }

@@ -5,6 +5,13 @@ public readonly record struct SpellBeat(int Frame,double Phase,double Strength,d
 
 public static class SpellKeyframeTiming
 {
+    public const int AttackWaveCount=3;
+    public const int SwordDurationMs=7500,ThunderDurationMs=5900,FireDurationMs=6900;
+    public static int SwordWaveMs(int wave,int firstRelease=2570)=>firstRelease+1450*wave;
+    public static int ThunderStrikeMs(int wave,int firstStrike=2060)=>firstStrike+1150*wave;
+    public static double FireLaunchMs(int wave,int index)=>840+1800*wave+75*index;
+    public static int FireImpactMs(int wave)=>1920+1800*wave;
+
     static double Ease(double x){
         x=Math.Clamp(x,0,1);
         return x*x*(3-2*x);
@@ -27,7 +34,15 @@ public static class SpellKeyframeTiming
             peak+(1-peak)*(t-release)/Math.Max(1,durationMs-release);
         double charge=fire?Math.Clamp((t-560)/870,0,1)*Math.Clamp((1570-t)/150,0,1):
             Ease((p-.27)/.49)*(1-Ease((p-.79)/.2));
-        double pulse=fire?Math.Max(0,1-Math.Abs(t-1960)/190):p<1?0:Math.Exp(-(t-release)/280);
+        double pulse=p<1?0:Math.Exp(-(t-release)/280);
+        if(sword||fire||id=="ZiXiao"){
+            pulse=0;
+            for(int wave=0;wave<AttackWaveCount;wave++){
+                int at=sword?SwordWaveMs(wave):fire?FireImpactMs(wave):ThunderStrikeMs(wave);
+                if(fire)pulse=Math.Max(pulse,Math.Max(0,1-Math.Abs(t-at-40)/190));
+                else if(t>=at)pulse=Math.Max(pulse,Math.Exp(-(t-at)/280));
+            }
+        }
         double rest=sword||fire?0:Ease((u-.905)/.085);
         return new(avatar?Math.Min(3,frame):frame,phase,retime?.12+.88*Ease((p-.52)/.48):1,
             release,charge,pulse,avatar?Ease((p-.48)/.38):0,rest);
@@ -35,5 +50,4 @@ public static class SpellKeyframeTiming
     public static int ResolveKeyframe(string spellId,double elapsedMs,int durationMs)=>
         Sample(spellId,elapsedMs,durationMs).Frame;
 
-    public static double FireLaunchMs(int wave,int index)=>wave==0?840+120*index:2064+192*index;
 }

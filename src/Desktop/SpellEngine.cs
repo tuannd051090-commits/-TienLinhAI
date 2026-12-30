@@ -199,8 +199,10 @@ internal sealed partial class SpellEngine
 
     readonly record struct SwordSample(double X,double Y,double Rot,double Alpha,double Size,double Phase,double Rel);
 
-    static SwordSample? SampleSword(int i,int n,double t,SpellDef p){
-        double born=620+i*52,rel=p.ReleaseStartMs+(n-1-i)*p.ReleaseIntervalMs,flight=p.ProjectileFlightMs;
+    static SwordSample? SampleSword(int i,int n,double t,SpellDef p,int wave){
+        double release=SpellKeyframeTiming.SwordWaveMs(wave,p.ReleaseStartMs);
+        double born=wave==0?620+i*52:release-550+i*16;
+        double rel=release+(n-1-i)*p.ReleaseIntervalMs,flight=p.ProjectileFlightMs;
         double slot=(double)i/(n-1);
         (double X,double Y,double Rot) Orbit(double at){
             double a=Mix(-2.91,-.23,slot)+.045*Math.Sin(at/540+i*.32),r=1.07+(i%2)*.085;
@@ -223,15 +225,16 @@ internal sealed partial class SpellEngine
 
     static void RenderWanJian(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,RayFn ray,SparkFn spark){
         int n=reduced?p.ReducedSwordCount:p.SwordCount;
-        double charge=Env(t,0,800,3300,5100),seal=Env(t,310,950,3000,4950);
+        double charge=Env(t,0,800,p.DurationMs-1250,p.DurationMs-100),seal=Env(t,310,950,p.DurationMs-1350,p.DurationMs-200);
         if(isBack){
             tex("gold-formation",0,.035,w:1.9,h:.57,scale:.9+.12*charge,alpha:.75*charge);
             tex("sword-seal",0,-.58,w:1.64,rot:t/7600*Tau,alpha:.54*seal);
+            for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
             for(int i=0;i<n;i++){
-                var q=SampleSword(i,n,t,p);
+                var q=SampleSword(i,n,t,p,wave);
                 if(q is not SwordSample s)continue;
                 if(s.Phase>=0){
-                    var prev=SampleSword(i,n,Math.Max(s.Rel,t-195),p);
+                    var prev=SampleSword(i,n,Math.Max(s.Rel,t-195),p,wave);
                     if(prev is SwordSample pr){
                         double x=s.X-Math.Sin(s.Rot)*s.Size*.26,y=s.Y+Math.Cos(s.Rot)*s.Size*.26;
                         ray(pr.X-Math.Sin(pr.Rot)*pr.Size*.26,pr.Y+Math.Cos(pr.Rot)*pr.Size*.26,x,y,.07,.30*s.Alpha);
@@ -242,9 +245,14 @@ internal sealed partial class SpellEngine
             }
         }else{
             tex("gold-glint",.32,-.43,w:.19,alpha:.85*Env(t,40,400,2400,2700),rot:t/1250);
-            tex("magic-ribbon",0,-.27,w:1.30,rot:.11*Math.Sin(t/1150),alpha:.24*Env(t,650,1350,2500,3300));
-            double hit=Env(t,3450,3800,4100,5150);
-            tex("gold-shockwave",2.64,-.45,w:.65+1.05*Ramp(t,3450,5000),h:.48+.42*Ramp(t,3450,5000),alpha:.38*hit);
+            tex("magic-ribbon",0,-.27,w:1.30,rot:.11*Math.Sin(t/1150),alpha:.24*Env(t,650,1350,p.DurationMs-1500,p.DurationMs-450));
+            for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+                double release=SpellKeyframeTiming.SwordWaveMs(wave,p.ReleaseStartMs);
+                double age=t-release-p.ProjectileFlightMs;
+                double hit=Env(age,0,110,420,850),spread=Ramp(age,0,850);
+                tex("gold-shockwave",2.64,-.45,w:.65+1.05*spread,h:.48+.42*spread,alpha:.55*hit);
+                tex("gold-glint",.32,-.43,w:.23,alpha:.82*Env(t-release,0,80,180,410),rot:t/1250);
+            }
             if(!reduced){
                 for(int i=0;i<22;i++){
                     double b=800+i*146,p0=(t-b)/1600;
@@ -258,36 +266,41 @@ internal sealed partial class SpellEngine
     }
 
     static void RenderZiXiao(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,SparkFn spark){
-        double x=p.StrikeOffsetH![0],y=p.StrikeOffsetH[1],hit=p.StrikeAtMs;
-        double cloud=Env(t,400,1370,3180,4700),target=Env(t,550,1580,3450,4800);
-        double bolt=Env(t,hit,hit+165,hit+490,hit+1080),after=Ramp(t,hit,hit+1450);
-        double shock=Env(t,hit+90,hit+260,hit+590,hit+1600);
+        double x=p.StrikeOffsetH![0],y=p.StrikeOffsetH[1];
+        double cloud=Env(t,400,1370,p.DurationMs-1150,p.DurationMs-200);
+        double target=Env(t,550,1580,p.DurationMs-900,p.DurationMs-80);
         if(isBack){
-            tex("gold-formation",0,.02,w:1.28,h:.44,alpha:.46*Env(t,0,750,2600,4600));
+            tex("gold-formation",0,.02,w:1.28,h:.44,alpha:.46*Env(t,0,750,p.DurationMs-1250,p.DurationMs-100));
             tex("sword-seal",x,y+.01,w:1.03+.14*Ramp(t,600,1800),h:.35,rot:reduced?0:t/9000*Tau,alpha:.74*target);
             tex("thunder-cloud",x,-1.79+.035*Math.Sin(t/690),w:1.6,scale:.78+.24*cloud,alpha:.86*cloud);
-            if(!reduced){
-                tex("thunder-bolt",x+.02,-1.65,h:1.67,py:0,alpha:.94*bolt);
-                tex("thunder-bolt",x-.22,-1.30,h:1.31,rot:-.12,py:0,alpha:.22*bolt);
-            }else{
-                tex("gold-pillar",x,-.84,h:1.58,alpha:.46*bolt);
-            }
-            tex("ground-ripple",x,y,w:.55+2.05*after,h:.16+.52*after,alpha:shock*.78);
         }else{
-            // Hand-seal charge glint at chest (frames 2-3: 1150..2060ms) -> extended hand release glint (frame 4: 2060..3250ms)
             double sealGlow=Env(t,1100,1580,1980,2240);
             tex("gold-glint",.04,-.45,w:.18+.06*Ramp(t,1550,2060),alpha:.82*sealGlow,rot:t/900);
-            double handGlow=Env(t,hit,hit+160,hit+680,hit+1180);
-            tex("gold-glint",.36,-.48,w:.22,alpha:.78*handGlow,rot:-t/1100);
-            tex("magic-ribbon",x*.55,-.24,w:.95,alpha:.22*Env(t,hit,hit+250,hit+720,hit+1400),rot:.08);
-            tex("gold-glint",x,y-.10,w:.36+.36*after,alpha:.80*Env(t,hit+120,hit+250,hit+410,hit+940));
-            if(!reduced){
-                for(int i=0;i<28;i++){
-                    double u=(t-hit-(i%4)*65)/(900+350*Rand(i));
-                    if(u<0||u>1)continue;
-                    double angle=Tau*Rand(i+10),r=(.14+.84*Rand(i+30))*u;
-                    spark(x+Math.Cos(angle)*r,y-.07-.42*Math.Sin(Math.PI*u)*Rand(i+55)+Math.Sin(angle)*r*.19,
-                        .008+.016*Rand(i+25),.75*Math.Sin(Math.PI*u),i%3==0);
+        }
+        for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+            double age=t-SpellKeyframeTiming.ThunderStrikeMs(wave,p.StrikeAtMs);
+            if(age<0||age>1060)continue;
+            double strikeX=x+(wave==1?-.18:wave==2?.18:0);
+            double bolt=Env(age,0,90,235,580),after=Ramp(age,0,1050);
+            double shock=Env(age,90,180,420,1050);
+            if(isBack){
+                if(!reduced){
+                    tex("thunder-bolt",strikeX+.02,-1.65,h:1.67,py:0,alpha:.94*bolt);
+                    tex("thunder-bolt",strikeX-.22,-1.30,h:1.31,rot:-.12,py:0,alpha:.22*bolt);
+                }else tex("gold-pillar",strikeX,-.84,h:1.58,alpha:.56*bolt);
+                tex("ground-ripple",strikeX,y,w:.55+2.05*after,h:.16+.52*after,alpha:shock*.78);
+            }else{
+                tex("gold-glint",.36,-.48,w:.22,alpha:.78*Env(age,0,90,235,550),rot:-t/1100);
+                tex("magic-ribbon",strikeX*.55,-.24,w:.95,alpha:.22*Env(age,0,150,450,900),rot:.08);
+                tex("gold-glint",strikeX,y-.10,w:.36+.36*after,alpha:.80*Env(age,90,160,340,760));
+                if(!reduced){
+                    for(int i=0;i<28;i++){
+                        double u=(age-(i%4)*65)/(730+260*Rand(i));
+                        if(u<0||u>1)continue;
+                        double angle=Tau*Rand(i+10+wave*23),r=(.14+.84*Rand(i+30))*u;
+                        spark(strikeX+Math.Cos(angle)*r,y-.07-.42*Math.Sin(Math.PI*u)*Rand(i+55)+Math.Sin(angle)*r*.19,
+                            .008+.016*Rand(i+25),.75*Math.Sin(Math.PI*u),i%3==0);
+                    }
                 }
             }
         }

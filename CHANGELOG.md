@@ -32,3 +32,9 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 - Ba lượt phi băng tách rõ ở 1,84 / 2,86 / 3,88 giây; tăng thời lượng lên 5,4 giây để giữ đủ chuyển động và va chạm.
 - Tự chọn hướng phát lực có khoảng trống trên màn hình, bố trí lại khung xem trước và tránh cập nhật khung hình trùng.
 - Tối ưu hàn khí và vệt tốc độ thành các ảnh trong suốt tái sử dụng, giúp giảm thời gian dựng hình.
+
+## Ba lượt phát lực
+- Vạn Kiếm Quy Tông thi triển ba lượt 13 kiếm, thời lượng 7,5 giây.
+- Liệt Hỏa Lưu Tinh thi triển ba lượt 7 hỏa cầu, giữ đường chéo thẳng và hiệu ứng lửa V15, thời lượng 6,9 giây.
+- Tử Tiêu Thần Lôi giáng ba đợt sét tách biệt, mỗi lượt có sóng xung kích, thời lượng 5,9 giây.
+- Duy trì đủ ba lượt ở chế độ giảm chuyển động; đồng bộ nhịp phát lực, âm thanh, vùng xem trước và hướng thi triển.

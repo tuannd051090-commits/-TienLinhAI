@@ -22,8 +22,8 @@ function painter(ctx,assets,opacity){
  }
  return {tex,ray,spark}
 }
-function swordPose(i,n,t,p){
- const born=620+i*52, rel=p.releaseStartMs+(n-1-i)*p.releaseIntervalMs,flight=p.projectileFlightMs;
+function swordPose(i,n,t,p,wave=0){
+ const release=p.releaseStartMs+1450*wave,born=wave===0?620+i*52:release-550+i*16,rel=release+(n-1-i)*p.releaseIntervalMs,flight=p.projectileFlightMs;
  let slot=i/(n-1),theta=mix(-2.91,-.23,slot)+.045*Math.sin(t/540+i*.32),radius=1.07+(i%2)*.085;
  function orbit(at){let a=mix(-2.91,-.23,slot)+.045*Math.sin(at/540+i*.32),r=1.07+(i%2)*.085;return{x:r*Math.cos(a),y:-.49+r*.94*Math.sin(a),rot:a+Math.PI/2}}
  let cur=orbit(Math.min(t,rel)),vis=ramp(t,born,born+490),size=mix(.27,.52,vis),phase=(t-rel)/flight;
@@ -35,45 +35,49 @@ function swordPose(i,n,t,p){
  return{...cur,alpha:vis,size,phase,rel}
 }
 function wanJian(layer,a,t,p,reduced){
- const {tex,ray,spark}=a,n=reduced?p.reducedSwordCount:p.swordCount,charge=env(t,0,800,3300,5100),seal=env(t,310,950,3000,4950);
+ const {tex,ray,spark}=a,n=reduced?p.reducedSwordCount:p.swordCount,charge=env(t,0,800,p.durationMs-1250,p.durationMs-100),seal=env(t,310,950,p.durationMs-1350,p.durationMs-200);
  if(layer==='back'){
   tex('gold-formation',0,.035,{w:1.9,h:.57,scale:.9+.12*charge,alpha:.75*charge});
   tex('sword-seal',0,-.58,{w:1.64,rot:t/7600*TAU,alpha:.54*seal});
   // Fan of individual blades, no baked rows of repeated swords.
-  for(let i=0;i<n;i++){
-   let q=swordPose(i,n,t,p);if(!q)continue;
+  for(let wave=0;wave<3;wave++)for(let i=0;i<n;i++){
+   let q=swordPose(i,n,t,p,wave);if(!q)continue;
    if(q.phase>=0){
     // Draw tapered light from prior sampled positions to the current hilt.
-    let prev=swordPose(i,n,Math.max(q.rel,t-195),p);
+    let prev=swordPose(i,n,Math.max(q.rel,t-195),p,wave);
     if(prev){let x=q.x-Math.sin(q.rot)*q.size*.26,y=q.y+Math.cos(q.rot)*q.size*.26;ray(prev.x-Math.sin(prev.rot)*prev.size*.26,prev.y+Math.cos(prev.rot)*prev.size*.26,x,y,.07,.30*q.alpha);ray(prev.x,prev.y,x,y,.021,.88*q.alpha)}
    }
    tex('immortal-sword',q.x,q.y,{h:q.size,rot:q.rot,alpha:q.alpha})
   }
  }else{
   tex('gold-glint',.32,-.43,{w:.19,alpha:.85*env(t,40,400,2400,2700),rot:t/1250});
-  tex('magic-ribbon',0,-.27,{w:1.30,rot:.11*Math.sin(t/1150),alpha:.24*env(t,650,1350,2500,3300)});
-  let hit=env(t,3450,3800,4100,5150);tex('gold-shockwave',2.64,-.45,{w:.65+1.05*ramp(t,3450,5000),h:.48+.42*ramp(t,3450,5000),alpha:.38*hit});
+  tex('magic-ribbon',0,-.27,{w:1.30,rot:.11*Math.sin(t/1150),alpha:.24*env(t,650,1350,p.durationMs-1500,p.durationMs-450)});
+  for(let wave=0;wave<3;wave++){let rel=p.releaseStartMs+1450*wave,age=t-rel-p.projectileFlightMs,hit=env(age,0,110,420,850),spread=ramp(age,0,850);tex('gold-shockwave',2.64,-.45,{w:.65+1.05*spread,h:.48+.42*spread,alpha:.55*hit});tex('gold-glint',.32,-.43,{w:.23,alpha:.82*env(t-rel,0,80,180,410),rot:t/1250})}
   if(!reduced)for(let i=0;i<22;i++){let b=800+i*146,p0=(t-b)/1600;if(p0<0||p0>1)continue;let angle=TAU*rand(i),rr=.25+.85*p0;let x=rr*Math.cos(angle)+(.4+1.2*ramp(t,2500,4500))*p0,y=-.57+rr*.7*Math.sin(angle);spark(x,y,.011+.012*rand(i+80),Math.sin(Math.PI*p0)*.5,true)}
  }
 }
 function ziXiao(layer,a,t,p,reduced){
- const {tex,spark}=a,x=p.strikeOffsetH[0],y=p.strikeOffsetH[1],hit=p.strikeAtMs,
- cloud=env(t,400,1370,3180,4700),target=env(t,550,1580,3450,4800),bolt=env(t,hit,hit+165,hit+490,hit+1080),after=ramp(t,hit,hit+1450),shock=env(t,hit+90,hit+260,hit+590,hit+1600);
+ const {tex,spark}=a,x=p.strikeOffsetH[0],y=p.strikeOffsetH[1],
+ cloud=env(t,400,1370,p.durationMs-1150,p.durationMs-200),target=env(t,550,1580,p.durationMs-900,p.durationMs-80);
  if(layer==='back'){
-  tex('gold-formation',0,.02,{w:1.28,h:.44,alpha:.46*env(t,0,750,2600,4600)});
-  tex('sword-seal',x,y+.01,{w:1.03+.14*ramp(t,600,1800),h:.35,rot:0,alpha:.74*target});
+  tex('gold-formation',0,.02,{w:1.28,h:.44,alpha:.46*env(t,0,750,p.durationMs-1250,p.durationMs-100)});
+  tex('sword-seal',x,y+.01,{w:1.03+.14*ramp(t,600,1800),h:.35,rot:reduced?0:t/9000*TAU,alpha:.74*target});
   tex('thunder-cloud',x,-1.79+.035*Math.sin(t/690),{w:1.6,scale:.78+.24*cloud,alpha:.86*cloud});
-  // Single broad, sustained strike; no strobe or full-screen brightness.
-  if(!reduced){
-   tex('thunder-bolt',x+.02,-1.65,{h:1.67,py:0,alpha:.94*bolt});
-   tex('thunder-bolt',x-.22,-1.30,{h:1.31,rot:-.12,py:0,alpha:.22*bolt});
-  }else tex('gold-pillar',x,-.84,{h:1.58,alpha:.46*bolt});
-  tex('ground-ripple',x,y,{w:.55+2.05*after,h:.16+.52*after,alpha:shock*.78});
- }else{
-  tex('gold-glint',.33,-.44,{w:.22,alpha:.77*env(t,320,900,1840,2450),rot:t/1300});
-  tex('magic-ribbon',x,-.12,{w:.92,alpha:.21*env(t,hit,hit+250,hit+720,hit+1400),rot:.06});
-  tex('gold-glint',x,y-.10,{w:.36+.36*after,alpha:.80*env(t,hit+120,hit+250,hit+410,hit+940)});
-  if(!reduced)for(let i=0;i<28;i++){let u=(t-hit-(i%4)*65)/(900+350*rand(i));if(u<0||u>1)continue;let angle=TAU*rand(i+10),r=(.14+.84*rand(i+30))*u;spark(x+Math.cos(angle)*r,y-.07-.42*Math.sin(Math.PI*u)*rand(i+55)+Math.sin(angle)*r*.19,.008+.016*rand(i+25),.75*Math.sin(Math.PI*u),i%3===0)}
+ }else tex('gold-glint',.04,-.45,{w:.18+.06*ramp(t,1550,2060),alpha:.82*env(t,1100,1580,1980,2240),rot:t/900});
+ for(let wave=0;wave<3;wave++){
+  let age=t-(p.strikeAtMs+1150*wave),strikeX=x+(wave===1?-.18:wave===2?.18:0);
+  if(age<0||age>1060)continue;
+  let bolt=env(age,0,90,235,580),after=ramp(age,0,1050),shock=env(age,90,180,420,1050);
+  if(layer==='back'){
+   if(!reduced){tex('thunder-bolt',strikeX+.02,-1.65,{h:1.67,py:0,alpha:.94*bolt});tex('thunder-bolt',strikeX-.22,-1.30,{h:1.31,rot:-.12,py:0,alpha:.22*bolt})}
+   else tex('gold-pillar',strikeX,-.84,{h:1.58,alpha:.56*bolt});
+   tex('ground-ripple',strikeX,y,{w:.55+2.05*after,h:.16+.52*after,alpha:shock*.78});
+  }else{
+   tex('gold-glint',.36,-.48,{w:.22,alpha:.78*env(age,0,90,235,550),rot:-t/1100});
+   tex('magic-ribbon',strikeX*.55,-.24,{w:.95,alpha:.22*env(age,0,150,450,900),rot:.08});
+   tex('gold-glint',strikeX,y-.10,{w:.36+.36*after,alpha:.8*env(age,90,160,340,760)});
+   if(!reduced)for(let i=0;i<28;i++){let u=(age-(i%4)*65)/(730+260*rand(i));if(u<0||u>1)continue;let angle=TAU*rand(i+10+wave*23),r=(.14+.84*rand(i+30))*u;spark(strikeX+Math.cos(angle)*r,y-.07-.42*Math.sin(Math.PI*u)*rand(i+55)+Math.sin(angle)*r*.19,.008+.016*rand(i+25),.75*Math.sin(Math.PI*u),i%3===0)}
+  }
  }
 }
 function faXiang(layer,a,t,p,reduced){
