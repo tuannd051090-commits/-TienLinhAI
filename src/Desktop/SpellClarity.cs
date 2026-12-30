@@ -14,6 +14,19 @@ internal static class SpellClarity
         return (byte)Math.Clamp(Math.Round(255*(a+a*(1-a)*(.30+.61*mid))),0,255);
     }).ToArray();
 
+    internal static bool IsMagicPose(Pose pose) => pose is Pose.Magic or Pose.CastHandSeal
+        or Pose.SummonSword or Pose.Breakthrough or Pose.Meditation;
+
+    internal static double ActionBrightness(Pose pose,double brightness,double qualityAlpha,bool reduced,double progress)
+    {
+        double light=Math.Clamp(brightness,0,1);
+        // Low quality and reduced motion limit frame rate and particles, not the
+        // brightness of the remaining spell artwork.
+        if(!IsMagicPose(pose))light*=qualityAlpha*(reduced?.65:1);
+        if(pose==Pose.Meditation)light*=.62+.38*Math.Clamp(progress,0,1);
+        return light;
+    }
+
     internal static double Opacity(double value)
     {
         double a=Math.Clamp(value,0,1);

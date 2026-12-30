@@ -56,8 +56,25 @@ internal sealed class VfxEngine
         using var back=Back.Open();
         using var front=Front.Open();
         double density=Math.Clamp(options.Density,0,1);
-        double light=q.AlphaMultiplier*Math.Clamp(options.Brightness,0,1)*(reduced?.65:1);
-        if(pose==Pose.Meditation)light*=.62+.38*Math.Clamp(progress,0,1);
+        bool magicArtwork=SpellClarity.IsMagicPose(pose);
+        double light=SpellClarity.ActionBrightness(pose,options.Brightness,q.AlphaMultiplier,reduced,progress);
+        var sampling=magicArtwork?BitmapScalingMode.HighQuality:BitmapScalingMode.Unspecified;
+        RenderOptions.SetBitmapScalingMode(Back,sampling);
+        RenderOptions.SetBitmapScalingMode(Front,sampling);
+        if(magicArtwork){
+            // A bright ring should frame Thanh Y without whitening the face.
+            var center=new Point(sample.Foot.X,sample.Foot.Y-.68*sample.Height);
+            var mask=new RadialGradientBrush{
+                MappingMode=BrushMappingMode.Absolute,Center=center,GradientOrigin=center,
+                RadiusX=.35*sample.Height,RadiusY=.42*sample.Height
+            };
+            mask.GradientStops.Add(new(Colors.Transparent,0));
+            mask.GradientStops.Add(new(Color.FromArgb(42,255,255,255),.40));
+            mask.GradientStops.Add(new(Color.FromArgb(164,255,255,255),.72));
+            mask.GradientStops.Add(new(Colors.White,1));
+            mask.Freeze();
+            front.PushOpacityMask(mask);
+        }
         int limit=(int)Math.Ceiling(q.MaxTrailInstances*density);
         if(reduced||!options.Trail&&pose==Pose.Fly||density==0)Count=0;
         int alive=0;
@@ -131,6 +148,7 @@ internal sealed class VfxEngine
             PaintSummonSword(back,front,swordImg,sample,t,light,reduced);
         if(pose==Pose.Breakthrough&&realm>1&&t<profile.CycleMs)
             RealmEffects.Paint(back,pack,realm,sample,t/profile.CycleMs,light,density,reduced,options.Lightning);
+        if(magicArtwork)front.Pop();
         lastTime=now;last=sample;
         return interval;
 
@@ -220,10 +238,12 @@ internal sealed class VfxEngine
             var a=keys[j-1];var b=keys[j];
             double u=(phase-a.T)/(b.T-a.T);
             double Mix(double x,double y)=>x+(y-x)*u;
-            double alpha=Mix(a.Opacity,b.Opacity)*light*fade;
+            double keyOpacity=Mix(a.Opacity,b.Opacity);
+            double alpha=(magicArtwork?SpellClarity.Opacity(keyOpacity):keyOpacity)*light*fade;
             if(l.Texture is "divine-lotus" or "magic-shockwave")alpha*=.78;
             if(alpha<.002)return;
-            var image=pack.Images[l.Texture];
+            var image=magicArtwork&&pack.MagicImages.TryGetValue(l.Texture,out var vivid)
+                ?vivid:pack.Images[l.Texture];
             int d=l.MirrorWithFacing?s.Direction:1;
             double w=l.WidthH*s.Height*Mix(a.Scale,b.Scale)*(reduced?.85:1);
             double h=w*image.PixelHeight/image.PixelWidth;

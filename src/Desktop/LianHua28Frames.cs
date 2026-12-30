@@ -67,7 +67,7 @@ internal sealed class LianHua28Frames
 
     internal void Paint(DrawingContext dc,bool isBack,double elapsedMs,double opacity,bool reduced)
     {
-        dc.PushOpacity(Math.Clamp(opacity,0,1)*(reduced?.72:1));
+        dc.PushOpacity(Math.Clamp(opacity,0,1));
         dc.DrawImage(Frame(isBack,FrameAt(elapsedMs,reduced)),isBack?BackRect:FrontRect);
         dc.Pop();
     }

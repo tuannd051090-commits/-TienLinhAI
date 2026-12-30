@@ -16,7 +16,7 @@ public class SealTests
             if(d is DrawingGroup group){
                 var next=(group.Transform?.Value??Matrix.Identity)*transform;
                 foreach(var child in group.Children)Check(child,next);
-            }else if(d is ImageDrawing img&&img.ImageSource==pack.Images["magic-seal"]){
+            }else if(d is ImageDrawing img&&img.ImageSource==pack.MagicImages["magic-seal"]){
                 var rect=img.Rect;
                 var center=transform.Transform(new Point(rect.X+rect.Width/2,rect.Y+rect.Height*230/480));
                 Assert.Equal(foot.X,center.X,6);

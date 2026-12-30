@@ -19,8 +19,8 @@ public class RealmCenterTests
                 }else if(drawing is ImageDrawing img){
                     var rect=img.Rect;
                     double u,v;
-                    if(img.ImageSource==pack.Images["celestial-halo"]){u=269d/516;v=241d/520;halo++;}
-                    else if(img.ImageSource==pack.Images["gold-shockwave"]){u=246d/501;v=246d/496;wave++;}
+                    if((img.ImageSource==pack.Images["celestial-halo"]||img.ImageSource==pack.MagicImages["celestial-halo"])){u=269d/516;v=241d/520;halo++;}
+                    else if((img.ImageSource==pack.Images["gold-shockwave"]||img.ImageSource==pack.MagicImages["gold-shockwave"])){u=246d/501;v=246d/496;wave++;}
                     else return;
                     var center=m.Transform(new Point(rect.Left+rect.Width*u,rect.Top+rect.Height*v));
                     Assert.Equal(-300,center.X,6);Assert.Equal(174,center.Y,6);

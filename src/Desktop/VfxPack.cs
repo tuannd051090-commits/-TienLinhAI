@@ -26,6 +26,7 @@ internal record VfxPack(int SchemaVersion,Dictionary<string,FxFile> Textures,Dic
 {
     internal FlightConfig Flight=null!;
     internal readonly Dictionary<string,BitmapSource> Images=new();
+    internal readonly Dictionary<string,BitmapSource> MagicImages=new();
     internal static VfxPack? Shared {get;private set;}
     static int generation;
     internal static async Task Reload(){
@@ -50,6 +51,9 @@ internal record VfxPack(int SchemaVersion,Dictionary<string,FxFile> Textures,Dic
             Check(q.MaxFPS is >=1 and <=60&&q.MaxAttachedLayers is >0 and <=32&&
                   q.MaxTrailInstances is >0 and <=32&&q.AlphaMultiplier is >=0 and <=1);
         }
+        var magicTextures=pack.Profiles
+            .Where(pair=>Enum.TryParse<Pose>(pair.Key,out var pose)&&SpellClarity.IsMagicPose(pose))
+            .SelectMany(pair=>pair.Value.Layers.Select(layer=>layer.Texture)).ToHashSet();
         long pixels=0;
         foreach(var (id,f) in pack.Textures){
             Check(id.Length>0&&id.All(c=>char.IsAsciiLetterOrDigit(c)||c=='-')&&f.File==$"textures/{id}.png");
@@ -63,6 +67,7 @@ internal record VfxPack(int SchemaVersion,Dictionary<string,FxFile> Textures,Dic
             Check(png.Frames.Count==1&&frame.PixelWidth==f.Width&&frame.PixelHeight==f.Height);
             var image=new CachedBitmap(frame,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
             image.Freeze();pack.Images.Add(id,image);
+            if(magicTextures.Contains(id))pack.MagicImages.Add(id,SpellClarity.Grade(image));
         }
         foreach(var name in Enum.GetNames<Pose>()){
             var profile=pack.Profiles[name];

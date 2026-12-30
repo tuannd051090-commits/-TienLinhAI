@@ -90,7 +90,7 @@ internal sealed class LiuHuo15Frames
 
     internal void Paint(DrawingContext dc,bool isBack,double elapsedMs,double opacity,bool reduced,double[] bounds)
     {
-        dc.PushOpacity(Math.Clamp(opacity,0,1)*(reduced?.72:1));
+        dc.PushOpacity(Math.Clamp(opacity,0,1));
         dc.PushClip(new RectangleGeometry(new Rect(bounds[0],bounds[1],bounds[2]-bounds[0],bounds[3]-bounds[1])));
         if(isBack){
             double fade=Smooth(elapsedMs/140)*(1-Smooth((elapsedMs-4530)/270));

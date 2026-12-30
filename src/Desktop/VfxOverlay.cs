@@ -76,7 +76,7 @@ public partial class Pet
         var foot=new Point(Math.Round(x)+W/2,Math.Round(y)+H*736/840);
         if(activeSpell is SpellId spell&&SpellPack.Shared is SpellPack sp&&sp.Spells.TryGetValue(spell.ToString(),out var def)){
             bool reduced=p.Quiet||p.Effects.ReduceMotion||p.Effects.AutoReduce&&immersive;
-            double opacity=Math.Clamp(p.Effects.Brightness,0,1)*(p.Quiet?.65:1);
+            double opacity=Math.Clamp(p.Effects.Brightness,0,1);
             if(spellFx.Render(sp,spell,now-spellStart,foot,H,flip?-1:1,opacity,reduced,!IsVisible)){
                 var b=def.BoundsH;
                 double x1=flip?-b[2]:b[0],x2=flip?-b[0]:b[2];
