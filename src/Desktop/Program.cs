@@ -925,6 +925,10 @@ public partial class Pet:Window
             if(Stage.At(p.Total).Index<SpellRealm(id))return false;
             if(now<spellCooldownUntil)return false;
         }
+        if(id==SpellId.BingJing){
+            double leftSpace=x+W/2-work.Left,rightSpace=work.Right-(x+W/2);
+            flip=BingJing23.ChooseLeft(flip,leftSpace,rightSpace,H);
+        }
         if(id is SpellId.WanJian or SpellId.ZiXiao or SpellId.LiuHuo){
             double need=id==SpellId.LiuHuo?4.45*H:id==SpellId.WanJian?2.6*H:1.8*H;
             double leftSpace=x+W/2-work.Left,rightSpace=work.Right-(x+W/2);
@@ -1148,6 +1152,7 @@ public partial class Pet:Window
     }
     void Tick(object? sender,EventArgs e){
         long now=Environment.TickCount64;
+        if(activeSpell==SpellId.BingJing&&now-frame<12)return;
         if(now>=check){
             check=now+500;
 #if NET10_0_OR_GREATER
@@ -1225,7 +1230,7 @@ public partial class Pet:Window
             if(activeCombo!=null)StopCombo(false);
             timer.Interval=TimeSpan.FromMilliseconds(500);return;
         }
-        if(!drag&&reason=="Đang tích lũy"&&reward.HasValue){
+        if(activeSpell==null&&!drag&&reason=="Đang tích lũy"&&reward.HasValue){
             var levelPose=reward.Value;reward=null;Select(levelPose,levelPose==Pose.Breakthrough?BreakthroughSeconds:3);
         }else if(notifyError&&!p.Quiet&&!drag&&!paused&&pose is Pose.Idle or Pose.Thinking){
             notifyError=false;Select(Pose.Error,2);

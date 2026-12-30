@@ -95,12 +95,13 @@ public class SpellTests
     public void BingJingV23LoadsAndFiresThreeStraightAcceleratingVolleys(){
         var pack=SpellPack.Load(Assets.Shared.Root);
         Assert.NotNull(pack.Ice23);
-        Assert.Equal(new[]{1.84,2.43,3.04},BingJing23.WaveTimes);
+        Assert.Equal(new[]{1.84,2.86,3.88},BingJing23.WaveTimes);
         Assert.Equal(1840,SpellKeyframeTiming.Sample("BingJing",1840,4600).Release);
         for(int wave=0;wave<3;wave++){
             for(int lane=0;lane<5;lane++){
                 double start=BingJing23.LaunchTime(wave,lane),flight=BingJing23.FlightTime(wave,lane);
-                Assert.True(start+flight<4.6);
+                Assert.True(start+flight<5.4);
+                if(wave<2)Assert.True(start+flight<BingJing23.LaunchTime(wave+1,0));
                 var previous=BingJing23.Position(wave,lane,start);
                 double before=0;
                 for(int step=1;step<=36;step++){
@@ -112,9 +113,13 @@ public class SpellTests
                 }
             }
         }
+        Assert.Equal(BingJing23.DurationMs,pack.Spells["BingJing"].DurationMs);
+        Assert.True(BingJing23.ChooseLeft(false,1500,220,216));
+        Assert.False(BingJing23.ChooseLeft(true,220,1500,216));
+        Assert.False(BingJing23.ChooseLeft(false,1500,1100,216));
         var engine=new SpellEngine();
         foreach(int direction in new[]{-1,1}){
-            foreach(double ms in new[]{1780,1840,2450,3420,4200}){
+            foreach(double ms in new[]{1780,2040,3060,4080,5100}){
                 Assert.True(engine.Render(pack,SpellId.BingJing,ms,new Point(500,500),215,direction,1,false,false));
                 Assert.False(engine.Back.Bounds.IsEmpty);
                 Assert.False(engine.Front.Bounds.IsEmpty);

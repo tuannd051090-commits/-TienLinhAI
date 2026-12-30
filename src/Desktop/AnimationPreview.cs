@@ -95,12 +95,12 @@ public sealed partial class AnimationPreview:Window
         double h=size.Value;
         if(SelectedSpell is SpellId spId&&SpellPack.Shared is SpellPack sp&&sp.Spells.TryGetValue(spId.ToString(),out var def)){
             fx.Clear();
-            bool fire=spId==SpellId.LiuHuo;
+            bool fire=spId==SpellId.LiuHuo,ice=spId==SpellId.BingJing;
             if(stage.ActualHeight>0&&stage.ActualWidth>0)
-                h=Math.Min(h,fire?Math.Min(stage.ActualWidth/7.1,stage.ActualHeight/3.65):
+                h=Math.Min(h,ice?Math.Min(stage.ActualWidth/6.25,stage.ActualHeight/3.35):fire?Math.Min(stage.ActualWidth/7.1,stage.ActualHeight/3.65):
                     Math.Min(stage.ActualHeight,stage.ActualWidth)/(spId==SpellId.FaXiang?4.4:3.8));
-            double shiftX=fire?-d*h:0;
-            double shiftY=fire?h*.88:spId==SpellId.FaXiang?h*.65:0;
+            double shiftX=ice?-d*h*1.15:fire?-d*h:0;
+            double shiftY=ice?h*.25:fire?h*.88:spId==SpellId.FaXiang?h*.65:0;
             actor.Height=h;actor.Width=h*720/840;
             actor.RenderTransform=new TranslateTransform(shiftX,shiftY);
             double elapsedMs=(time*1000)%def.DurationMs;

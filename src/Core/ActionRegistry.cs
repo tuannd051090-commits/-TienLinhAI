@@ -83,7 +83,7 @@ public static class ActionRegistry
         new("ZiXiao", "Tử Tiêu Thần Lôi", ActionCategory.Spell, 4800, 2000, 12000, 2.4, 1.0, true, "lightning"),
         new("FaXiang", "Thiên Địa Pháp Tướng", ActionCategory.Spell, 6500, 3000, 15000, 3.2, 1.0, true, "lotus"),
 
-        new("BingJing", "Băng Tinh Trận", ActionCategory.Spell, 4600, 2000, 12000, 2.0, 1.0, true, "default"),
+        new("BingJing", "Băng Tinh Trận", ActionCategory.Spell, 5400, 2000, 12000, 4.15, 1.0, true, "default"),
         new("LiuHuo", "Liệt Hỏa Lưu Tinh", ActionCategory.Spell, 4800, 2000, 12000, 4.45, 1.0, true, "default"),
         new("JinZhong", "Kim Chung Hộ Thể", ActionCategory.Spell, 5200, 2000, 12000, 2.0, 1.0, true, "default"),
         new("BeiDou", "Bắc Đẩu Tinh Đồ", ActionCategory.Spell, 4900, 2000, 12000, 2.0, 1.0, true, "default"),

@@ -8,7 +8,7 @@ public sealed class SpellTimingTests
     [InlineData("WanJian",5400,2570,4)]
     [InlineData("ZiXiao",4900,2060,5)]
     [InlineData("FaXiang",7400,2850,3)]
-    [InlineData("BingJing",4600,1840,5,.34)]
+    [InlineData("BingJing",5400,1840,5,.34)]
     [InlineData("LiuHuo",4800,1920,5)]
     [InlineData("JinZhong",5200,2130,5,.36)]
     [InlineData("BeiDou",4900,2380,5,.39)]

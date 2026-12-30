@@ -27,3 +27,8 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 - Dùng họa tiết từ mẫu đã duyệt, với cột băng pha lê có thân trong suốt, cạnh sáng, hàn khí chuyển động và bụi tuyết.
 - Pháp trận kết tinh theo động tác Thanh Y bản 14. Ba lượt phi băng bắt đầu tại 1,84 / 2,43 / 3,04 giây, mỗi lượt 5 tinh thể bay thẳng tăng tốc và vỡ thành mảnh băng.
 - Tài nguyên 15 PNG được đóng gói cùng ứng dụng. Bộ dựng hiệu ứng hỗ trợ cả hai hướng và chế độ giảm chuyển động, bảo toàn dữ liệu tu luyện khi cập nhật.
+
+## Băng Tinh Trận V2.4
+- Ba lượt phi băng tách rõ ở 1,84 / 2,86 / 3,88 giây; tăng thời lượng lên 5,4 giây để giữ đủ chuyển động và va chạm.
+- Tự chọn hướng phát lực có khoảng trống trên màn hình, bố trí lại khung xem trước và tránh cập nhật khung hình trùng.
+- Tối ưu hàn khí và vệt tốc độ thành các ảnh trong suốt tái sử dụng, giúp giảm thời gian dựng hình.

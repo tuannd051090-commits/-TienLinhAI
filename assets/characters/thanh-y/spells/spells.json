@@ -221,7 +221,7 @@
     "BingJing": {
       "name": "Băng Tinh Trận",
       "description": "Đài băng pha lê trong suốt, hàn khí và bụi tuyết, ba lượt phi băng tăng tốc thẳng về phía trước.",
-      "durationMs": 4600,
+      "durationMs": 5400,
       "pose": "standing-cast",
       "requiredRealmSuggested": "Đề xuất: Luyện Khí",
       "boundsH": [

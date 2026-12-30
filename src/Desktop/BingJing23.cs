@@ -11,7 +11,8 @@ namespace TienLinh;
 internal sealed class BingJing23
 {
     const double H=215, Foot=485, Center=350, Tau=2*Math.PI;
-    internal static readonly double[] WaveTimes={1.84,2.43,3.04};
+    internal const int DurationMs=5400;
+    internal static readonly double[] WaveTimes={1.84,2.86,3.88};
     static readonly Brush Ice=Brushes.LightCyan;
     static readonly Brush Blue=Brushes.DeepSkyBlue;
     static readonly Brush GlowBrush=MakeGlow();
@@ -58,6 +59,7 @@ internal sealed class BingJing23
         Add("chip",24,22,12,11);
         Add("chip2",33,32,16,16);
         Add("snow",33,35,16,17);
+        if(File.Exists(Path.Combine(directory,"tail.png")))Add("tail",384,76,378,38);
         return result;
 
         void Add(string name,int w,int h,int rx,int ry)
@@ -136,7 +138,7 @@ internal sealed class BingJing23
     }
     void Ground(DrawingContext dc,double time)
     {
-        double open=S(time/.94),fast=S((time-.85)/.99),end=1-S((time-3.76)/.84);
+        double open=S(time/.94),fast=S((time-.85)/.99),end=1-S((time-4.56)/.84);
         if(open<=0)return;
         Tex(dc,"ground",Center,Foot+5,660*(.31+.69*open),244*(.3+.7*open),0,end*(.65+.35*fast));
         Glow(dc,Center,Foot,150,Pulse(time,6.8)*.45);
@@ -155,7 +157,7 @@ internal sealed class BingJing23
         for(int i=0;i<Pillars.Length;i++){
             var p=Pillars[i];
             if(p.Front!=front)continue;
-            double age=time-p.Born,open=S(age/.64),melting=S((time-(3.65+i*.025))/.75);
+            double age=time-p.Born,open=S(age/.64),melting=S((time-(4.45+i*.025))/.75);
             if(open<=0||melting>=1)continue;
             double bounce=age>.64?Math.Sin((age-.64)*13)*Math.Exp(-(age-.64)*5):0;
             double alpha=S(age/.23)*(1-melting);
@@ -173,33 +175,18 @@ internal sealed class BingJing23
         }
     }
 
-    // Gently deform the actual painted mist along its height. The same texture
-    // is reused by every wisp so the character and ambient snow stay separate.
+    // Each painted wisp is one retained texture. The previous strip-by-strip
+    // deformation repeated a full bitmap inside sixteen clips per wisp.
     void Mist(DrawingContext dc,string name,double x,double y,double w,double h,double phase,double alpha,int flip,double angle,bool reduced)
     {
-        if(alpha<=.001)return;
-        var a=art[name];
-        dc.PushOpacity(Clamp(alpha));
-        dc.PushTransform(new TranslateTransform(x,y));
-        dc.PushTransform(new RotateTransform(angle*180/Math.PI));
-        dc.PushTransform(new ScaleTransform(flip,1));
-        double Move(double q)=>w*(.07*Math.Sin(q*6-phase*2)+.045*Math.Sin(q*13-phase*3))*(1-q);
-        int rows=reduced?8:16;
-        for(int j=0;j<rows;j++){
-            double q=(double)j/rows,q1=(double)(j+1)/rows,dy=h/rows;
-            double dx=Move(q),next=Move(q1);
-            dc.PushClip(new RectangleGeometry(new Rect(-w*2,(q-a.Ry)*h,w*4,dy+.2)));
-            dc.PushTransform(new MatrixTransform(1,0,(next-dx)/dy,1,dx-((q-a.Ry)*h)*(next-dx)/dy,0));
-            dc.DrawImage(a.Image,new Rect(-a.Rx*w,-a.Ry*h,w,h));
-            dc.Pop();
-            dc.Pop();
-        }
-        dc.Pop();dc.Pop();dc.Pop();dc.Pop();
+        double sway=Math.Sin(phase*2),breath=Math.Sin(phase*2.9);
+        Tex(dc,name,x+w*.038*sway,y+h*.045*breath,w*(1+.045*breath),
+            h*(1+.07*sway),angle+.065*sway,alpha,flip);
     }
 
     void Frost(DrawingContext dc,double time,bool front,bool reduced)
     {
-        double env=S((time-.24)/.85)*(1-S((time-3.85)/.75));
+        double env=S((time-.24)/.85)*(1-S((time-4.65)/.75));
         if(!front){
             Mist(dc,"mist1",Center-188,Foot-190,258,106,time,.74*env,1,-1.10,reduced);
             Mist(dc,"mist2",Center+183,Foot-175,252,102,time+2,.77*env,-1,1.08,reduced);
@@ -208,7 +195,7 @@ internal sealed class BingJing23
             Mist(dc,"mist2",Center-178,Foot-26,205,82,time*.74,.64*env,1,-.18,reduced);
             Mist(dc,"mist3",Center+179,Foot-24,205,86,time*.81+2,.65*env,-1,.19,reduced);
         }
-        for(int j=0;j<145;j+=(reduced?3:1)){
+        for(int j=0;j<120;j+=(reduced?3:1)){
             if((j%4==0)!=front)continue;
             double q=Fract(time*(.26+.31*Rand(j+14))+Rand(j)),side=j%2==1?1:-1;
             double x=Center+side*(70+Rand(j+2)*211)+Math.Sin(q*Tau+j)*26;
@@ -217,8 +204,20 @@ internal sealed class BingJing23
             double alpha=env*Math.Sin(Math.PI*q)*(.38+.59*Rand(j+9)),r=2.1+5.8*Rand(j+6);
             if(j%5==0)Tex(dc,"snow",x,y,r*2.1,r*2.1,time*.36+j,alpha*.82);
             else if(j%3==0)Tex(dc,"chip",x,y,r*1.35,r*.9,time*.7+j,alpha);
-            else Star(dc,x,y,r*.27,alpha);
+            else {
+                dc.PushOpacity(Clamp(alpha));
+                dc.DrawEllipse(Ice,null,new Point(x,y),r*.27,r*.27);
+                dc.Pop();
+            }
         }
+    }
+
+    internal static bool ChooseLeft(bool facingLeft,double leftSpace,double rightSpace,double characterHeight)
+    {
+        double required=4.15*characterHeight;
+        double current=facingLeft?leftSpace:rightSpace;
+        double alternate=facingLeft?rightSpace:leftSpace;
+        return current<required&&alternate>current?!facingLeft:facingLeft;
     }
 
     internal static double LaunchTime(int wave,int lane)=>WaveTimes[wave]+Crystals[lane].Delay;
@@ -243,7 +242,7 @@ internal sealed class BingJing23
         double x=position.X,y=position.Y,f=Clamp(age/.7),open=.40+.60*S(age/.13),fade=1-S((age-.08)/.62);
         Tex(dc,"impact",x,y,107*(.52+.57*S(f)),177*(.52+.60*S(f)),0,.82*fade*open);
         Star(dc,x,y,10+18*Math.Exp(-age*12),fade*Math.Exp(-age*4));
-        for(int j=0;j<(reduced?10:27);j++){
+        for(int j=0;j<(reduced?8:15);j++){
             int k=i*97+j;
             double vx=(Rand(k)-.42)*286,vy=(Rand(k+1)-.5)*235;
             double dx=vx*(1-Math.Exp(-age*4))/4,dy=vy*age+54*age*age;
@@ -274,36 +273,15 @@ internal sealed class BingJing23
                 double q=Clamp(age/flight),range=p.Range*(1-.018*wave);
                 Point position=Position(wave,lane,time);
                 double x=position.X,y=position.Y;
-                double flightFade=age<=flight?1:1-S((age-flight)/.26);
-                double interval=reduced?.032:.013;
-                int first=Math.Max(0,(int)Math.Floor((age-.37)/interval)),last=(int)Math.Floor(Math.Min(age,flight)/interval);
-                for(int tick=first;tick<=last;tick++){
-                    double birth=tick*interval,life=age-birth;
-                    if(life<0||life>.37)continue;
-                    Point emitted=Position(wave,lane,start+birth);
-                    double velocity=range*(.22+2.34*Math.Pow(Clamp(birth/flight),2))/flight;
-                    for(int j=0;j<(reduced?1:2);j++){
-                        int k=i*3131+tick*27+j*11;
-                        double ttl=.16+.19*Rand(k),f=life/ttl;
-                        if(f>=1)continue;
-                        double spread=(Rand(k+1)-.5)*(5+24*f),drift=velocity*life*.075;
-                        double xx=emitted.X+drift-p.W*.19,yy=emitted.Y+spread;
-                        double length=(velocity*.046+6)*(j==1?1:.5)*(1-.34*f);
-                        double alpha=S(life/.016)*(1-S(f))*flightFade;
-                        Line(dc,xx,yy,xx-length,yy,1.8,TailBlue,alpha*.66);
-                        Line(dc,xx,yy,xx-length,yy,.8,TailLight,alpha*.84);
-                        if(j==0&&tick%3==0)Tex(dc,"chip",xx,yy,4+4*Rand(k+2),3+3*Rand(k+3),k+life*5,alpha*.87);
-                    }
-                }
                 if(age<flight){
                     double speed=range*(.22+2.34*q*q)/flight,tail=24+speed*.086;
-                    Line(dc,x-p.W*.38,y,x-p.W*.38-tail*1.32,y,5.8,TailBlue,.51);
-                    for(int j=0;j<4;j++){
-                        double offset=(j-1.5)*p.Height*.103,variation=.64+.29*Math.Pow(Math.Sin(time*9+i+j*2),2);
-                        Line(dc,x-p.W*.36,y+offset,x-p.W*.36-tail*variation,y+offset*(1+.25*q),
-                            1.4-j%2*.2,TailLight,.48);
-                    }
-                    Line(dc,x-p.W*.33,y,x-p.W*.33-tail*.85,y,1.6,TailLight,.83);
+                    // A pre-painted transparent streak replaces hundreds of transient
+                    // gradient pens. Position still advances continuously each frame.
+                    double length=tail*1.32;
+                    if(art.ContainsKey("tail"))
+                        Tex(dc,"tail",x-p.W*.25,y,length,18+12*q,0,.88);
+                    else
+                        Line(dc,x-p.W*.38,y,x-p.W*.38-length,y,4.5,TailLight,.76);
                     Tex(dc,p.Kind,x,y,p.W,p.Height);
                     Star(dc,x+p.W*.45,y,4+3*q,.81);
                 }else Shatter(dc,i,age-flight,position,reduced);
@@ -328,7 +306,7 @@ internal sealed class BingJing23
             Star(dc,Center+.20*H,Foot-.441*H,11+12*pulse,pulse);
             DrawPillars(dc,t,true,reduced);
             Frost(dc,t,true,reduced);
-            dc.PushOpacity(1-S((t-4.19)/.41));
+            dc.PushOpacity(1-S((t-4.99)/.41));
             Projectiles(dc,t,reduced);
             dc.Pop();
         }
