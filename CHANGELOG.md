@@ -82,3 +82,7 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 ## Liệt Hỏa Lưu Tinh V16.2
 - Kết ấn một lần ở đầu chiêu, sau đó luân phiên tư thế mở tay và phát lực ba lần. Duy trì lửa quanh Thanh Y giữa các lượt, giữ nguyên sóng xung kích, pháp trận và số lượng hỏa cầu.
 - 237 kiểm thử tự động đạt; hai lượt thực tế xác minh đúng ba lần đưa tay, không lặp kết ấn và 7/7/7 hỏa cầu. Dữ liệu tu luyện sau cập nhật đã đối chiếu.
+
+## Tiên Linh AI v1.0.7
+- Phát hành Liệt Hỏa Lưu Tinh V16.2 đã duyệt: kết ấn một lần, ba lần phát lực tay, sóng xung kích lửa tròn và hỏa trận dưới chân. Đủ tài nguyên và kế thừa tối ưu v1.0.6.
+- 35/35 kiểm thử phát hành đạt, đối chiếu 265 tài nguyên đã theo dõi và toàn bộ 277 tệp trong bộ cài. Bản sao pet.db và backup giữ nguyên sau khi giải nén; kiểm thử chặn dữ liệu bị khóa đạt.
