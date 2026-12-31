@@ -85,6 +85,20 @@ internal sealed partial class SpellEngine
         return geometry;
     }
 
+    static readonly StreamGeometry SparkGeometry=CreateSparkGeometry();
+    static StreamGeometry CreateSparkGeometry(){
+        var geometry=new StreamGeometry();
+        using(var gc=geometry.Open()){
+            gc.BeginFigure(new Point(0,-1),true,true);
+            gc.QuadraticBezierTo(new Point(.16,-.13),new Point(.68,0),true,false);
+            gc.QuadraticBezierTo(new Point(.12,.10),new Point(0,1),true,false);
+            gc.QuadraticBezierTo(new Point(-.11,.11),new Point(-.68,0),true,false);
+            gc.QuadraticBezierTo(new Point(-.17,-.13),new Point(0,-1),true,false);
+        }
+        geometry.Freeze();
+        return geometry;
+    }
+
     static SolidColorBrush FrozenBrush(byte a,byte r,byte g,byte b){
         var br=new SolidColorBrush(Color.FromArgb(a,r,g,b));
         br.Freeze();
@@ -96,7 +110,7 @@ internal sealed partial class SpellEngine
         Front.Children.Clear();
     }
 
-    public bool Render(SpellPack? pack,SpellId id,double elapsedMs,Point foot,double H,int direction,double opacity,bool reduced,bool hidden){
+    public bool Render(SpellPack? pack,SpellId id,double elapsedMs,Point foot,double H,int direction,double opacity,bool reduced,bool hidden,double swordRangeScale=1){
         if(pack==null||hidden||!(H>0)||!pack.Spells.TryGetValue(id.ToString(),out var p)){
             Clear();return false;
         }
@@ -162,23 +176,16 @@ internal sealed partial class SpellEngine
 
             void Spark(double x,double y,double size,double alpha,bool gold=false){
                 if(alpha<.003)return;
-                var geo=new StreamGeometry();
-                using(var gc=geo.Open()){
-                    gc.BeginFigure(new Point(x,y-size),true,true);
-                    gc.QuadraticBezierTo(new Point(x+size*.16,y-size*.13),new Point(x+size*.68,y),true,false);
-                    gc.QuadraticBezierTo(new Point(x+size*.12,y+size*.10),new Point(x,y+size),true,false);
-                    gc.QuadraticBezierTo(new Point(x-size*.11,y+size*.11),new Point(x-size*.68,y),true,false);
-                    gc.QuadraticBezierTo(new Point(x-size*.17,y-size*.13),new Point(x,y-size),true,false);
-                }
-                geo.Freeze();
                 dc.PushOpacity(Clamp((pack.EnhancedClarity?SpellClarity.Opacity(alpha):alpha)*alphaScale));
-                dc.DrawGeometry(gold?SparkGold:SparkIce,null,geo);
+                dc.PushTransform(new MatrixTransform(size,0,0,size,x,y));
+                dc.DrawGeometry(gold?SparkGold:SparkIce,null,SparkGeometry);
+                dc.Pop();
                 dc.Pop();
             }
 
             switch(id){
                 case SpellId.WanJian:
-                    RenderWanJian(isBack,elapsedMs,p,reduced,Tex,Ray,Spark);
+                    RenderWanJian(isBack,elapsedMs,p,reduced,Tex,Ray,Spark,swordRangeScale);
                     break;
                 case SpellId.ZiXiao:
                     RenderZiXiao(isBack,elapsedMs,p,reduced,Tex,Spark);
@@ -236,9 +243,14 @@ internal sealed partial class SpellEngine
         {new(4.67,-.61),new(4.96,-.47),new(5.18,-.58)},
         {new(4.58,-.10),new(4.87,.05),new(5.13,-.04)}
     };
-    internal static Point SwordImpactTarget(int i,int stream)=>SwordTargets[stream+1,i%3];
+    internal const double SwordFarTargetH=5.18;
+    internal static double ScaleSwordX(double x,double rangeScale)=>x<=1.2?x:1.2+(x-1.2)*rangeScale;
+    internal static Point SwordImpactTarget(int i,int stream,double rangeScale=1){
+        var target=SwordTargets[stream+1,i%3];
+        return new Point(ScaleSwordX(target.X,rangeScale),target.Y);
+    }
 
-    internal static SwordSample? SampleSwordConvergence(int i,int n,double t,SpellDef p,int wave,int stream=0){
+    internal static SwordSample? SampleSwordConvergence(int i,int n,double t,SpellDef p,int wave,int stream=0,double rangeScale=1){
         if(SampleSword(i,n,t,p,wave) is not SwordSample q)return null;
         if(stream!=0){
             if(q.Phase<0||q.X<.55)return null;
@@ -247,8 +259,9 @@ internal sealed partial class SpellEngine
             q=q with { Y=Mix(q.Y,destination,split), Alpha=q.Alpha*Smooth((q.X-.55)/.34) };
         }
         if(q.Phase<0)return q;
+        q=q with { X=ScaleSwordX(q.X,rangeScale) };
         double u=q.Phase;
-        var target=SwordImpactTarget(i,stream);
+        var target=SwordImpactTarget(i,stream,rangeScale);
         double tipX=q.X+Math.Sin(q.Rot)*q.Size*.5,tipY=q.Y-Math.Cos(q.Rot)*q.Size*.5;
         double gather=Smooth((u-.38)/.62);
         double tx=Mix(tipX,target.X,gather),ty=Mix(tipY,target.Y,gather);
@@ -259,7 +272,7 @@ internal sealed partial class SpellEngine
         return q with { X=tx-Math.Sin(rot)*q.Size*.5, Y=ty+Math.Cos(rot)*q.Size*.5, Rot=rot, Alpha=alpha };
     }
 
-    static void RenderWanJian(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,RayFn ray,SparkFn spark){
+    static void RenderWanJian(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,RayFn ray,SparkFn spark,double rangeScale){
         int n=p.SwordCount;
         double charge=Env(t,0,800,p.DurationMs-1250,p.DurationMs-100),seal=Env(t,310,950,p.DurationMs-1350,p.DurationMs-200);
         if(isBack){
@@ -268,8 +281,8 @@ internal sealed partial class SpellEngine
             for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
             for(int i=0;i<n;i++){
                 void DrawSword(int stream){
-                    if(SampleSwordConvergence(i,n,t,p,wave,stream) is not SwordSample s||s.Alpha<(stream==0?.001:.003))return;
-                    if(s.Phase>=0&&SampleSwordConvergence(i,n,Math.Max(s.Rel,t-195),p,wave,stream) is SwordSample pr){
+                    if(SampleSwordConvergence(i,n,t,p,wave,stream,rangeScale) is not SwordSample s||s.Alpha<(stream==0?.001:.003))return;
+                    if(s.Phase>=0&&SampleSwordConvergence(i,n,Math.Max(s.Rel,t-195),p,wave,stream,rangeScale) is SwordSample pr){
                         double x=s.X-Math.Sin(s.Rot)*s.Size*.26,y=s.Y+Math.Cos(s.Rot)*s.Size*.26;
                         ray(pr.X-Math.Sin(pr.Rot)*pr.Size*.26,pr.Y+Math.Cos(pr.Rot)*pr.Size*.26,x,y,.07,.30*s.Alpha);
                         ray(pr.X,pr.Y,x,y,.021,.88*s.Alpha);
@@ -287,7 +300,7 @@ internal sealed partial class SpellEngine
                 double release=SpellKeyframeTiming.SwordWaveMs(wave,p.ReleaseStartMs);
                 for(int stream=-1;stream<=1;stream++)
                 for(int slot=0;slot<3;slot++){
-                    var point=SwordImpactTarget(slot,stream);
+                    var point=SwordImpactTarget(slot,stream,rangeScale);
                     double flash=0,hit=0,spread=0;
                     for(int i=slot;i<n;i+=3){
                         double age=t-release-(n-1-i)*p.ReleaseIntervalMs-p.ProjectileFlightMs;

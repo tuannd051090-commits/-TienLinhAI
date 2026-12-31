@@ -26,7 +26,7 @@ public sealed class LianHua28Tests
     public void ReviewFramesUseRealCastTime(double ms,int expected)
     {
         Assert.Equal(expected,LianHua28Frames.FrameAt(ms,false));
-        Assert.Equal(expected-expected%2,LianHua28Frames.FrameAt(ms,true));
+        Assert.Equal(expected,LianHua28Frames.FrameAt(ms,true));
     }
 
     [Fact]

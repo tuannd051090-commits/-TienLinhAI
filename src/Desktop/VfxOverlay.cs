@@ -77,11 +77,13 @@ public partial class Pet
         if(activeSpell is SpellId spell&&SpellPack.Shared is SpellPack sp&&sp.Spells.TryGetValue(spell.ToString(),out var def)){
             bool reduced=p.Effects.ReduceMotion||p.Effects.AutoReduce&&immersive;
             double opacity=Math.Clamp(p.Effects.Brightness,0,1);
-            if(spellFx.Render(sp,spell,spellClock.ElapsedMs,foot,H,flip?-1:1,opacity,reduced,!IsVisible)){
+            double swordRangeScale=spell==SpellId.WanJian?
+                SpellViewport.SwordRangeScale(flip?foot.X-work.Left:work.Right-foot.X,H):1;
+            if(spellFx.Render(sp,spell,spellClock.ElapsedMs,foot,H,flip?-1:1,opacity,reduced,!IsVisible,swordRangeScale)){
                 var b=def.BoundsH;
                 double x1=flip?-b[2]:b[0],x2=flip?-b[0]:b[2];
                 var area=new Rect(foot.X+x1*H,foot.Y+b[1]*H,(x2-x1)*H,(b[3]-b[1])*H);
-                bool fixedViewport=SpellViewport.TryGet(sp,spell,foot,H,flip?-1:1,out var spellRear,out var spellFront);
+                bool fixedViewport=SpellViewport.TryGet(sp,spell,foot,H,flip?-1:1,out var spellRear,out var spellFront,swordRangeScale);
                 (below??=new()).Paint(spellFx.Back,handle,false,Topmost,fixedViewport?spellRear:area,fixedViewport);
                 (above??=new()).Paint(spellFx.Front,handle,true,Topmost,fixedViewport?spellFront:area,fixedViewport);
             }else{

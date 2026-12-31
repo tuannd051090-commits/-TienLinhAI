@@ -221,6 +221,40 @@ public class SpellTests
     }
 
     [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void SwordStreamsKeepAllNineTargetsOnScreenWhenForwardSpaceIsLimited(int direction){
+        var pack=SpellPack.Load(Assets.Shared.Root);
+        var sword=pack.Spells["WanJian"];
+        const double height=216,forwardSpace=960;
+        Point foot=new(960,500);
+        double scale=SpellViewport.SwordRangeScale(forwardSpace,height);
+        Assert.InRange(scale,.1,.99);
+        Assert.Equal(1,SpellViewport.SwordRangeScale(1400,height));
+        var targets=new HashSet<Point>();
+        for(int stream=-1;stream<=1;stream++)
+        for(int i=0;i<sword.SwordCount;i++){
+            Point target=SpellEngine.SwordImpactTarget(i,stream,scale);
+            Assert.True(target.X*height<forwardSpace);
+            targets.Add(target);
+            double release=SpellKeyframeTiming.SwordWaveMs(0)+(sword.SwordCount-1-i)*sword.ReleaseIntervalMs;
+            var sample=SpellEngine.SampleSwordConvergence(i,sword.SwordCount,release+sword.ProjectileFlightMs-2,sword,0,stream,scale);
+            Assert.NotNull(sample);
+            var q=sample.Value;
+            var tip=new Point(q.X+Math.Sin(q.Rot)*q.Size*.5,q.Y-Math.Cos(q.Rot)*q.Size*.5);
+            Assert.True((tip-target).Length<.002);
+        }
+        Assert.Equal(9,targets.Count);
+        Assert.True(SpellViewport.TryGet(pack,SpellId.WanJian,foot,height,direction,out var back,out var front,scale));
+        var engine=new SpellEngine();
+        for(int ms=0;ms<sword.DurationMs;ms+=60){
+            Assert.True(engine.Render(pack,SpellId.WanJian,ms,foot,height,direction,1,false,false,scale));
+            Assert.True(engine.Back.Bounds.IsEmpty||back.Contains(engine.Back.Bounds));
+            Assert.True(engine.Front.Bounds.IsEmpty||front.Contains(engine.Front.Bounds));
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void PrimarySwordAndFireballCountsArePreservedInEveryWave(bool reduced){

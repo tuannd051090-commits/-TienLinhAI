@@ -6,7 +6,7 @@ namespace TienLinh;
 // moving particles, frame interpolation, and both facing directions.
 internal static class SpellViewport
 {
-    internal static bool TryGet(SpellPack pack,SpellId spell,Point foot,double height,int direction,out Rect back,out Rect front)
+    internal static bool TryGet(SpellPack pack,SpellId spell,Point foot,double height,int direction,out Rect back,out Rect front,double swordRangeScale=1)
     {
         var bounds=spell switch{
             SpellId.WanJian=>(new Rect(-1.55,-2.12,7.05,3.02),new Rect(-.95,-1.75,6.55,2.65)),
@@ -19,9 +19,23 @@ internal static class SpellViewport
             SpellId.LianHua when pack.Lotus28!=null=>(new Rect(-1.3,-1.8,2.6,2.5),new Rect(-1.3,-1.1,2.6,2)),
             _=>(Rect.Empty,Rect.Empty)
         };
+        if(spell==SpellId.WanJian&&swordRangeScale<1){
+            double right=SpellEngine.ScaleSwordX(SpellEngine.SwordFarTargetH,swordRangeScale)+.42;
+            bounds=(new Rect(bounds.Item1.X,bounds.Item1.Y,right-bounds.Item1.X,bounds.Item1.Height),
+                    new Rect(bounds.Item2.X,bounds.Item2.Y,right-bounds.Item2.X,bounds.Item2.Height));
+        }
         back=World(bounds.Item1,foot,height,direction);
         front=World(bounds.Item2,foot,height,direction);
         return !back.IsEmpty&&!front.IsEmpty;
+    }
+
+    // Keep far targets on the active monitor without shrinking the original
+    // summoning fan or bending the extra streams into one impact point.
+    internal static double SwordRangeScale(double forwardSpace,double height)
+    {
+        if(height<=0)return 1;
+        double available=forwardSpace/height-.42;
+        return Math.Clamp((available-1.2)/(SpellEngine.SwordFarTargetH-1.2),.1,1);
     }
 
     static Rect World(Rect local,Point foot,double height,int direction)

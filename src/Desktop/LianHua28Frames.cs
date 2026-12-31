@@ -60,7 +60,9 @@ internal sealed class LianHua28Frames
     internal static int FrameAt(double elapsedMs,bool reduced)
     {
         int frame = Math.Clamp((int)Math.Floor(elapsedMs*FramesPerSecond/1000d),0,FrameCount-1);
-        return reduced ? frame - frame%2 : frame;
+        // Both layers are a single baked image. Dropping alternating frames
+        // creates a visible 12 fps step, even with a smooth 30 fps cast clock.
+        return frame;
     }
 
     internal BitmapSource Frame(bool isBack,int frame) => (isBack ? back : front)[frame];

@@ -59,3 +59,7 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 
 ## Tiên Linh AI v1.0.5
 - Đóng gói tất cả tuyệt kỹ mới nhất, gồm Vạn Kiếm V2.5C, bằng bộ cài Windows x64 độc lập. Đầy đủ 263 tài nguyên nguồn đã được kiểm tra và giữ nguyên cơ chế sao lưu dữ liệu tu luyện trước khi cập nhật.
+
+## Sửa độ mượt v1.0.5
+- Vạn Kiếm tự điều chỉnh các điểm đánh khi không gian phía trước bị giới hạn, giữ ba luồng và chín điểm phân tán. Liên Hoa giữ đủ 24 FPS của ảnh V2.8 trong chế độ giảm chuyển động. Tái sử dụng hình học tia sáng để giảm cấp phát trong lúc thi triển.
+- 233 kiểm thử tự động, 16/16 lượt thực tế ở hai chế độ và 4/4 chiêu tấn công trong thử nghiệm gián đoạn 375 ms đạt. Không có khoảng khựng trên 100 ms trong hai lượt kiểm tra thông thường. Dữ liệu tu luyện sau cập nhật đã đối chiếu.
