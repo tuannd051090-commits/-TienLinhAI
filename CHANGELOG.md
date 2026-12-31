@@ -67,3 +67,6 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 ## Đồng bộ độ mượt desktop v1.0.5
 - Giới hạn nhịp dựng chiêu ở 30 FPS theo cấu hình kiểm thử đã đạt; giữ giới hạn thấp hơn ở chế độ tiết kiệm. Ở chế độ yên tĩnh, tạm dừng tiên cảnh động trong khi thi triển rồi tự khôi phục khi kết thúc. Tối ưu lớp hào quang của cả năm tiên cảnh với nhịp 30 FPS và vùng xóa cục bộ.
 - Kiểm thử với Liên Hoa Linh Trì chạy trên WebView2, WPF tier 2, cấu hình tiên cảnh 60 FPS: tám chiêu đạt; khoảng khựng tối đa 78 ms so với 109 ms ban đầu, đủ số lượng ở từng lượt. 233 kiểm thử tự động đạt.
+
+## Tiên Linh AI v1.0.6
+- Phát hành các bản sửa SPELL-105-SMOOTH và DESKTOP-105-STABLE với bộ cài Windows x64 đầy đủ. 30 kiểm thử phiên bản, hiệu năng và nhịp chiêu đạt; đối chiếu toàn bộ 275 tệp giải nén, 263 tài nguyên nguồn và xác minh việc sao lưu pet.db, chặn cập nhật khi tệp dữ liệu bị khóa hoặc thư mục cài trùng vùng dữ liệu.
