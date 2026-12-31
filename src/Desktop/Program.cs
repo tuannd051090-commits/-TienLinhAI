@@ -107,10 +107,11 @@ public partial class Pet:Window
     bool swordTrip,settling;
     double flightHeight;
     SpellId? activeSpell;
-    long spellStart;
+    long spellStart,spellNextFrameMs;
+    readonly SpellPlaybackClock spellClock=new();
+    int spellSoundWave;
     readonly SpellCooldowns spellCooldowns=new();
     Pose spellReturnPose=Pose.Idle;
-    CancellationTokenSource? spellAudioCts;
     bool wasRestingForAudio;
     long lastPoseAmbienceMs;
 #if NET10_0_OR_GREATER
@@ -236,8 +237,6 @@ public partial class Pet:Window
         fairy.View.MouseRightButtonUp+=(_,_)=>ShowContextMenu();
         Closed+=(_,_)=>{
             #if NET10_0_OR_GREATER
-            spellAudioCts?.Cancel();
-            spellAudioCts?.Dispose();
             AudioManager.Shared.Dispose();
             Assets.Shared.Changed-=OnAssetsChanged;
             envVfx.Dispose();
@@ -742,7 +741,7 @@ public partial class Pet:Window
             var syncState=sceneSync.Update(
                 now,pose.ToString(),x,y,nx,ny,vx,vy,flip,
                 Array.IndexOf(Forms.Screen.AllScreens,scr)+1,scr.Bounds.Width,scr.Bounds.Height,
-                p.Total,activeSpell?.ToString(),spellStart,2.4,shouldPause||paused);
+                p.Total,activeSpell?.ToString(),activeSpell!=null?now-spellClock.ElapsedMs:spellStart,2.4,shouldPause||paused);
             if(syncBridge.IsListening && syncBridge.ConnectedClientCount>0)
                 _=syncBridge.BroadcastAsync(SceneSyncEngine.ToPacket(syncState));
         }
@@ -952,29 +951,23 @@ public partial class Pet:Window
         spellReturnPose=pose is Pose.Meditation or Pose.Sit or Pose.Idle?pose:Pose.Idle;
         Detach();swordTrip=settling=false;duration=0;replayRealm=0;
         activeSpell=id;spellStart=now;
+        spellClock.Start(now);
+        spellNextFrameMs=now;
+        spellSoundWave=id is SpellId.WanJian or SpellId.LiuHuo?1:0;
         spellCooldowns.Begin(id,now,sp.Defaults.GlobalCooldownMs);
         pose=id==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal;
         next=now+def.DurationMs;
         (fairy as CharacterRenderer)?.SetCast(id,sp,def,0);
         fxDue=0;
-        spellAudioCts?.Cancel();
-        spellAudioCts?.Dispose();
-        spellAudioCts=new CancellationTokenSource();
         if(!Testing&&!p.Quiet){
             switch(id){
                 case SpellId.WanJian:
                     AudioManager.Shared.Play("ten_thousand_swords");
-                    for(int wave=1;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
-                        AudioManager.Shared.PlayDelayed("sword_qi",SpellKeyframeTiming.SwordWaveMs(wave),spellAudioCts.Token);
-                    break;
-                case SpellId.ZiXiao:
-                    for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
-                        AudioManager.Shared.PlayDelayed("heavenly_thunder",SpellKeyframeTiming.ThunderStrikeMs(wave)-660,spellAudioCts.Token);
                     break;
                 case SpellId.LiuHuo:
                     AudioManager.Shared.Play("fireball");
-                    for(int wave=1;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
-                        AudioManager.Shared.PlayDelayed("fireball",(int)SpellKeyframeTiming.FireLaunchMs(wave,0)-840,spellAudioCts.Token);
+                    break;
+                case SpellId.ZiXiao:
                     break;
                 default:
                     if(AudioSceneMapper.ResolveSpellAudioEvent(id.ToString()) is string sound)
@@ -985,9 +978,22 @@ public partial class Pet:Window
         if(timer.IsEnabled)timer.Interval=TimeSpan.FromMilliseconds(1);
         return true;
     }
+    void PlaySpellWaveSound(SpellId id,long elapsedMs){
+        if(id is not (SpellId.WanJian or SpellId.LiuHuo or SpellId.ZiXiao))return;
+        while(spellSoundWave<SpellKeyframeTiming.AttackWaveCount){
+            int wave=spellSoundWave;
+            long cue=id==SpellId.WanJian?SpellKeyframeTiming.SwordWaveMs(wave):
+                id==SpellId.LiuHuo?(long)SpellKeyframeTiming.FireLaunchMs(wave,0)-840:
+                SpellKeyframeTiming.ThunderStrikeMs(wave)-660;
+            if(elapsedMs<cue)return;
+            spellSoundWave++;
+            if(!Testing&&!p.Quiet)
+                AudioManager.Shared.Play(id==SpellId.WanJian?"sword_qi":id==SpellId.LiuHuo?"fireball":"heavenly_thunder");
+        }
+    }
+
     internal void CancelSpell(bool restorePose=true){
         if(activeSpell==null)return;
-        spellAudioCts?.Cancel();
         activeSpell=null;
         (fairy as CharacterRenderer)?.SetSpellPose(null);
         (fairy as CharacterRenderer)?.SetPinnedFrame(null);
@@ -1178,7 +1184,7 @@ public partial class Pet:Window
     }
     void Tick(object? sender,EventArgs e){
         long now=Environment.TickCount64;
-        if(activeSpell==SpellId.BingJing&&now-frame<12)return;
+        if(activeSpell!=null&&now<spellNextFrameMs)return;
         if(now>=check){
             check=now+500;
 #if NET10_0_OR_GREATER
@@ -1277,8 +1283,6 @@ public partial class Pet:Window
             if(!p.Effects.Enabled||hidden||full||drag||locked||asleep||dark||SpellPack.Shared is not SpellPack sp||
                !sp.Spells.TryGetValue(runningSpell.ToString(),out var def)){
                 CancelSpell(!drag);
-            }else if(now-spellStart>=def.DurationMs){
-                CancelSpell(true);
             }
         }
 #if NET10_0_OR_GREATER
@@ -1348,8 +1352,14 @@ public partial class Pet:Window
         }
         long renderTime=Environment.TickCount64;
         if(activeSpell is SpellId castId && SpellPack.Shared is SpellPack castPack &&
-           castPack.Spells.TryGetValue(castId.ToString(),out var castDef))
-            (fairy as CharacterRenderer)?.SetCast(castId,castPack,castDef,renderTime-spellStart);
+           castPack.Spells.TryGetValue(castId.ToString(),out var castDef)){
+            long castElapsed=spellClock.Advance(renderTime,castDef.DurationMs);
+            if(castElapsed>=castDef.DurationMs)CancelSpell(true);
+            else{
+                PlaySpellWaveSound(castId,castElapsed);
+                (fairy as CharacterRenderer)?.SetCast(castId,castPack,castDef,castElapsed);
+            }
+        }
         double delay=fairy.DrawLive(pose,renderTime/1000d,flip,p.Quiet);
 #if NET10_0_OR_GREATER
         delay=Math.Min(delay,Effects(renderTime));
@@ -1361,9 +1371,11 @@ public partial class Pet:Window
         delay=Math.Min(delay,check-renderTime);
         double minFrameMs=perfManager.ResolveMinFrameDelayMs(duration>0&&!paused,activeSpell!=null,rest);
         delay=Math.Max(delay,minFrameMs);
+        if(activeSpell!=null)
+            spellNextFrameMs=renderTime+Math.Max(1,(long)Math.Ceiling(delay)-2);
         bool highFreq=!Testing&&!paused&&!rest&&(swordTrip||pose is Pose.Fly or Pose.Landing||activeSpell!=null);
         SyncVsyncLoop(highFreq);
-        timer.Interval=TimeSpan.FromMilliseconds(highFreq?33:Math.Max(1,delay-(Environment.TickCount64-renderTime)));
+        timer.Interval=TimeSpan.FromMilliseconds(highFreq&&activeSpell==null?33:Math.Max(1,delay-(Environment.TickCount64-renderTime)));
     }
     void CheckReactions(){
         // Exercise the same transitions with an active-user sample even on an idle test desktop.

@@ -27,11 +27,11 @@ internal sealed class VfxOverlay:Window
         Width=Height=1;Content=canvas;
         SourceInitialized+=(_,_)=>Native.Style(Handle=new WindowInteropHelper(this).Handle,true);
     }
-    internal void Paint(DrawingGroup scene,nint pet,bool above,bool top,Rect viewport){
-        var bounds=scene.Bounds;
+    internal void Paint(DrawingGroup scene,nint pet,bool above,bool top,Rect viewport,bool fixedViewport=false){
+        var bounds=fixedViewport?viewport:scene.Bounds;
         if(bounds.IsEmpty||bounds.Width>8192||bounds.Height>8192){if(IsVisible)Hide();return;}
         bool casting=!viewport.IsEmpty;
-        if(casting)bounds.Union(viewport);
+        if(casting&&!fixedViewport)bounds.Union(viewport);
         if(Topmost!=top)Topmost=top;
         if(!IsVisible)Show();
         var prev=above?Native.GetWindow(pet,3):pet;
@@ -77,12 +77,13 @@ public partial class Pet
         if(activeSpell is SpellId spell&&SpellPack.Shared is SpellPack sp&&sp.Spells.TryGetValue(spell.ToString(),out var def)){
             bool reduced=p.Quiet||p.Effects.ReduceMotion||p.Effects.AutoReduce&&immersive;
             double opacity=Math.Clamp(p.Effects.Brightness,0,1);
-            if(spellFx.Render(sp,spell,now-spellStart,foot,H,flip?-1:1,opacity,reduced,!IsVisible)){
+            if(spellFx.Render(sp,spell,spellClock.ElapsedMs,foot,H,flip?-1:1,opacity,reduced,!IsVisible)){
                 var b=def.BoundsH;
                 double x1=flip?-b[2]:b[0],x2=flip?-b[0]:b[2];
                 var area=new Rect(foot.X+x1*H,foot.Y+b[1]*H,(x2-x1)*H,(b[3]-b[1])*H);
-                (below??=new()).Paint(spellFx.Back,handle,false,Topmost,area);
-                (above??=new()).Paint(spellFx.Front,handle,true,Topmost,area);
+                bool fixedViewport=SpellViewport.TryGet(sp,spell,foot,H,flip?-1:1,out var spellRear,out var spellFront);
+                (below??=new()).Paint(spellFx.Back,handle,false,Topmost,fixedViewport?spellRear:area,fixedViewport);
+                (above??=new()).Paint(spellFx.Front,handle,true,Topmost,fixedViewport?spellFront:area,fixedViewport);
             }else{
                 StopEffects();
             }

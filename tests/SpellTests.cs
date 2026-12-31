@@ -173,6 +173,53 @@ public class SpellTests
     }
 
     [Fact]
+    public void SpellPlaybackRetainsAllWavesAcrossAStalledRenderFrame(){
+        var clock=new SpellPlaybackClock();
+        const int duration=5400;
+        long now=10000;
+        clock.Start(now);
+        Assert.Equal(16,clock.Advance(now+=16,duration));
+        Assert.Equal(91,clock.Advance(now+=375,duration));
+        Assert.Equal(91,clock.Advance(now-5,duration));
+        var seen=new bool[3];
+        while(clock.ElapsedMs<duration){
+            long previous=clock.ElapsedMs;
+            long elapsed=clock.Advance(now+=42,duration);
+            Assert.InRange(elapsed-previous,0,SpellPlaybackClock.MaxFrameStepMs);
+            for(int wave=0;wave<3;wave++){
+                double launch=BingJing23.WaveTimes[wave]*1000;
+                if(elapsed>=launch&&elapsed<launch+400)seen[wave]=true;
+            }
+        }
+        Assert.All(seen,value=>Assert.True(value));
+        Assert.Equal(duration,clock.ElapsedMs);
+        Assert.True(now-10000>duration);
+    }
+
+    [Fact]
+    public void FixedSpellViewportsContainAllEffectLayersInBothDirections(){
+        var pack=SpellPack.Load(Assets.Shared.Root);
+        var engine=new SpellEngine();
+        var foot=new Point(700,500);
+        foreach(var spell in Enum.GetValues<SpellId>()){
+            foreach(int direction in new[]{-1,1}){
+                foreach(bool reduced in new[]{false,true}){
+                    const double height=120;
+                    Assert.True(SpellViewport.TryGet(pack,spell,foot,height,direction,out var back,out var front));
+                    int duration=pack.Spells[spell.ToString()].DurationMs;
+                    for(int ms=0;ms<duration;ms+=60){
+                        Assert.True(engine.Render(pack,spell,ms,foot,height,direction,1,reduced,false));
+                        var b=engine.Back.Bounds;
+                        var f=engine.Front.Bounds;
+                        Assert.True(b.IsEmpty||back.Contains(b),$"{spell} back at {ms}: {b} outside {back}");
+                        Assert.True(f.IsEmpty||front.Contains(f),$"{spell} front at {ms}: {f} outside {front}");
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void SpellRealmMappingMatchesConfig(){
         var pack=SpellPack.Load(Assets.Shared.Root);
         Assert.True(pack.Defaults.AllowAutoCast);

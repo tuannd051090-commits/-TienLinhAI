@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 namespace TienLinh;
 
 // Băng Tinh Trận V2.3. Sprites are extracted from the approved artwork with
-// the reviewed glass alpha. Motion uses the same 4.6 s timeline and coordinates.
+// the reviewed glass alpha. Motion uses the 5.4 s three-volley timeline.
 internal sealed class BingJing23
 {
     const double H=215, Foot=485, Center=350, Tau=2*Math.PI;
@@ -17,6 +17,8 @@ internal sealed class BingJing23
     static readonly Brush Blue=Brushes.DeepSkyBlue;
     static readonly Brush GlowBrush=MakeGlow();
     readonly Dictionary<string,Sprite> art=new();
+    const int SnowFrames=72,SnowFps=24,SnowColumns=5,SnowRows=5,SnowWidth=384,SnowHeight=250;
+    BitmapSource[]? snowBack,snowFront;
     sealed record Sprite(BitmapSource Image,double Rx,double Ry);
     sealed record Pillar(string Kind,double X,double Y,double W,double Height,double Born,int Flip,double Angle,bool Front=false);
     static readonly Pillar[] Pillars={
@@ -60,7 +62,27 @@ internal sealed class BingJing23
         Add("chip2",33,32,16,16);
         Add("snow",33,35,16,17);
         if(File.Exists(Path.Combine(directory,"tail.png")))Add("tail",384,76,378,38);
+        if(File.Exists(Path.Combine(directory,"snow-back-0.png"))&&File.Exists(Path.Combine(directory,"snow-front-0.png"))){
+            result.snowBack=ReadSnow("back");
+            result.snowFront=ReadSnow("front");
+        }
         return result;
+
+        BitmapSource[] ReadSnow(string layer)
+        {
+            int perSheet=SnowColumns*SnowRows;
+            var frames=new BitmapSource[SnowFrames];
+            for(int first=0;first<SnowFrames;first+=perSheet){
+                var sheet=readPng(Path.Combine(directory,$"snow-{layer}-{first/perSheet}.png"),
+                    SnowColumns*SnowWidth,SnowRows*SnowHeight);
+                for(int i=0;i<Math.Min(perSheet,SnowFrames-first);i++){
+                    var frame=new CroppedBitmap(sheet,new Int32Rect(i%SnowColumns*SnowWidth,i/SnowColumns*SnowHeight,SnowWidth,SnowHeight));
+                    frame.Freeze();
+                    frames[first+i]=frame;
+                }
+            }
+            return frames;
+        }
 
         void Add(string name,int w,int h,int rx,int ry)
         {
@@ -194,6 +216,18 @@ internal sealed class BingJing23
             Mist(dc,"mist1",Center+103,Foot-153,174,77,time*.91+3,.43*env,-1,1.25,reduced);
             Mist(dc,"mist2",Center-178,Foot-26,205,82,time*.74,.64*env,1,-.18,reduced);
             Mist(dc,"mist3",Center+179,Foot-24,205,86,time*.81+2,.65*env,-1,.19,reduced);
+        }
+        // Two reusable transparent snow layers eliminate per-particle WPF
+        // opacity and transform objects in normal-quality casts.
+        var snow=front?snowFront:snowBack;
+        if(!reduced&&snow!=null){
+            if(env>.001){
+                int frame=(int)Math.Floor(time*SnowFps)%SnowFrames;
+                dc.PushOpacity(env);
+                dc.DrawImage(snow[frame],new Rect(Center-320,Foot-405,640,250/.6));
+                dc.Pop();
+            }
+            return;
         }
         for(int j=0;j<120;j+=(reduced?3:1)){
             if((j%4==0)!=front)continue;

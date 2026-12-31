@@ -23,6 +23,13 @@ public sealed class PerformanceAndAssetTests
     }
 
     [Fact]
+    public void PerformanceManager_PreservesSoftwareRenderingCap(){
+        var mgr=new PerformanceManager{Profile=PerformanceProfile.HighQuality,PreferredFpsCap=24};
+        Assert.Equal(24,mgr.ResolveBudget().FpsCap);
+        Assert.Equal(1000d/24,mgr.ResolveMinFrameDelayMs(false,true,false),6);
+    }
+
+    [Fact]
     public void PerformanceManager_DetectsHardwareProfiles()
     {
         Assert.Equal(PerformanceProfile.PowerSaver, PerformanceManager.DetectHardwareProfile(2, 4L * 1024 * 1024 * 1024));

@@ -42,3 +42,8 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 ## Hồi chiêu riêng từng tuyệt kỹ
 - Mỗi tuyệt kỹ có bộ đếm hồi chiêu 20 giây độc lập từ khi thi triển. Khi kết thúc động tác, các tuyệt kỹ đã sẵn sàng có thể sử dụng ngay.
 - Menu pháp thuật cập nhật số giây còn lại và tự mở lại từng chiêu khi đủ điều kiện. Tự thi triển chỉ chọn chiêu đang sẵn sàng; Combo Studio chờ đúng chiêu cần hồi và giữ thứ tự chuỗi.
+
+## Ổn định hiệu ứng tuyệt kỹ
+- Đồng hồ hoạt ảnh giới hạn bước tiến khi gặp khung hình chậm, bảo toàn các lượt phát lực và đồng bộ động tác Thanh Y, âm thanh cùng hiệu ứng.
+- Cố định và thu gọn vùng vẽ riêng của từng lớp trước/sau nhân vật, giới hạn tốc độ phù hợp trên GPU dựng hình bằng phần mềm.
+- Băng Tinh Trận sử dụng bộ khung bụi tuyết trong suốt tái sử dụng, giảm tải dựng hình trong khi vẫn giữ đủ ba lượt phi băng.

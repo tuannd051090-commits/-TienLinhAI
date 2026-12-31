@@ -39,7 +39,7 @@ public sealed class PerformanceManager
             ? DetectHardwareProfile(Environment.ProcessorCount, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes)
             : Profile;
 
-        int fps = PreferredFpsCap is 15 or 30 or 60 ? PreferredFpsCap : 60;
+        int fps = PreferredFpsCap is 15 or 24 or 30 or 60 ? PreferredFpsCap : 60;
 
         return effective switch
         {

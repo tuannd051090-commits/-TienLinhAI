@@ -86,8 +86,8 @@ internal sealed partial class SpellEngine
         bool layered=id>=SpellId.BingJing;
         double alphaScale=layered?1:Clamp(opacity);
         var sampling=layered||pack.EnhancedClarity?BitmapScalingMode.HighQuality:BitmapScalingMode.Unspecified;
-        RenderOptions.SetBitmapScalingMode(Back,sampling);
-        RenderOptions.SetBitmapScalingMode(Front,sampling);
+        if(RenderOptions.GetBitmapScalingMode(Back)!=sampling)RenderOptions.SetBitmapScalingMode(Back,sampling);
+        if(RenderOptions.GetBitmapScalingMode(Front)!=sampling)RenderOptions.SetBitmapScalingMode(Front,sampling);
         using var back=Back.Open();
         using var front=Front.Open();
 
