@@ -138,15 +138,15 @@
   "spells": {
     "WanJian": {
       "name": "Vạn Kiếm Quy Tông",
-      "description": "Ba lượt linh kiếm hội tụ sau lưng, mỗi lượt 13 kiếm lao tới và tàn quang theo quỹ đạo.",
+      "description": "Ba lượt triệu hồi linh kiếm, mỗi lượt 13 kiếm tách thành ba luồng đánh chín điểm phân tán (V2.5C).",
       "durationMs": 7500,
       "pose": "standing-cast",
       "requiredRealmSuggested": "Đề xuất: Luyện Khí",
       "boundsH": [
         -2.0,
         -2.2,
-        3.7,
-        0.6
+        5.65,
+        0.85
       ],
       "swordCount": 13,
       "reducedSwordCount": 7,

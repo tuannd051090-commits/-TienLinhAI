@@ -99,9 +99,9 @@ public sealed partial class AnimationPreview:Window
             bool sword=spId==SpellId.WanJian,thunder=spId==SpellId.ZiXiao;
             if(stage.ActualHeight>0&&stage.ActualWidth>0)
                 h=Math.Min(h,ice?Math.Min(stage.ActualWidth/6.25,stage.ActualHeight/3.35):fire?Math.Min(stage.ActualWidth/7.1,stage.ActualHeight/3.65):
-                    sword||thunder?Math.Min(stage.ActualWidth/(sword?5.9:4.3),stage.ActualHeight/(sword?3.1:3.6)):
+                    sword||thunder?Math.Min(stage.ActualWidth/(sword?7.5:4.3),stage.ActualHeight/(sword?3.1:3.6)):
                     Math.Min(stage.ActualHeight,stage.ActualWidth)/(spId==SpellId.FaXiang?4.4:3.8));
-            double shiftX=ice?-d*h*1.15:fire?-d*h:sword?-d*h*.85:thunder?-d*h*.95:0;
+            double shiftX=ice?-d*h*1.15:fire?-d*h:sword?-d*h*1.95:thunder?-d*h*.95:0;
             double shiftY=ice?h*.25:fire?h*.88:sword?h*.35:thunder?h*.60:spId==SpellId.FaXiang?h*.65:0;
             actor.Height=h;actor.Width=h*720/840;
             actor.RenderTransform=new TranslateTransform(shiftX,shiftY);

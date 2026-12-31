@@ -9,7 +9,7 @@ internal static class SpellViewport
     internal static bool TryGet(SpellPack pack,SpellId spell,Point foot,double height,int direction,out Rect back,out Rect front)
     {
         var bounds=spell switch{
-            SpellId.WanJian=>(new Rect(-1.55,-2.05,4.95,2.9),new Rect(-.95,-1.60,4.7,2.30)),
+            SpellId.WanJian=>(new Rect(-1.55,-2.12,7.05,3.02),new Rect(-.95,-1.75,6.55,2.65)),
             SpellId.ZiXiao=>(new Rect(-.90,-2.50,3.95,3.40),new Rect(-.55,-1.20,3.25,1.75)),
             SpellId.FaXiang=>(new Rect(-1.9,-3.85,3.8,4.85),new Rect(-1.95,-3.45,3.9,4.25)),
             SpellId.BingJing when pack.Ice23!=null=>(new Rect(-2.1,-2.1,4.2,3.10),new Rect(-1.7,-2.0,5.85,2.60)),

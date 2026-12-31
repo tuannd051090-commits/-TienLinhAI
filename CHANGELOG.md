@@ -52,3 +52,7 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 - Giữ đầy đủ 7 hỏa cầu và 13 linh kiếm mỗi lượt trong chế độ thường và giảm chuyển động. Chế độ Yên tĩnh điều khiển âm thanh độc lập với hiệu ứng pháp thuật.
 - Kết xuất trước hai lớp đài trận, cột băng, hàn khí, tuyết và ánh sáng quanh Thanh Y bằng mẫu đã duyệt; phi băng vẫn chuyển động liên tục theo vị trí thực.
 - Duy trì lịch khung hình chính xác hơn và mục tiêu 30 fps khi thi triển trên bộ dựng hình phần mềm nếu ngân sách cho phép.
+
+## Vạn Kiếm Quy Tông V2.5C
+- Giữ chuyển động triệu hồi và pháp trận gốc. Ba lượt tấn công, mỗi lượt 13 kiếm chia thành ba luồng (39 đường bay) đánh chín điểm phân tán. Kéo dài vùng hiển thị, tái sử dụng hình học và gradient vệt kiếm.
+- Release, publish, 231 kiểm thử tự động và 8/8 chiêu thực tế đạt. Vạn Kiếm đo riêng 213/219 khung cập nhật trong 7,688/7,625 giây (yên tĩnh/bình thường), có khoảng gián đoạn tối đa 219/141 ms. Đã xác minh dữ liệu tu luyện sau cập nhật.

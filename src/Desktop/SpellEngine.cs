@@ -62,6 +62,29 @@ internal sealed partial class SpellEngine
     static readonly Color RayMid=Color.FromArgb(102,152,191,255);
     static readonly Color RayEnd=Color.FromRgb(230,251,255);
 
+    static readonly LinearGradientBrush RayGradient=CreateRayGradient();
+    static readonly StreamGeometry RayTriangle=CreateRayTriangle();
+
+    static LinearGradientBrush CreateRayGradient(){
+        var brush=new LinearGradientBrush{MappingMode=BrushMappingMode.Absolute,StartPoint=new Point(0,0),EndPoint=new Point(1,0)};
+        brush.GradientStops.Add(new GradientStop(RayStart,0));
+        brush.GradientStops.Add(new GradientStop(RayMid,.58));
+        brush.GradientStops.Add(new GradientStop(RayEnd,1));
+        brush.Freeze();
+        return brush;
+    }
+
+    static StreamGeometry CreateRayTriangle(){
+        var geometry=new StreamGeometry();
+        using(var ctx=geometry.Open()){
+            ctx.BeginFigure(new Point(0,0),true,true);
+            ctx.LineTo(new Point(1,.5),true,false);
+            ctx.LineTo(new Point(1,-.5),true,false);
+        }
+        geometry.Freeze();
+        return geometry;
+    }
+
     static SolidColorBrush FrozenBrush(byte a,byte r,byte g,byte b){
         var br=new SolidColorBrush(Color.FromArgb(a,r,g,b));
         br.Freeze();
@@ -130,25 +153,10 @@ internal sealed partial class SpellEngine
             void Ray(double x0,double y0,double x1,double y1,double w,double alpha){
                 double dx=x1-x0,dy=y1-y0,d=Math.Sqrt(dx*dx+dy*dy);
                 if(alpha<=.001||d<.002)return;
-                double nx=-(y1-y0)/d,ny=(x1-x0)/d;
-                var grad=new LinearGradientBrush{
-                    MappingMode=BrushMappingMode.Absolute,
-                    StartPoint=new Point(x0,y0),
-                    EndPoint=new Point(x1,y1)
-                };
-                grad.GradientStops.Add(new GradientStop(RayStart,0));
-                grad.GradientStops.Add(new GradientStop(RayMid,.58));
-                grad.GradientStops.Add(new GradientStop(RayEnd,1));
-                grad.Freeze();
-                var geo=new StreamGeometry();
-                using(var gc=geo.Open()){
-                    gc.BeginFigure(new Point(x0,y0),true,true);
-                    gc.LineTo(new Point(x1+nx*w/2,y1+ny*w/2),true,false);
-                    gc.LineTo(new Point(x1-nx*w/2,y1-ny*w/2),true,false);
-                }
-                geo.Freeze();
                 dc.PushOpacity(Clamp((pack.EnhancedClarity?SpellClarity.Opacity(alpha):alpha)*alphaScale));
-                dc.DrawGeometry(grad,null,geo);
+                dc.PushTransform(new MatrixTransform(dx,dy,-dy/d*w,dx/d*w,x0,y0));
+                dc.DrawGeometry(RayGradient,null,RayTriangle);
+                dc.Pop();
                 dc.Pop();
             }
 
@@ -197,7 +205,7 @@ internal sealed partial class SpellEngine
     delegate void RayFn(double x0,double y0,double x1,double y1,double w,double alpha);
     delegate void SparkFn(double x,double y,double size,double alpha,bool gold=false);
 
-    readonly record struct SwordSample(double X,double Y,double Rot,double Alpha,double Size,double Phase,double Rel);
+    internal readonly record struct SwordSample(double X,double Y,double Rot,double Alpha,double Size,double Phase,double Rel);
 
     static SwordSample? SampleSword(int i,int n,double t,SpellDef p,int wave){
         double release=SpellKeyframeTiming.SwordWaveMs(wave,p.ReleaseStartMs);
@@ -223,6 +231,34 @@ internal sealed partial class SpellEngine
         return new(cur.X,cur.Y,cur.Rot,vis,size,phase,rel);
     }
 
+    static readonly Point[,] SwordTargets={
+        {new(4.62,-1.29),new(4.89,-1.40),new(5.15,-1.27)},
+        {new(4.67,-.61),new(4.96,-.47),new(5.18,-.58)},
+        {new(4.58,-.10),new(4.87,.05),new(5.13,-.04)}
+    };
+    internal static Point SwordImpactTarget(int i,int stream)=>SwordTargets[stream+1,i%3];
+
+    internal static SwordSample? SampleSwordConvergence(int i,int n,double t,SpellDef p,int wave,int stream=0){
+        if(SampleSword(i,n,t,p,wave) is not SwordSample q)return null;
+        if(stream!=0){
+            if(q.Phase<0||q.X<.55)return null;
+            double split=Smooth((q.X-.55)/.80),slot=(double)i/(n-1)-.5;
+            double destination=(stream<0?-1.43:-.18)-slot*.16;
+            q=q with { Y=Mix(q.Y,destination,split), Alpha=q.Alpha*Smooth((q.X-.55)/.34) };
+        }
+        if(q.Phase<0)return q;
+        double u=q.Phase;
+        var target=SwordImpactTarget(i,stream);
+        double tipX=q.X+Math.Sin(q.Rot)*q.Size*.5,tipY=q.Y-Math.Cos(q.Rot)*q.Size*.5;
+        double gather=Smooth((u-.38)/.62);
+        double tx=Mix(tipX,target.X,gather),ty=Mix(tipY,target.Y,gather);
+        double aim=Math.Atan2(target.Y-tipY,target.X-tipX)+Math.PI/2;
+        double rot=LerpAngle(q.Rot,aim,Smooth((u-.38)/.38));
+        double visible=1-Ramp(u,.93,1);
+        double alpha=u<.62?q.Alpha:Mix(q.Alpha,visible,Ramp(u,.62,.77));
+        return q with { X=tx-Math.Sin(rot)*q.Size*.5, Y=ty+Math.Cos(rot)*q.Size*.5, Rot=rot, Alpha=alpha };
+    }
+
     static void RenderWanJian(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,RayFn ray,SparkFn spark){
         int n=p.SwordCount;
         double charge=Env(t,0,800,p.DurationMs-1250,p.DurationMs-100),seal=Env(t,310,950,p.DurationMs-1350,p.DurationMs-200);
@@ -231,26 +267,44 @@ internal sealed partial class SpellEngine
             tex("sword-seal",0,-.58,w:1.64,rot:t/7600*Tau,alpha:.54*seal);
             for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++)
             for(int i=0;i<n;i++){
-                var q=SampleSword(i,n,t,p,wave);
-                if(q is not SwordSample s)continue;
-                if(s.Phase>=0){
-                    var prev=SampleSword(i,n,Math.Max(s.Rel,t-195),p,wave);
-                    if(prev is SwordSample pr){
+                void DrawSword(int stream){
+                    if(SampleSwordConvergence(i,n,t,p,wave,stream) is not SwordSample s||s.Alpha<(stream==0?.001:.003))return;
+                    if(s.Phase>=0&&SampleSwordConvergence(i,n,Math.Max(s.Rel,t-195),p,wave,stream) is SwordSample pr){
                         double x=s.X-Math.Sin(s.Rot)*s.Size*.26,y=s.Y+Math.Cos(s.Rot)*s.Size*.26;
                         ray(pr.X-Math.Sin(pr.Rot)*pr.Size*.26,pr.Y+Math.Cos(pr.Rot)*pr.Size*.26,x,y,.07,.30*s.Alpha);
                         ray(pr.X,pr.Y,x,y,.021,.88*s.Alpha);
                     }
+                    tex("immortal-sword",s.X,s.Y,h:s.Size,rot:s.Rot,alpha:s.Alpha);
                 }
-                tex("immortal-sword",s.X,s.Y,h:s.Size,rot:s.Rot,alpha:s.Alpha);
+                DrawSword(0);
+                DrawSword(-1);
+                DrawSword(1);
             }
         }else{
             tex("gold-glint",.32,-.43,w:.19,alpha:.85*Env(t,40,400,2400,2700),rot:t/1250);
             tex("magic-ribbon",0,-.27,w:1.30,rot:.11*Math.Sin(t/1150),alpha:.24*Env(t,650,1350,p.DurationMs-1500,p.DurationMs-450));
             for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
                 double release=SpellKeyframeTiming.SwordWaveMs(wave,p.ReleaseStartMs);
-                double age=t-release-p.ProjectileFlightMs;
-                double hit=Env(age,0,110,420,850),spread=Ramp(age,0,850);
-                tex("gold-shockwave",2.64,-.45,w:.65+1.05*spread,h:.48+.42*spread,alpha:.55*hit);
+                for(int stream=-1;stream<=1;stream++)
+                for(int slot=0;slot<3;slot++){
+                    var point=SwordImpactTarget(slot,stream);
+                    double flash=0,hit=0,spread=0;
+                    for(int i=slot;i<n;i+=3){
+                        double age=t-release-(n-1-i)*p.ReleaseIntervalMs-p.ProjectileFlightMs;
+                        if(age<0||age>640)continue;
+                        flash=Math.Max(flash,Env(age,0,28,95,220));
+                        hit=Math.Max(hit,Env(age,0,45,95,230));
+                        spread=Math.Max(spread,Ramp(age,0,230));
+                    }
+                    if(flash<=.001&&hit<=.001)continue;
+                    tex("gold-shockwave",point.X,point.Y,w:.16+.22*spread,h:.12+.17*spread,alpha:.14*hit);
+                    tex("gold-glint",point.X,point.Y,w:.17,alpha:.95*flash);
+                    spark(point.X,point.Y,.039,flash,true);
+                    for(int k=0;k<5;k++){
+                        double angle=Tau*(k/5d+.07*slot),radius=.035+.12*spread;
+                        ray(point.X,point.Y,point.X+Math.Cos(angle)*radius,point.Y+Math.Sin(angle)*radius,.008,.72*hit);
+                    }
+                }
                 tex("gold-glint",.32,-.43,w:.23,alpha:.82*Env(t-release,0,80,180,410),rot:t/1250);
             }
             if(!reduced){

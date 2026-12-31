@@ -240,7 +240,25 @@ public class SpellTests
         }
         for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
             Assert.True(engine.Render(pack,SpellId.WanJian,SpellKeyframeTiming.SwordWaveMs(wave)+620,new Point(700,500),216,1,1,reduced,false));
-            Assert.Equal(pack.Spells["WanJian"].SwordCount,Count(engine.Back,b=>ReferenceEquals(b,pack.Images["immortal-sword"])));
+            var sword=pack.Spells["WanJian"];
+            double timestamp=SpellKeyframeTiming.SwordWaveMs(wave)+620;
+            int visible=0;
+            var endpoints=new HashSet<Point>();
+            for(int i=0;i<sword.SwordCount;i++)
+            for(int stream=-1;stream<=1;stream++){
+                if(SpellEngine.SampleSwordConvergence(i,sword.SwordCount,timestamp,sword,wave,stream) is { } sample&&sample.Alpha>(stream==0?.001:.003))visible++;
+                double arrival=SpellKeyframeTiming.SwordWaveMs(wave)+(sword.SwordCount-1-i)*sword.ReleaseIntervalMs+sword.ProjectileFlightMs;
+                var end=SpellEngine.SampleSwordConvergence(i,sword.SwordCount,arrival-2,sword,wave,stream);
+                Assert.NotNull(end);
+                var blade=end.Value;
+                var tip=new Point(blade.X+Math.Sin(blade.Rot)*blade.Size*.5,blade.Y-Math.Cos(blade.Rot)*blade.Size*.5);
+                var target=SpellEngine.SwordImpactTarget(i,stream);
+                Assert.True((target-tip).Length<.002);
+                endpoints.Add(target);
+            }
+            Assert.Equal(9,endpoints.Count);
+            Assert.True(visible>sword.SwordCount);
+            Assert.InRange(Count(engine.Back,b=>ReferenceEquals(b,pack.Images["immortal-sword"])),visible-1,visible+1);
             Assert.True(engine.Render(pack,SpellId.LiuHuo,SpellKeyframeTiming.FireLaunchMs(wave,0)+600,new Point(700,500),216,1,1,reduced,false));
             Assert.Equal(7,Count(engine.Back,flames.Contains));
         }
