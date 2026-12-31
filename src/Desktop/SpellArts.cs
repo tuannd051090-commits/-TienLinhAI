@@ -85,10 +85,10 @@ internal sealed partial class SpellEngine
                 break;
             case SpellId.LiuHuo:
                 // Three separated salvos. No wrapping mid-flight or rotating the tail.
-                int lanes=reduced?3:7;
+                const int lanes=7;
                 for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
                     for(int i=0;i<lanes;i++){
-                        int lane=reduced?i*3:(3*i+wave*2)%7;
+                        int lane=(3*i+wave*2)%lanes;
                         double target=.48+.54*lane;
                         double age=(u*SpellKeyframeTiming.FireDurationMs-SpellKeyframeTiming.FireLaunchMs(wave,i))/1000;
                         const double flight=1.08;

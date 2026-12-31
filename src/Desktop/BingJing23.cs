@@ -18,7 +18,10 @@ internal sealed class BingJing23
     static readonly Brush GlowBrush=MakeGlow();
     readonly Dictionary<string,Sprite> art=new();
     const int SnowFrames=72,SnowFps=24,SnowColumns=5,SnowRows=5,SnowWidth=384,SnowHeight=250;
-    BitmapSource[]? snowBack,snowFront;
+    BitmapSource[]? snowBack,snowFront,ambientBack,ambientFront;
+    const int AmbientFrames=130,AmbientFps=24,AmbientColumns=3,AmbientRows=4;
+    static readonly Rect AmbientBackRect=new(-75,70,850,575);
+    static readonly Rect AmbientFrontRect=new(30,75,640,465);
     sealed record Sprite(BitmapSource Image,double Rx,double Ry);
     sealed record Pillar(string Kind,double X,double Y,double W,double Height,double Born,int Flip,double Angle,bool Front=false);
     static readonly Pillar[] Pillars={
@@ -62,11 +65,30 @@ internal sealed class BingJing23
         Add("chip2",33,32,16,16);
         Add("snow",33,35,16,17);
         if(File.Exists(Path.Combine(directory,"tail.png")))Add("tail",384,76,378,38);
-        if(File.Exists(Path.Combine(directory,"snow-back-0.png"))&&File.Exists(Path.Combine(directory,"snow-front-0.png"))){
+        if(File.Exists(Path.Combine(directory,"ambient-back-0.png"))&&File.Exists(Path.Combine(directory,"ambient-front-0.png"))){
+            result.ambientBack=ReadAmbient("back",638,432);
+            result.ambientFront=ReadAmbient("front",480,349);
+        }else if(File.Exists(Path.Combine(directory,"snow-back-0.png"))&&File.Exists(Path.Combine(directory,"snow-front-0.png"))){
             result.snowBack=ReadSnow("back");
             result.snowFront=ReadSnow("front");
         }
         return result;
+
+        BitmapSource[] ReadAmbient(string layer,int width,int height)
+        {
+            int perSheet=AmbientColumns*AmbientRows;
+            var frames=new BitmapSource[AmbientFrames];
+            for(int first=0;first<AmbientFrames;first+=perSheet){
+                var sheet=readPng(Path.Combine(directory,$"ambient-{layer}-{first/perSheet}.png"),
+                    AmbientColumns*width,AmbientRows*height);
+                for(int i=0;i<Math.Min(perSheet,AmbientFrames-first);i++){
+                    var frame=new CroppedBitmap(sheet,new Int32Rect(i%AmbientColumns*width,i/AmbientColumns*height,width,height));
+                    frame.Freeze();
+                    frames[first+i]=frame;
+                }
+            }
+            return frames;
+        }
 
         BitmapSource[] ReadSnow(string layer)
         {
@@ -220,7 +242,7 @@ internal sealed class BingJing23
         // Two reusable transparent snow layers eliminate per-particle WPF
         // opacity and transform objects in normal-quality casts.
         var snow=front?snowFront:snowBack;
-        if(!reduced&&snow!=null){
+        if(snow!=null){
             if(env>.001){
                 int frame=(int)Math.Floor(time*SnowFps)%SnowFrames;
                 dc.PushOpacity(env);
@@ -322,12 +344,10 @@ internal sealed class BingJing23
             }
         }
     }
-    internal void Paint(DrawingContext dc,bool back,double elapsedMs,double opacity,bool reduced)
+    // Same coordinate system as the approved component board; ambient layers
+    // can be rendered independently while the projectiles move continuously.
+    internal void PaintAmbient(DrawingContext dc,bool back,double t,bool reduced)
     {
-        double t=elapsedMs/1000;
-        dc.PushOpacity(Clamp(opacity));
-        dc.PushTransform(new ScaleTransform(1/H,1/H));
-        dc.PushTransform(new TranslateTransform(-Center,-Foot));
         if(back){
             Ground(dc,t);
             Frost(dc,t,false,reduced);
@@ -340,6 +360,23 @@ internal sealed class BingJing23
             Star(dc,Center+.20*H,Foot-.441*H,11+12*pulse,pulse);
             DrawPillars(dc,t,true,reduced);
             Frost(dc,t,true,reduced);
+        }
+    }
+    internal void Paint(DrawingContext dc,bool back,double elapsedMs,double opacity,bool reduced)
+    {
+        double t=elapsedMs/1000;
+        dc.PushOpacity(Clamp(opacity));
+        dc.PushTransform(new ScaleTransform(1/H,1/H));
+        dc.PushTransform(new TranslateTransform(-Center,-Foot));
+        var ambient=back?ambientBack:ambientFront;
+        if(ambient!=null){
+            // One pre-composited alpha image per layer replaces all overlapping
+            // ice pillars, ground, mist, snow and local glow draws in normal
+            // and reduced-motion modes. The five spears still fly independently.
+            int frame=Math.Clamp((int)Math.Floor(t*AmbientFps),0,AmbientFrames-1);
+            dc.DrawImage(ambient[frame],back?AmbientBackRect:AmbientFrontRect);
+        }else PaintAmbient(dc,back,t,reduced);
+        if(!back){
             dc.PushOpacity(1-S((t-4.99)/.41));
             Projectiles(dc,t,reduced);
             dc.Pop();

@@ -107,7 +107,8 @@ public partial class Pet:Window
     bool swordTrip,settling;
     double flightHeight;
     SpellId? activeSpell;
-    long spellStart,spellNextFrameMs;
+    long spellStart;
+    double spellNextFrameMs;
     readonly SpellPlaybackClock spellClock=new();
     int spellSoundWave;
     readonly SpellCooldowns spellCooldowns=new();
@@ -1184,7 +1185,7 @@ public partial class Pet:Window
     }
     void Tick(object? sender,EventArgs e){
         long now=Environment.TickCount64;
-        if(activeSpell!=null&&now<spellNextFrameMs)return;
+        if(activeSpell!=null&&now+1<spellNextFrameMs)return;
         if(now>=check){
             check=now+500;
 #if NET10_0_OR_GREATER
@@ -1363,19 +1364,29 @@ public partial class Pet:Window
         double delay=fairy.DrawLive(pose,renderTime/1000d,flip,p.Quiet);
 #if NET10_0_OR_GREATER
         delay=Math.Min(delay,Effects(renderTime));
-        if(activeSpell!=null)delay=Math.Min(delay,p.Quiet||p.Effects.ReduceMotion?1000d/30:1000d/60);
+        if(activeSpell!=null)delay=Math.Min(delay,p.Effects.ReduceMotion||p.Effects.AutoReduce&&immersive?1000d/30:1000d/60);
 #endif
         if((duration>0&&!paused)||settling||pose==Pose.Landing||drag||bellPatrolling)delay=Math.Min(delay,(swordTrip||settling||bellPatrolling||pose is Pose.Landing or Pose.Walk or Pose.Run or Pose.RunBell)&&!p.Quiet&&!p.Effects.ReduceMotion?15:30);
         if(perch!=0)delay=Math.Min(delay,80);
         if(!paused&&!drag&&duration==0)delay=Math.Min(delay,next-renderTime);
         delay=Math.Min(delay,check-renderTime);
         double minFrameMs=perfManager.ResolveMinFrameDelayMs(duration>0&&!paused,activeSpell!=null,rest);
+        // Baked spell layers can use 30 fps even on software rendering when
+        // the selected performance budget and user cap permit it.
+        if(activeSpell!=null&&perfManager.PreferredFpsCap==24&&p.Wallpaper.FpsCap>=30&&minFrameMs<=1000d/24+.01)
+            minFrameMs=1000d/30;
         delay=Math.Max(delay,minFrameMs);
-        if(activeSpell!=null)
-            spellNextFrameMs=renderTime+Math.Max(1,(long)Math.Ceiling(delay)-2);
+        if(activeSpell!=null){
+            // Preserve fractional frame deadlines instead of rounding every
+            // update to the next system timer tick. Drop debt after a stall.
+            spellNextFrameMs+=delay;
+            if(spellNextFrameMs<=renderTime)spellNextFrameMs=renderTime+delay;
+        }
         bool highFreq=!Testing&&!paused&&!rest&&(swordTrip||pose is Pose.Fly or Pose.Landing||activeSpell!=null);
         SyncVsyncLoop(highFreq);
-        timer.Interval=TimeSpan.FromMilliseconds(highFreq&&activeSpell==null?33:Math.Max(1,delay-(Environment.TickCount64-renderTime)));
+        timer.Interval=TimeSpan.FromMilliseconds(activeSpell!=null?
+            Math.Max(1,spellNextFrameMs-Environment.TickCount64):
+            highFreq?33:Math.Max(1,delay-(Environment.TickCount64-renderTime)));
     }
     void CheckReactions(){
         // Exercise the same transitions with an active-user sample even on an idle test desktop.

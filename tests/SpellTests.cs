@@ -1,6 +1,7 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Windows;
+using System.Windows.Media.Imaging;
 using TienLinh;
 using Xunit;
 
@@ -216,6 +217,32 @@ public class SpellTests
                     }
                 }
             }
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PrimarySwordAndFireballCountsArePreservedInEveryWave(bool reduced){
+        var pack=SpellPack.Load(Assets.Shared.Root);
+        var engine=new SpellEngine();
+        var fire=Assert.IsType<LiuHuo15Frames>(pack.Fire15);
+        var flames=new HashSet<BitmapSource>(ReferenceEqualityComparer.Instance);
+        for(int variant=0;variant<2;variant++)
+            for(int frame=0;frame<LiuHuo15Frames.FlightCount;frame++)
+                flames.Add(fire.FlightFrame(variant,frame));
+        int Count(System.Windows.Media.Drawing drawing,Func<BitmapSource,bool> matches){
+            if(drawing is System.Windows.Media.ImageDrawing image&&image.ImageSource is BitmapSource bitmap)
+                return matches(bitmap)?1:0;
+            if(drawing is System.Windows.Media.DrawingGroup group)
+                return group.Children.Sum(child=>Count(child,matches));
+            return 0;
+        }
+        for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+            Assert.True(engine.Render(pack,SpellId.WanJian,SpellKeyframeTiming.SwordWaveMs(wave)+620,new Point(700,500),216,1,1,reduced,false));
+            Assert.Equal(pack.Spells["WanJian"].SwordCount,Count(engine.Back,b=>ReferenceEquals(b,pack.Images["immortal-sword"])));
+            Assert.True(engine.Render(pack,SpellId.LiuHuo,SpellKeyframeTiming.FireLaunchMs(wave,0)+600,new Point(700,500),216,1,1,reduced,false));
+            Assert.Equal(7,Count(engine.Back,flames.Contains));
         }
     }
 

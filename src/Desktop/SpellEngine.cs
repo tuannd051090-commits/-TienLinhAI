@@ -224,7 +224,7 @@ internal sealed partial class SpellEngine
     }
 
     static void RenderWanJian(bool isBack,double t,SpellDef p,bool reduced,TexFn tex,RayFn ray,SparkFn spark){
-        int n=reduced?p.ReducedSwordCount:p.SwordCount;
+        int n=p.SwordCount;
         double charge=Env(t,0,800,p.DurationMs-1250,p.DurationMs-100),seal=Env(t,310,950,p.DurationMs-1350,p.DurationMs-200);
         if(isBack){
             tex("gold-formation",0,.035,w:1.9,h:.57,scale:.9+.12*charge,alpha:.75*charge);

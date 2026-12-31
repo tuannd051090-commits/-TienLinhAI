@@ -35,7 +35,7 @@ function swordPose(i,n,t,p,wave=0){
  return{...cur,alpha:vis,size,phase,rel}
 }
 function wanJian(layer,a,t,p,reduced){
- const {tex,ray,spark}=a,n=reduced?p.reducedSwordCount:p.swordCount,charge=env(t,0,800,p.durationMs-1250,p.durationMs-100),seal=env(t,310,950,p.durationMs-1350,p.durationMs-200);
+ const {tex,ray,spark}=a,n=p.swordCount,charge=env(t,0,800,p.durationMs-1250,p.durationMs-100),seal=env(t,310,950,p.durationMs-1350,p.durationMs-200);
  if(layer==='back'){
   tex('gold-formation',0,.035,{w:1.9,h:.57,scale:.9+.12*charge,alpha:.75*charge});
   tex('sword-seal',0,-.58,{w:1.64,rot:t/7600*TAU,alpha:.54*seal});

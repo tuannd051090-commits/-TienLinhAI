@@ -47,3 +47,8 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 - Đồng hồ hoạt ảnh giới hạn bước tiến khi gặp khung hình chậm, bảo toàn các lượt phát lực và đồng bộ động tác Thanh Y, âm thanh cùng hiệu ứng.
 - Cố định và thu gọn vùng vẽ riêng của từng lớp trước/sau nhân vật, giới hạn tốc độ phù hợp trên GPU dựng hình bằng phần mềm.
 - Băng Tinh Trận sử dụng bộ khung bụi tuyết trong suốt tái sử dụng, giảm tải dựng hình trong khi vẫn giữ đủ ba lượt phi băng.
+
+## Sửa số lượng hỏa cầu và độ mượt Băng Tinh Trận
+- Giữ đầy đủ 7 hỏa cầu và 13 linh kiếm mỗi lượt trong chế độ thường và giảm chuyển động. Chế độ Yên tĩnh điều khiển âm thanh độc lập với hiệu ứng pháp thuật.
+- Kết xuất trước hai lớp đài trận, cột băng, hàn khí, tuyết và ánh sáng quanh Thanh Y bằng mẫu đã duyệt; phi băng vẫn chuyển động liên tục theo vị trí thực.
+- Duy trì lịch khung hình chính xác hơn và mục tiêu 30 fps khi thi triển trên bộ dựng hình phần mềm nếu ngân sách cho phép.

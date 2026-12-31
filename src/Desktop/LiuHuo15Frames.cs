@@ -95,10 +95,11 @@ internal sealed class LiuHuo15Frames
         if(isBack){
             double fade=Smooth(elapsedMs/140)*(1-Smooth((elapsedMs-(SpellKeyframeTiming.FireDurationMs-270))/270));
             dc.PushOpacity(fade);
-            int lanes=reduced?3:7,waves=SpellKeyframeTiming.AttackWaveCount;
+            const int lanes=7;
+            int waves=SpellKeyframeTiming.AttackWaveCount;
             for(int wave=0;wave<waves;wave++){
                 for(int i=0;i<lanes;i++){
-                    int lane=reduced?i*3:(3*i+wave*2)%7;
+                    int lane=(3*i+wave*2)%lanes;
                     double target=.48+.54*lane;
                     double age=elapsedMs-SpellKeyframeTiming.FireLaunchMs(wave,i);
                     if(age<0)continue;
