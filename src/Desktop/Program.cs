@@ -958,7 +958,7 @@ public partial class Pet:Window
         activeSpell=id;spellStart=now;
         spellClock.Start(now);
         spellNextFrameMs=now;
-        spellSoundWave=id is SpellId.WanJian or SpellId.LiuHuo?1:0;
+        spellSoundWave=id==SpellId.WanJian?1:0;
         spellCooldowns.Begin(id,now,sp.Defaults.GlobalCooldownMs);
         pose=id==SpellId.WanJian?Pose.SummonSword:Pose.CastHandSeal;
         next=now+def.DurationMs;
@@ -971,7 +971,6 @@ public partial class Pet:Window
                     AudioManager.Shared.Play("ten_thousand_swords");
                     break;
                 case SpellId.LiuHuo:
-                    AudioManager.Shared.Play("fireball");
                     break;
                 case SpellId.ZiXiao:
                     break;
@@ -989,7 +988,7 @@ public partial class Pet:Window
         while(spellSoundWave<SpellKeyframeTiming.AttackWaveCount){
             int wave=spellSoundWave;
             long cue=id==SpellId.WanJian?SpellKeyframeTiming.SwordWaveMs(wave):
-                id==SpellId.LiuHuo?(long)SpellKeyframeTiming.FireLaunchMs(wave,0)-840:
+                id==SpellId.LiuHuo?SpellKeyframeTiming.FireWaveMs(wave):
                 SpellKeyframeTiming.ThunderStrikeMs(wave)-660;
             if(elapsedMs<cue)return;
             spellSoundWave++;

@@ -9,7 +9,7 @@ public sealed class SpellTimingTests
     [InlineData("ZiXiao",SpellKeyframeTiming.ThunderDurationMs,2060,5)]
     [InlineData("FaXiang",7400,2850,3)]
     [InlineData("BingJing",5400,1840,5,.34)]
-    [InlineData("LiuHuo",SpellKeyframeTiming.FireDurationMs,1920,5)]
+    [InlineData("LiuHuo",SpellKeyframeTiming.FireDurationMs,840,5)]
     [InlineData("JinZhong",5200,2130,5,.36)]
     [InlineData("BeiDou",4900,2380,5,.39)]
     [InlineData("LianHua",5500,2250,5,.36)]
@@ -55,7 +55,7 @@ public sealed class SpellTimingTests
     public void ThreeDistinctReleasesKeepGestureAtEachWave(){
         Assert.Equal(3,SpellKeyframeTiming.AttackWaveCount);
         for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
-            int sword=SpellKeyframeTiming.SwordWaveMs(wave),thunder=SpellKeyframeTiming.ThunderStrikeMs(wave),fire=SpellKeyframeTiming.FireImpactMs(wave);
+            int sword=SpellKeyframeTiming.SwordWaveMs(wave),thunder=SpellKeyframeTiming.ThunderStrikeMs(wave),fire=SpellKeyframeTiming.FireWaveMs(wave);
             Assert.Equal(4,SpellKeyframeTiming.Sample("WanJian",sword,SpellKeyframeTiming.SwordDurationMs).Frame);
             Assert.Equal(5,SpellKeyframeTiming.Sample("ZiXiao",thunder,SpellKeyframeTiming.ThunderDurationMs).Frame);
             Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",fire,SpellKeyframeTiming.FireDurationMs).Frame);
@@ -66,6 +66,19 @@ public sealed class SpellTimingTests
         Assert.True(SpellKeyframeTiming.SwordWaveMs(2)+12*40+840<SpellKeyframeTiming.SwordDurationMs);
         Assert.True(SpellKeyframeTiming.ThunderStrikeMs(2)+1060<SpellKeyframeTiming.ThunderDurationMs);
         Assert.True(SpellKeyframeTiming.FireLaunchMs(2,6)+1080+720<SpellKeyframeTiming.FireDurationMs);
+    }
+
+    [Fact]
+    public void FireGestureChargesAndReleasesOncePerVolley(){
+        for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+            int fire=SpellKeyframeTiming.FireWaveMs(wave);
+            Assert.Equal(4,SpellKeyframeTiming.Sample("LiuHuo",fire-1,SpellKeyframeTiming.FireDurationMs).Frame);
+            Assert.Equal(0,SpellKeyframeTiming.Sample("LiuHuo",fire-1,SpellKeyframeTiming.FireDurationMs).Pulse);
+            Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",fire,SpellKeyframeTiming.FireDurationMs).Frame);
+            Assert.Equal(1,SpellKeyframeTiming.Sample("LiuHuo",fire,SpellKeyframeTiming.FireDurationMs).Pulse);
+            Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",SpellKeyframeTiming.FireLaunchMs(wave,6),SpellKeyframeTiming.FireDurationMs).Frame);
+            Assert.Equal(0,SpellKeyframeTiming.Sample("LiuHuo",fire+660,SpellKeyframeTiming.FireDurationMs).Pulse);
+        }
     }
 
     [Theory]

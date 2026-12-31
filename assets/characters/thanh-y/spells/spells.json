@@ -4,6 +4,11 @@
   "units": "H = rendered whole sprite height, milliseconds",
   "baseAnimationPack": "ThanhY-HD-V3",
   "textures": {
+    "fire-ground-seal": {
+      "file": "textures/fire-ground-seal.png",
+      "width": 768,
+      "height": 768
+    },
     "liu13-0": {
       "file": "textures/liu13-0.png",
       "width": 1728,
@@ -249,7 +254,7 @@
     },
     "LiuHuo": {
       "name": "Liệt Hỏa Lưu Tinh",
-      "description": "Ba lượt cầu lửa bay thẳng theo đường chéo 45°, nổ dọc một dải rộng.",
+      "description": "Ba lần phát lực từ tay, mỗi lượt triệu hồi bảy cầu lửa bay thẳng theo đường chéo 45°; hỏa trận xoay dưới chân.",
       "durationMs": 6900,
       "pose": "standing-cast",
       "requiredRealmSuggested": "Đề xuất: Luyện Khí",

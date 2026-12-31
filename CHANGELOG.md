@@ -70,3 +70,7 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 
 ## Tiên Linh AI v1.0.6
 - Phát hành các bản sửa SPELL-105-SMOOTH và DESKTOP-105-STABLE với bộ cài Windows x64 đầy đủ. 30 kiểm thử phiên bản, hiệu năng và nhịp chiêu đạt; đối chiếu toàn bộ 275 tệp giải nén, 263 tài nguyên nguồn và xác minh việc sao lưu pet.db, chặn cập nhật khi tệp dữ liệu bị khóa hoặc thư mục cài trùng vùng dữ liệu.
+
+## Liệt Hỏa Lưu Tinh V16
+- Thanh Y kết ấn và phát lực riêng ở 840, 2640, 4440 ms; đồng bộ ánh lửa tay, âm thanh và từng lượt bảy hỏa cầu. Giữ quỹ đạo V15 và thời lượng 6,9 giây. Bổ sung hỏa trận cam vàng dưới chân, xoay và cộng hưởng theo lần phát lực.
+- 234/234 kiểm thử tự động; kiểm thử thực tế hai chế độ xác nhận 3/3 phát lực, 7/7/7 hỏa cầu, hỏa trận hiện diện. Cập nhật bản cài và xác minh dữ liệu tu luyện.

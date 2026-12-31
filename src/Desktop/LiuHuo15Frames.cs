@@ -73,6 +73,17 @@ internal sealed class LiuHuo15Frames
         return reduced?frame-frame%2:frame;
     }
 
+    internal static double AuraTimeAt(double elapsedMs)
+    {
+        int wave=Math.Clamp((int)(elapsedMs/SpellKeyframeTiming.FireWavePeriodMs),0,SpellKeyframeTiming.AttackWaveCount-1);
+        double start=wave*SpellKeyframeTiming.FireWavePeriodMs;
+        double local=Math.Max(0,elapsedMs-start),release=SpellKeyframeTiming.FireFirstLaunchMs;
+        double end=wave==SpellKeyframeTiming.AttackWaveCount-1?SpellKeyframeTiming.FireDurationMs-start:SpellKeyframeTiming.FireWavePeriodMs;
+        // Reuse the approved flame art for each independent hand release.
+        return local<=release?1920*local/release:
+            1920+2880*Math.Clamp((local-release)/(end-release),0,1);
+    }
+
     internal static Point Position(double target,double ageMs) =>
         SpellEngine.FireballPosition(target,Math.Clamp(ageMs/FlightMs,0,1));
 
@@ -125,9 +136,7 @@ internal sealed class LiuHuo15Frames
             }
             dc.Pop();
         }
-        // Keep the first 1.92 s gesture synchronized with V15, then stretch
-        // the remaining surrounding flame animation through all three volleys.
-        double auraTime=elapsedMs<=1920?elapsedMs:1920+(elapsedMs-1920)*(4800-1920d)/(SpellKeyframeTiming.FireDurationMs-1920);
+        double auraTime=AuraTimeAt(elapsedMs);
         dc.DrawImage(AuraFrame(isBack,AuraFrameAt(auraTime,reduced)),AuraRect);
         dc.Pop();
         dc.Pop();

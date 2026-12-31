@@ -9,6 +9,8 @@ public sealed class LiuHuo15Tests
     {
         var pack=SpellPack.Load(Assets.Shared.Root);
         var fire=Assert.IsType<LiuHuo15Frames>(pack.Fire15);
+        Assert.True(pack.Images["fire-ground-seal"].IsFrozen);
+        Assert.Equal(768,pack.Images["fire-ground-seal"].PixelWidth);
         for(int variant=0;variant<2;variant++)
             for(int i=0;i<LiuHuo15Frames.FlightCount;i++)
                 Assert.True(fire.FlightFrame(variant,i).IsFrozen);
@@ -36,7 +38,11 @@ public sealed class LiuHuo15Tests
         Assert.Equal(64,LiuHuo15Frames.FlightFrameAt(1079,false));
         Assert.Equal(65,LiuHuo15Frames.FlightFrameAt(1080,false));
         Assert.Equal(96,LiuHuo15Frames.AuraFrameAt(1920,false));
-        Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",1920,SpellKeyframeTiming.FireDurationMs).Frame);
+        for(int wave=0;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+            double launch=SpellKeyframeTiming.FireWaveMs(wave);
+            Assert.Equal(1920,LiuHuo15Frames.AuraTimeAt(launch));
+            Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",launch,SpellKeyframeTiming.FireDurationMs).Frame);
+        }
     }
 
     [Theory]
