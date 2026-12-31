@@ -48,6 +48,14 @@ public sealed class LiuHuo15Tests
     }
 
     [Fact]
+    public void FireAuraSustainsBetweenReleasesWithoutRestartingIgnition(){
+        double first=SpellKeyframeTiming.FireWaveMs(0),last=SpellKeyframeTiming.FireWaveMs(2);
+        for(double t=first;t<last;t+=15)
+            Assert.InRange(LiuHuo15Frames.AuraTimeAt(t),1920,2640);
+        Assert.Equal(4800,LiuHuo15Frames.AuraTimeAt(SpellKeyframeTiming.FireDurationMs));
+    }
+
+    [Fact]
     public void HandShockwaveExpandsOncePerFireRelease()
     {
         for(int i=0;i<SpellKeyframeTiming.AttackWaveCount;i++){

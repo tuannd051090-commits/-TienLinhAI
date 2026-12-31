@@ -78,3 +78,7 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 ## Liệt Hỏa Lưu Tinh V16.1
 - Thay hiệu ứng phát lực tay bằng một sóng xung kích lửa tròn, từ lòng bàn tay mở rộng và tan dần trong 600 ms ở mỗi lần phóng. Giữ nguyên pháp trận, thời điểm phát lực và 7 hỏa cầu mỗi lượt.
 - 235/235 kiểm thử tự động; hai lượt kiểm thử Windows xác minh đúng ba sóng và 7/7/7 hỏa cầu. Bản cài đã cập nhật, tiến trình tu luyện đã đối chiếu.
+
+## Liệt Hỏa Lưu Tinh V16.2
+- Kết ấn một lần ở đầu chiêu, sau đó luân phiên tư thế mở tay và phát lực ba lần. Duy trì lửa quanh Thanh Y giữa các lượt, giữ nguyên sóng xung kích, pháp trận và số lượng hỏa cầu.
+- 237 kiểm thử tự động đạt; hai lượt thực tế xác minh đúng ba lần đưa tay, không lặp kết ấn và 7/7/7 hỏa cầu. Dữ liệu tu luyện sau cập nhật đã đối chiếu.

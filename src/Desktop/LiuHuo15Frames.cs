@@ -75,13 +75,16 @@ internal sealed class LiuHuo15Frames
 
     internal static double AuraTimeAt(double elapsedMs)
     {
-        int wave=Math.Clamp((int)(elapsedMs/SpellKeyframeTiming.FireWavePeriodMs),0,SpellKeyframeTiming.AttackWaveCount-1);
-        double start=wave*SpellKeyframeTiming.FireWavePeriodMs;
-        double local=Math.Max(0,elapsedMs-start),release=SpellKeyframeTiming.FireFirstLaunchMs;
-        double end=wave==SpellKeyframeTiming.AttackWaveCount-1?SpellKeyframeTiming.FireDurationMs-start:SpellKeyframeTiming.FireWavePeriodMs;
-        // Reuse the approved flame art for each independent hand release.
-        return local<=release?1920*local/release:
-            1920+2880*Math.Clamp((local-release)/(end-release),0,1);
+        double first=SpellKeyframeTiming.FireWaveMs(0);
+        double last=SpellKeyframeTiming.FireWaveMs(SpellKeyframeTiming.AttackWaveCount-1);
+        if(elapsedMs<=first)return 1920*Math.Clamp(elapsedMs/first,0,1);
+        if(elapsedMs<last){
+            // Maintain the same flames between releases without replaying
+            // the ignition and hand-seal portion of the approved aura.
+            double phase=(elapsedMs-first)%SpellKeyframeTiming.FireWavePeriodMs/SpellKeyframeTiming.FireWavePeriodMs;
+            return 1920+720*Math.Sin(Math.PI*phase);
+        }
+        return 1920+2880*Math.Clamp((elapsedMs-last)/(SpellKeyframeTiming.FireDurationMs-last),0,1);
     }
 
     internal static Point Position(double target,double ageMs) =>

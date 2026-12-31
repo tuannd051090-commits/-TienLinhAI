@@ -48,13 +48,13 @@ public static class SpellKeyframeTiming
             release,charge,pulse,avatar?Ease((p-.48)/.38):0,rest);
     }
     static SpellBeat SampleFire(double t,double u){
-        int wave=Math.Min(AttackWaveCount-1,(int)(t/FireWavePeriodMs));
-        double local=t-wave*FireWavePeriodMs;
-        int frame=local<120?0:local<280?1:local<460?2:local<660?3:
-            local<FireFirstLaunchMs?4:local<1400?5:local<1510?4:
-            local<1620?3:local<1720?2:local<FireWavePeriodMs?1:0;
-        double charge=Ease((local-220)/400)*(1-Ease((local-660)/180));
-        double age=local-FireFirstLaunchMs;
+        int wave=Math.Clamp((int)((t-FireFirstLaunchMs)/FireWavePeriodMs),0,AttackWaveCount-1);
+        double age=t-FireWaveMs(wave);
+        // Complete the hand seal once. Subsequent volleys alternate only
+        // between the open-hand recovery pose and the forward palm release.
+        int frame=t<FireFirstLaunchMs?t<120?0:t<280?1:t<460?2:t<660?3:4:
+            age<560?5:wave<AttackWaveCount-1||age<920?4:0;
+        double charge=t<FireFirstLaunchMs?Ease((t-220)/400)*(1-Ease((t-660)/180)):0;
         double pulse=age<0?0:1-Ease((age-80)/520);
         return new(frame,u,1,FireFirstLaunchMs,charge,pulse,0,0);
     }

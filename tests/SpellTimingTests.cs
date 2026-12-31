@@ -81,6 +81,28 @@ public sealed class SpellTimingTests
         }
     }
 
+    [Fact]
+    public void FireUsesOneHandSealAndThreeHandThrusts()
+    {
+        int releases=0,previous=-1;
+        for(int ms=0;ms<SpellKeyframeTiming.FireDurationMs;ms++){
+            var beat=SpellKeyframeTiming.Sample("LiuHuo",ms,SpellKeyframeTiming.FireDurationMs);
+            if(beat.Frame==5&&previous!=5)releases++;
+            if(ms>=SpellKeyframeTiming.FireFirstLaunchMs){
+                Assert.DoesNotContain(beat.Frame,new[]{1,2,3});
+                Assert.Equal(0d,beat.Charge);
+            }
+            previous=beat.Frame;
+        }
+        Assert.Equal(3,releases);
+        for(int wave=1;wave<SpellKeyframeTiming.AttackWaveCount;wave++){
+            int launch=SpellKeyframeTiming.FireWaveMs(wave);
+            Assert.Equal(4,SpellKeyframeTiming.Sample("LiuHuo",launch-400,SpellKeyframeTiming.FireDurationMs).Frame);
+            Assert.Equal(4,SpellKeyframeTiming.Sample("LiuHuo",launch-1,SpellKeyframeTiming.FireDurationMs).Frame);
+            Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",launch,SpellKeyframeTiming.FireDurationMs).Frame);
+        }
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(2570, 4)]
