@@ -721,9 +721,13 @@ public partial class Pet:Window
     }
     void UpdateWallpaperPlaybackAndSync(long now,bool isFullscreen){
         if(Testing||!p.Wallpaper.Enabled||!wallpaperEngine.IsRunning)return;
+        // Quiet casts use the same render budget as the standalone spell
+        // preview. Keep the current wallpaper frame and resume after the cast.
         bool shouldPause=(p.Wallpaper.PauseOnFullscreen && isFullscreen)
             ||(p.Wallpaper.PauseWhenDesktopHidden && (locked||dark||asleep))
-            ||(wallpaperWin?.IsVisible==true||sceneEditorWin?.IsVisible==true);
+            ||(wallpaperWin?.IsVisible==true||sceneEditorWin?.IsVisible==true)
+            ||(p.Quiet&&activeSpell!=null);
+        bool pauseChanged=shouldPause!=wallpaperAutoPaused;
         if(shouldPause && !wallpaperAutoPaused){
             wallpaperAutoPaused=true;
             _=wallpaperEngine.PauseAsync();
@@ -731,7 +735,7 @@ public partial class Pet:Window
             wallpaperAutoPaused=false;
             _=wallpaperEngine.ResumeAsync();
         }
-        if(now-lastWallpaperSyncMs>=33){
+        if(pauseChanged||now-lastWallpaperSyncMs>=33){
             lastWallpaperSyncMs=now;
             var scr=Forms.Screen.FromHandle(handle);
             var wb=scr.Bounds;
@@ -960,6 +964,7 @@ public partial class Pet:Window
         next=now+def.DurationMs;
         (fairy as CharacterRenderer)?.SetCast(id,sp,def,0);
         fxDue=0;
+        if(p.Quiet)UpdateWallpaperPlaybackAndSync(now,immersive);
         if(!Testing&&!p.Quiet){
             switch(id){
                 case SpellId.WanJian:
@@ -1003,6 +1008,7 @@ public partial class Pet:Window
             pose=spellReturnPose;
             next=Environment.TickCount64+3000;
         }
+        if(p.Quiet)UpdateWallpaperPlaybackAndSync(Environment.TickCount64,immersive);
     }
     readonly Routine routine=new();
     int replayRealm;

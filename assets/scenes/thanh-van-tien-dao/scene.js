@@ -7,6 +7,8 @@
   let height = 1080;
   let videoFailed = false;
   let rafId = 0;
+  let nextFrameAt = 0;
+  let auraBounds = null;
 
   const sync = {
     connected: false,
@@ -24,6 +26,8 @@
     height = Math.max(360, window.innerHeight);
     canvas.width = width;
     canvas.height = height;
+    auraBounds = null;
+    nextFrameAt = 0;
   }
   window.addEventListener("resize", resize);
   resize();
@@ -113,6 +117,12 @@
     return !document.hidden && !sync.paused && sync.connected && (sync.pose === "Meditation" || !!sync.activeSpell);
   }
 
+  function clearAura() {
+    if (!auraBounds) return;
+    ctx.clearRect(...auraBounds);
+    auraBounds = null;
+  }
+
   function updateLoopState() {
     if (needsOverlay()) {
       if (!rafId) rafId = requestAnimationFrame(frame);
@@ -121,18 +131,27 @@
         cancelAnimationFrame(rafId);
         rafId = 0;
       }
-      ctx.clearRect(0, 0, width, height);
+      clearAura();
+      nextFrameAt = 0;
     }
   }
 
   function frame(ts) {
     rafId = 0;
     if (!needsOverlay()) {
-      ctx.clearRect(0, 0, width, height);
+      clearAura();
+      nextFrameAt = 0;
       return;
     }
 
-    ctx.clearRect(0, 0, width, height);
+    // Render at a stable 30 fps and clear only the previous localized glow.
+    if (ts + 0.5 < nextFrameAt) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+    nextFrameAt += 1000 / 30;
+    if (nextFrameAt <= ts) nextFrameAt = ts + 1000 / 30;
+    clearAura();
     const t = ts / 1000;
     const px = sync.nx * width;
     const py = sync.ny * height;
@@ -150,6 +169,7 @@
     ctx.beginPath();
     ctx.arc(px, py, r, 0, Math.PI * 2);
     ctx.fill();
+    auraBounds = [px - r - 2, py - r - 2, 2 * r + 4, 2 * r + 4];
 
     rafId = requestAnimationFrame(frame);
   }

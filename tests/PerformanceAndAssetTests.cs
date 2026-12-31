@@ -20,6 +20,9 @@ public sealed class PerformanceAndAssetTests
 
         Assert.Equal(500, mgr.ResolveMinFrameDelayMs(false, false, true));
         Assert.True(mgr.ResolveMinFrameDelayMs(true, false, false) <= 1000d / 60 + 0.1);
+        Assert.Equal(1000d/30,mgr.ResolveMinFrameDelayMs(false,true,false),6);
+        mgr.Profile=PerformanceProfile.PowerSaver;
+        Assert.Equal(1000d/15,mgr.ResolveMinFrameDelayMs(false,true,false),6);
     }
 
     [Fact]

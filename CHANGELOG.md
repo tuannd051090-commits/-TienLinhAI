@@ -63,3 +63,7 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 ## Sửa độ mượt v1.0.5
 - Vạn Kiếm tự điều chỉnh các điểm đánh khi không gian phía trước bị giới hạn, giữ ba luồng và chín điểm phân tán. Liên Hoa giữ đủ 24 FPS của ảnh V2.8 trong chế độ giảm chuyển động. Tái sử dụng hình học tia sáng để giảm cấp phát trong lúc thi triển.
 - 233 kiểm thử tự động, 16/16 lượt thực tế ở hai chế độ và 4/4 chiêu tấn công trong thử nghiệm gián đoạn 375 ms đạt. Không có khoảng khựng trên 100 ms trong hai lượt kiểm tra thông thường. Dữ liệu tu luyện sau cập nhật đã đối chiếu.
+
+## Đồng bộ độ mượt desktop v1.0.5
+- Giới hạn nhịp dựng chiêu ở 30 FPS theo cấu hình kiểm thử đã đạt; giữ giới hạn thấp hơn ở chế độ tiết kiệm. Ở chế độ yên tĩnh, tạm dừng tiên cảnh động trong khi thi triển rồi tự khôi phục khi kết thúc. Tối ưu lớp hào quang của cả năm tiên cảnh với nhịp 30 FPS và vùng xóa cục bộ.
+- Kiểm thử với Liên Hoa Linh Trì chạy trên WebView2, WPF tier 2, cấu hình tiên cảnh 60 FPS: tám chiêu đạt; khoảng khựng tối đa 78 ms so với 109 ms ban đầu, đủ số lượng ở từng lượt. 233 kiểm thử tự động đạt.

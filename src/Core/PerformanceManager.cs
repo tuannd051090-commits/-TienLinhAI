@@ -55,7 +55,10 @@ public sealed class PerformanceManager
     {
         var budget = ResolveBudget();
         if (isHiddenOrPaused) return 500;
-        int targetFps = (isMoving || isCasting) ? budget.FpsCap : Math.Min(budget.FpsCap, 24);
+        // Spell overlays share the render budget with the animated wallpaper.
+        // A paced 30 fps cast retains every projectile and avoids bursty 60 fps work.
+        int targetFps = isCasting ? Math.Min(budget.FpsCap,30) :
+            isMoving ? budget.FpsCap : Math.Min(budget.FpsCap,24);
         return 1000d / Math.Clamp(targetFps, 10, 60);
     }
 }
