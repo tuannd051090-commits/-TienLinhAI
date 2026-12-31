@@ -74,3 +74,7 @@ Giữ nguyên gói HD V3 và định dạng lưu. Dùng lịch phát tuần tự
 ## Liệt Hỏa Lưu Tinh V16
 - Thanh Y kết ấn và phát lực riêng ở 840, 2640, 4440 ms; đồng bộ ánh lửa tay, âm thanh và từng lượt bảy hỏa cầu. Giữ quỹ đạo V15 và thời lượng 6,9 giây. Bổ sung hỏa trận cam vàng dưới chân, xoay và cộng hưởng theo lần phát lực.
 - 234/234 kiểm thử tự động; kiểm thử thực tế hai chế độ xác nhận 3/3 phát lực, 7/7/7 hỏa cầu, hỏa trận hiện diện. Cập nhật bản cài và xác minh dữ liệu tu luyện.
+
+## Liệt Hỏa Lưu Tinh V16.1
+- Thay hiệu ứng phát lực tay bằng một sóng xung kích lửa tròn, từ lòng bàn tay mở rộng và tan dần trong 600 ms ở mỗi lần phóng. Giữ nguyên pháp trận, thời điểm phát lực và 7 hỏa cầu mỗi lượt.
+- 235/235 kiểm thử tự động; hai lượt kiểm thử Windows xác minh đúng ba sóng và 7/7/7 hỏa cầu. Bản cài đã cập nhật, tiến trình tu luyện đã đối chiếu.

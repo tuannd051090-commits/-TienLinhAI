@@ -17,50 +17,26 @@ internal sealed partial class SpellEngine
             brush.Freeze();
             return brush;
         });
-    static readonly LinearGradientBrush FireForceBrush=CreateFireForceBrush();
-    static readonly StreamGeometry FireForceShape=CreateFireForceShape();
-    static readonly StreamGeometry FireForceStreaks=CreateFireForceStreaks();
-    static LinearGradientBrush CreateFireForceBrush(){
-        var brush=new LinearGradientBrush{StartPoint=new Point(0,.5),EndPoint=new Point(1,.5)};
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(255,255,247,194),0));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(235,255,188,66),.27));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(125,255,90,19),.65));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0,255,55,9),1));
-        brush.Freeze();
-        return brush;
+    internal readonly record struct FireShockwave(Point Center,double Radius,double Opacity);
+    internal static FireShockwave? FireShockwaveAt(double elapsedMs){
+        int wave=Math.Clamp((int)(elapsedMs/SpellKeyframeTiming.FireWavePeriodMs),0,SpellKeyframeTiming.AttackWaveCount-1);
+        double age=elapsedMs-SpellKeyframeTiming.FireWaveMs(wave);
+        if(age<0||age>=600)return null;
+        double u=age/600,spread=1-(1-u)*(1-u);
+        // The one pressure front expands from the palm and dissipates into embers.
+        double radius=.09+.47*spread;
+        var center=new Point(.205+.10*spread+.28*u,-.455-.06*u);
+        double alpha=Env(age,0,40,160,600);
+        return new FireShockwave(center,radius,alpha);
     }
 
-    static StreamGeometry CreateFireForceShape(){
-        var g=new StreamGeometry();
-        using(var c=g.Open()){
-            c.BeginFigure(new Point(0,0),true,true);
-            c.QuadraticBezierTo(new Point(.18,-.65),new Point(.55,-.29),true,false);
-            c.LineTo(new Point(1,-.42),true,false);
-            c.QuadraticBezierTo(new Point(.67,-.08),new Point(.43,0),true,false);
-            c.QuadraticBezierTo(new Point(.76,.15),new Point(.92,.43),true,false);
-            c.QuadraticBezierTo(new Point(.39,.19),new Point(.25,.40),true,false);
-            c.QuadraticBezierTo(new Point(.09,.51),new Point(0,0),true,false);
-        }
-        g.Freeze();
-        return g;
-    }
-
-    static StreamGeometry CreateFireForceStreaks(){
-        var g=new StreamGeometry();
-        using(var c=g.Open()){
-            void Streak(Point origin,Point tip,Point edge){
-                c.BeginFigure(origin,true,true);
-                c.LineTo(tip,true,false);
-                c.LineTo(edge,true,false);
-            }
-            Streak(new Point(.02,-.03),new Point(1,-.015),new Point(.16,.045));
-            Streak(new Point(.07,-.06),new Point(.76,-.36),new Point(.24,-.17));
-            Streak(new Point(.05,.05),new Point(.88,.25),new Point(.23,.12));
-            Streak(new Point(.19,-.14),new Point(.94,-.27),new Point(.37,-.16));
-            Streak(new Point(.23,.11),new Point(.69,.36),new Point(.38,.16));
-        }
-        g.Freeze();
-        return g;
+    static void DrawFireHandShockwave(DrawingContext dc,SpellPack pack,double elapsedMs,double opacity){
+        if(!pack.Images.TryGetValue("fire-hand-shockwave",out var image)||
+            FireShockwaveAt(elapsedMs) is not FireShockwave wave||wave.Opacity<=.001)return;
+        dc.PushOpacity(Clamp(opacity*wave.Opacity));
+        dc.DrawImage(image,new Rect(wave.Center.X-wave.Radius,wave.Center.Y-wave.Radius,
+            wave.Radius*2,wave.Radius*2));
+        dc.Pop();
     }
 
     static void DrawFireGround(DrawingContext dc,SpellPack pack,double ms,double opacity,SpellBeat beat){
@@ -95,18 +71,10 @@ internal sealed partial class SpellEngine
         if(id==SpellId.LiuHuo){
             Light(.0294,-.382,.135,.68*b.Charge);
             const double handX=.205,handY=-.455;
-            Light(handX,handY,.20,.75*pulse);
+            Light(handX,handY,.14,.55*pulse);
             if(pulse>.003){
-                dc.PushOpacity(Clamp(opacity*pulse));
-                dc.PushTransform(new TranslateTransform(handX,handY));
-                dc.PushTransform(new RotateTransform(-16));
-                dc.PushTransform(new ScaleTransform(.55+.38*(1-pulse),.14+.07*(1-pulse)));
-                dc.PushOpacity(.46);
-                dc.DrawGeometry(FireForceBrush,null,FireForceShape);
-                dc.Pop();
-                dc.DrawGeometry(FireForceBrush,null,FireForceStreaks);
-                dc.Pop();dc.Pop();dc.Pop();
-                dc.PushTransform(new MatrixTransform(.055,0,0,.055,handX,handY));
+                dc.PushOpacity(Clamp(opacity*pulse*.9));
+                dc.PushTransform(new MatrixTransform(.045,0,0,.045,handX,handY));
                 dc.DrawGeometry(Brushes.Ivory,null,SparkGeometry);
                 dc.Pop();dc.Pop();
             }
@@ -220,7 +188,10 @@ internal sealed partial class SpellEngine
             if(id==SpellId.LiuHuo&&pack.Fire15 is { } fire){
                 if(isBack)DrawFireGround(dc,pack,elapsedMs,opacity,beat);
                 fire.Paint(dc,isBack,elapsedMs,opacity,reduced,p.BoundsH);
-                if(!isBack)DrawCastLight(dc,id,beat,Clamp(opacity),H,pack.EnhancedClarity);
+                if(!isBack){
+                    DrawFireHandShockwave(dc,pack,elapsedMs,opacity);
+                    DrawCastLight(dc,id,beat,Clamp(opacity),H,pack.EnhancedClarity);
+                }
                 dc.Pop();
                 dc.Pop();
                 return;

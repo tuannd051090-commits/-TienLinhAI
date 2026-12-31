@@ -10,6 +10,8 @@ public sealed class LiuHuo15Tests
         var pack=SpellPack.Load(Assets.Shared.Root);
         var fire=Assert.IsType<LiuHuo15Frames>(pack.Fire15);
         Assert.True(pack.Images["fire-ground-seal"].IsFrozen);
+        Assert.True(pack.Images["fire-hand-shockwave"].IsFrozen);
+        Assert.Equal(512,pack.Images["fire-hand-shockwave"].PixelWidth);
         Assert.Equal(768,pack.Images["fire-ground-seal"].PixelWidth);
         for(int variant=0;variant<2;variant++)
             for(int i=0;i<LiuHuo15Frames.FlightCount;i++)
@@ -42,6 +44,22 @@ public sealed class LiuHuo15Tests
             double launch=SpellKeyframeTiming.FireWaveMs(wave);
             Assert.Equal(1920,LiuHuo15Frames.AuraTimeAt(launch));
             Assert.Equal(5,SpellKeyframeTiming.Sample("LiuHuo",launch,SpellKeyframeTiming.FireDurationMs).Frame);
+        }
+    }
+
+    [Fact]
+    public void HandShockwaveExpandsOncePerFireRelease()
+    {
+        for(int i=0;i<SpellKeyframeTiming.AttackWaveCount;i++){
+            double launch=SpellKeyframeTiming.FireWaveMs(i);
+            Assert.Null(SpellEngine.FireShockwaveAt(launch-1));
+            var first=SpellEngine.FireShockwaveAt(launch+40)!.Value;
+            var middle=SpellEngine.FireShockwaveAt(launch+180)!.Value;
+            var final=SpellEngine.FireShockwaveAt(launch+560)!.Value;
+            Assert.True(first.Radius<middle.Radius&&middle.Radius<final.Radius);
+            Assert.True(first.Center.X<middle.Center.X&&middle.Center.X<final.Center.X);
+            Assert.True(first.Opacity>.9&&final.Opacity<.05);
+            Assert.Null(SpellEngine.FireShockwaveAt(launch+600));
         }
     }
 
